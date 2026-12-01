@@ -9,21 +9,21 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
 <style>
 /* Layout: chapter list -> one scrolling page per chapter (sections stacked, jump chips on top).
-   Palette comes from the textbook's chapter band (deep crimson) on a cool lavender-grey page. */
+   Palette: deep cobalt-blue accent on a cool blue-grey page. */
 :root{
-  --bg:#F3F4FA; --surface:#FFFFFF; --ink:#1C1F33; --muted:#5C6178; --line:#DADDEB;
-  --accent:#9B1B31; --accent-ink:#FFFFFF; --accent-soft:#F7E4E8;
-  --ok:#17704D; --ok-bg:#E1F4EB; --bad:#B3261E; --bad-bg:#FCE7E4;
+  --bg:#F3F5FA; --surface:#FFFFFF; --ink:#161E36; --muted:#586080; --line:#D9E0EE;
+  --accent:#1D4ED8; --accent-ink:#FFFFFF; --accent-soft:#E8F0FE;
+  --ok:#17704D; --ok-bg:#E1F4EB; --bad:#B42318; --bad-bg:#FCE9E7;
   --font-zh:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
   --font-ui:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#12141F; --surface:#1B1E2E; --ink:#E9EBF5; --muted:#9BA1BA; --line:#2D3149;
-  --accent:#E8697F; --accent-ink:#1A0A0E; --accent-soft:#3A1F28;
+  --bg:#0F1524; --surface:#18213A; --ink:#E9EDF9; --muted:#9BA6C4; --line:#2A3350;
+  --accent:#60A5FA; --accent-ink:#0B1528; --accent-soft:#1E2E4D;
   --ok:#6BD4A5; --ok-bg:#16332A; --bad:#F4887D; --bad-bg:#3B1E1B; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#12141F; --surface:#1B1E2E; --ink:#E9EBF5; --muted:#9BA1BA; --line:#2D3149;
-  --accent:#E8697F; --accent-ink:#1A0A0E; --accent-soft:#3A1F28;
+  --bg:#0F1524; --surface:#18213A; --ink:#E9EDF9; --muted:#9BA6C4; --line:#2A3350;
+  --accent:#60A5FA; --accent-ink:#0B1528; --accent-soft:#1E2E4D;
   --ok:#6BD4A5; --ok-bg:#16332A; --bad:#F4887D; --bad-bg:#3B1E1B; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -86,7 +86,7 @@ table.list td.z{font-family:var(--font-zh);font-weight:700;font-size:16px;white-
 .swr{position:relative;overflow:hidden;border-radius:10px}
 .swa{position:absolute;top:0;right:0;bottom:0;display:flex;width:var(--aw,144px)}
 .swa .btn{flex:1;border-radius:0;border:0;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff}
-.swa .ed{background:var(--accent)}.swa .dl{background:#b3261e}
+.swa .ed{background:var(--accent)}.swa .dl{background:#B42318}
 .swc{position:relative;background:var(--bg);transition:transform .2s}.swc.sf{background:var(--surface)}
 .swr.open .swc{transform:translateX(calc(-1 * var(--aw,144px)))}
 .grrow>summary{cursor:pointer;list-style:none}.grrow>summary::-webkit-details-marker{display:none}
