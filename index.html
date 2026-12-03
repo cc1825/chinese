@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1D4ED8">
-<title>Kayla努力学习 · HSK4 中文</title>
+<title>Kayla努力学习 · HSK 中文</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
@@ -42,7 +42,7 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background
 .title-row{display:flex;align-items:center;gap:10px;padding-block:10px 6px;flex-wrap:wrap}
 .chap{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:4px;padding:0 9px;font-size:13px;line-height:22px;letter-spacing:.04em}
 .title-row h1{margin:0;font-family:var(--font-zh);font-size:21px;line-height:1.2}
-.title-row .sub{color:var(--muted);font-size:12px;margin-left:auto}
+.title-row .sub{color:var(--muted);font-size:12px;margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:8px}
 .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-bottom:10px}
@@ -52,8 +52,9 @@ nav.secnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-wi
 nav.secnav::-webkit-scrollbar{display:none}
 nav.secnav button{flex:0 0 auto;border-radius:999px;padding:5px 12px;font-size:13px}
 [hidden]{display:none!important}
-.title-row h1.brand{font-family:var(--font-ui);font-weight:700;font-size:20px;letter-spacing:-.01em}
-.aigear{margin-left:auto;min-width:40px;padding:5px 9px;font-size:15px;line-height:1}
+.title-row h1.brand{font-family:var(--font-zh);font-weight:700;font-size:21px;letter-spacing:0}
+.setlink{margin-left:0;min-height:40px;padding:0 4px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.2;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
+.setlink:hover{color:var(--ink)}
 .epcard{display:flex;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;align-items:flex-start}
 .epcard .epno{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:6px;padding:6px 8px;font-size:12.5px;white-space:nowrap;line-height:1.2}
 .epmain{display:grid;min-width:0;flex:1 1 auto;gap:3px}
@@ -665,18 +666,22 @@ function renderSec(n){
 }
 
 /* ============ VIEWS ============ */
-/* ============ 상단 탭 구조 (HSK4 · 쉐도잉 · 문법 해설 · 내 단어장) ============ */
-var TABS=[['hsk4','HSK4'],['pod','쉐도잉'],['gram','문법 해설'],['words','내 단어장']];
+/* ============ 상단 탭 구조 (HSK · 쉐도잉 · 문법 해설 · 내 단어장) ============ */
+var TABS=[['hsk4','HSK'],['pod','쉐도잉'],['gram','문법 해설'],['words','내 단어장']];
 var TAB='hsk4';
 function brandHdr(sub){
  return '<h1 class="brand">Kayla努力学习</h1><span class="sub">'+esc(sub||'HSK 4 · 中文')+'</span>'
-  +'<button class="btn sm aigear" data-act="ai-open" aria-label="AI 설정" title="AI 설정">⚙</button>';
+  +'<button class="setlink" data-act="ai-open" aria-label="학습 설정 열기">학습 설정</button>';
 }
 function paintTabs(active){
  var t=document.getElementById('tabs');
- t.innerHTML=TABS.map(function(x){
-  return '<button data-act="tab" data-t="'+x[0]+'"'+(x[0]===active?' aria-current="page"':'')+'>'+x[1]+'</button>';
- }).join('');
+ if(!active){t.hidden=true;t.innerHTML=''}
+ else{
+  t.hidden=false;
+  t.innerHTML=TABS.map(function(x){
+   return '<button data-act="tab" data-t="'+x[0]+'"'+(x[0]===active?' aria-current="page"':'')+'>'+x[1]+'</button>';
+  }).join('');
+ }
  var s=document.getElementById('secnav');if(s){s.hidden=true;s.innerHTML=''}
 }
 function setTab(t){
@@ -695,9 +700,8 @@ function renderHsk4(){
  document.getElementById('hdr').innerHTML=brandHdr('HSK 4 上 · 중국어 학습');
  document.getElementById('barwrap').hidden=true;
  paintTabs('hsk4');
- var h='<div><h2>HSK4</h2><p class="lead">한 과를 열면 단어부터 복습까지 한 페이지에서 이어서 공부해요.</p></div>';
+ var h='<div><h2>HSK</h2><p class="lead">한 과를 열면 단어부터 복습까지 한 페이지에서 이어서 공부해요.</p></div>';
  CHAPTERS.forEach(function(c){h+='<button class="chcard" data-act="open" data-id="'+c.id+'"><span class="no">'+c.id+'과</span><span><span class="t">'+c.zh+'</span><br><span class="muted small">'+c.ko+' · 진행 '+pct(c)+'%</span></span></button>'});
- h+='<div class="card small muted" style="display:grid;gap:6px"><div>말하기·듣기는 위 <b>쉐도잉</b> 탭에서 실제 팟캐스트 음원으로 연습해요.</div><div>문법 해설은 글을 붙여 넣어 문장별 병음·해석을 받고, 저장한 단어는 <b>내 단어장</b>에 모여요.</div></div>';
  document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'<p class="small muted" id="sync">'+esc(syncMsg)+'</p></div>';
 }
 
@@ -742,9 +746,9 @@ function wbClick(a,el,d){
   if(a==='wb-del2'){var dw=d('w');if(dw in U){delete U[dw];saveU()}delete WB.shown[dw];return renderWords()}
 }
 function renderChapter(){
-  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="tab" data-t="hsk4">← HSK4</button><span class="chap">'+ch.id+'과</span><h1>'+ch.zh+'</h1><span class="sub">'+ch.ko+'</span><button class="btn sm aigear" data-act="ai-open" aria-label="AI 설정">⚙</button>';
+  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="tab" data-t="hsk4">← HSK</button><span class="chap">'+ch.id+'과</span><h1>'+ch.zh+'</h1><span class="sub">'+ch.ko+'</span>';
   document.getElementById('barwrap').hidden=false;
-  paintTabs('hsk4');
+  paintTabs(null);
   var sn=document.getElementById('secnav');sn.hidden=false;
   sn.innerHTML=SECS.map(function(x){return '<button data-act="jump" data-s="'+x[0]+'">'+x[1]+'</button>'}).join('');
   document.getElementById('view').innerHTML=SECS.map(function(s){return '<section class="sec" id="sec-'+s[0]+'"></section>'}).join('');
@@ -984,9 +988,9 @@ function renderAISet(msg){
   try{podQuit()}catch(e){}
   ch=null;curView='aiset';if(msg!==undefined)AISTMSG=msg;
   var cfg=lsGet('hsk4a-ai')||{};
-  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="ai-back">← 돌아가기</button><h1 style="font-size:17px;font-family:var(--font-ui)">AI 설정</h1>';
+  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="ai-back">← 돌아가기</button><h1 style="font-family:var(--font-ui);font-size:17px">AI 설정</h1>';
   document.getElementById('barwrap').hidden=true;
-  paintTabs('');
+  paintTabs(null);
   document.getElementById('view').innerHTML='<div style="display:grid;gap:14px"><div><h2>외부 AI 연결 (Gemini)</h2><p class="lead">이 앱을 Claude 밖(내 사이트, 다른 호스팅)에 올려도 병음·번역·문법 해설이 되게 하는 설정이에요. 각자 Google AI Studio에서 무료 API 키를 만들어 넣는 방식이에요.</p></div>'
    +'<div class="card" style="display:grid;gap:10px">'
    +'<div class="small">1. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">Google AI Studio</a>에서 API 키를 만들어요.<br>2. 아래에 붙여 넣고 저장해요.<br>3. “연결 테스트”로 확인해요.</div>'
@@ -1406,9 +1410,9 @@ function renderPod(id){
  if(!CURPOD)return renderPodList();
  CPS=podState(CURPOD.id);
  ch=null;curView='pod';
- document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="pod-back">← 쉐도잉</button><span class="chap" style="background:var(--accent-soft);color:var(--accent)">'+esc(CURPOD.ep)+'</span><h1 style="font-size:17px;font-family:var(--font-ui)">'+esc(CURPOD.epKo.split('—')[0].trim())+'</h1><button class="btn sm aigear" data-act="ai-open" aria-label="AI 설정">⚙</button>';
+ document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="pod-back">← 쉐도잉</button><span class="chap" style="background:var(--accent-soft);color:var(--accent)">'+esc(CURPOD.ep)+'</span><h1 style="font-size:17px;font-family:var(--font-ui)">'+esc(CURPOD.epKo.split('—')[0].trim())+'</h1>';
  document.getElementById('barwrap').hidden=false;
- paintTabs('pod');
+ paintTabs(null);
  var h='<div class="podwrap'+(PS.py?' show-py':'')+(PS.ko?' show-ko':'')+'" id="pod" style="display:grid;gap:14px">';
  h+='<div class="card podhead" style="display:grid;gap:8px">'
   +'<div class="row" style="justify-content:space-between"><span class="chap">'+esc(CURPOD.ep)+'</span><span class="small muted">'+esc(CURPOD.tag)+'</span></div>'
