@@ -90,6 +90,9 @@ table.list td.z{font-family:var(--font-zh);font-weight:700;font-size:16px;white-
 .swc{position:relative;background:var(--bg);transition:transform .2s}.swc.sf{background:var(--surface)}
 .swr.open .swc{transform:translateX(calc(-1 * var(--aw,144px)))}
 .grrow>summary{cursor:pointer;list-style:none}.grrow>summary::-webkit-details-marker{display:none}
+.zhrow{display:flex;align-items:flex-start;gap:8px;flex-wrap:nowrap}
+.zhrow .zh{flex:0 1 auto;min-width:0;line-height:1.5}
+.zhrow .btn{flex:0 0 auto;margin-top:-2px}
 .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .chl a{color:var(--accent);font-weight:700;text-decoration:none}
 .sp{font-size:12px;color:var(--muted)}
@@ -781,7 +784,7 @@ function renderAI(){
     o+='<h2>저장된 문장 '+GR.length+'개</h2><div class="small muted">문장을 왼쪽으로 밀면 삭제돼요. 붙여 넣어 분석한 문장은 자동으로 여기에 저장돼요.</div>';
     o+=GR.map(function(s){
       var fresh=AN.fresh&&AN.fresh.indexOf(s.id)>=0;
-      return swRow('<details class="card grrow"'+(fresh?' open':'')+' style="margin:0;border-radius:0"><summary><div class="zh" style="font-size:19px">'+esc(s.zh)+'</div><div class="small muted">'+esc(s.ko)+'</div></summary><div style="display:grid;gap:10px;margin-top:10px"><div class="py">'+esc(s.py)+'</div><div>'+esc(s.ko)+'</div>'+gramHtml(s,s.id)+'<div class="row"><button class="btn sm" data-act="say" data-t="'+esc(s.zh)+'">▶ 읽기</button></div></div></details>','<button class="btn dl" data-act="gr-del" data-id="'+esc(s.id)+'">삭제</button>',true,80);
+      return swRow('<details class="card grrow"'+(fresh?' open':'')+' style="margin:0;border-radius:0"><summary><div class="zhrow"><span class="zh" style="font-size:19px">'+esc(s.zh)+'</span><button class="btn sm" data-act="say" data-t="'+esc(s.zh)+'" aria-label="이 문장 읽기">▶</button></div><div class="small muted">'+esc(s.ko)+'</div></summary><div style="display:grid;gap:10px;margin-top:10px"><div class="py">'+esc(s.py)+'</div>'+gramHtml(s,s.id)+'</div></details>','<button class="btn dl" data-act="gr-del" data-id="'+esc(s.id)+'">삭제</button>',true,80);
     }).join('');
   }
   box.innerHTML=o;
@@ -1023,7 +1026,7 @@ document.addEventListener('click',function(e){
   if(a==='prev'){deckIdx=Math.max(0,deckIdx-1);flipped=false;return renderSec('vocab')}
   if(a==='know'){S.known[d('id')]=1;save();flipped=false;if(deckMode==='all')deckIdx++;renderSec('vocab');renderSec('rev');return}
   if(a==='unsure'){S.known[d('id')]=0;save();flipped=false;deckIdx++;renderSec('vocab');renderSec('rev');return}
-  if(a==='say'){return speak(d('t'))}
+  if(a==='say'){if(el.closest('summary'))e.preventDefault();return speak(d('t'))}
   if(a==='peek'){el.closest('.line').classList.toggle('peek');return}
   if(a==='swpy'){var on=el.getAttribute('aria-pressed')==='true';el.setAttribute('aria-pressed',String(!on));document.getElementById('tx').classList.toggle('hide-py',on);return}
   if(a==='swko'){var on2=el.getAttribute('aria-pressed')==='true';el.setAttribute('aria-pressed',String(!on2));document.getElementById('tx').classList.toggle('show-ko',!on2);return}
