@@ -1312,6 +1312,19 @@ function podErr(){
  var i=podIdx;podAud=null;
  podTTS(i,podSeq);
 }
+function podTTS(i,seq){
+ var l=CURPOD&&CURPOD.lines[i];if(!l)return;
+ var u=new SpeechSynthesisUtterance(l.zh);u.lang='zh-CN';u.rate=PS.rate;
+ var v=zhVoice();if(v)u.voice=v;
+ var t=++podTok;
+ u.onend=function(){
+   if(t!==podTok)return;
+   if(podLoopIdx===i){podTTS(i,true);return}
+   if(seq&&CURPOD&&i+1<CURPOD.lines.length){podTTS(i+1,true);return}
+   podCur=-1;podHi(-1);
+ };
+ try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
 function podPlayOne(i){podPlay(i,false)}
 function podPlayAll(){podAudStop();podSeq=true;podPlay(0,true)}
 function podToggleLoop(i,el){
