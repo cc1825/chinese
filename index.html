@@ -179,6 +179,18 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 .recslot{margin-top:8px}
 .recslot audio{width:100%;max-width:340px;height:36px}
 .btn.rec.on{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+/* ===== 내 단어장 ===== */
+.wblist{display:grid;gap:8px}
+.wbrow{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.wbrow .wbmain{min-width:0;flex:1 1 auto;display:grid;gap:2px}
+.wbrow .zhbig{font-family:var(--font-zh);font-size:24px;font-weight:700;line-height:1.3}
+.wbrow .py{color:var(--accent);font-size:13px;line-height:1.5}
+.wbrow .ko{font-size:14px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.wbmask{border:0;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 10px;font-size:13px;min-height:28px;justify-self:start}
+.wbacts{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
+.wbacts .btn{min-width:38px;justify-content:center;padding:4px 8px}
+.wbdel.on{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:700}
+.vchip.saved{opacity:.55}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -650,8 +662,48 @@ function renderHome(){
   CHAPTERS.forEach(function(c){h+='<button class="chcard" data-act="open" data-id="'+c.id+'"><span class="no">'+c.id+'과</span><span><span class="t">'+c.zh+'</span><br><span class="muted small">'+c.ko+' · 진행 '+pct(c)+'%</span></span></button>'});
   h+='<button class="chcard" data-act="pod-open" style="margin-top:2px"><span class="no" style="background:var(--accent-soft);color:var(--accent);font-size:20px">🎙️</span><span><span class="t" style="font-size:18px">쉐도잉 · 张小珺 播客</span><br><span class="muted small">OpenAI 姚顺雨 인터뷰 도입부 '+POD.lines.length+'문장 · 병음·번역·속도·녹음 · 진행 '+podPct()+'%</span></span></button>';
   h+='<h2 style="margin-top:8px">문법 해설</h2><button class="chcard" data-act="an-open"><span class="no zh">析</span><span><span class="t" style="font-size:18px">문법 해설 코너</span><br><span class="muted small">붙여 넣으면 병음 · 번역 · 문법 해설 · 단어 뜻을 자동으로 · 저장 '+GR.length+'개</span></span></button>';
+  h+='<button class="chcard" data-act="wb-open"><span class="no zh" style="background:var(--accent-soft);color:var(--accent);font-size:20px">词</span><span><span class="t" style="font-size:18px">내 단어장</span><br><span class="muted small">저장한 단어를 모아 읽고 지우기 · 저장 '+Ucount()+'개</span></span></button>';
   h+='<button class="btn" data-act="ai-open" style="justify-self:start">AI 설정 (외부 AI 연결)</button>';
   document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'<p class="small muted" id="sync">'+esc(syncMsg)+'</p></div>';
+}
+/* ============ 내 단어장 (U: hsk4a-udict-v1, [병음, 뜻]) ============ */
+var WB={hide:false,shown:{}};
+function Ucount(){return Object.keys(U||{}).length}
+function wbList(){var ks=Object.keys(U||{});ks.reverse();return ks} /* 객체는 저장 순서를 지키므로 뒤집으면 최신 저장 순 */
+function wbRow(zh){
+  var v=U[zh]||['',''],py=v[0]||'',ko=v[1]||'';
+  var h='<div class="wbrow"><div class="wbmain"><div class="zhbig">'+esc(zh)+'</div>';
+  if(py)h+='<div class="py">'+esc(py)+'</div>';
+  if(WB.hide&&!WB.shown[zh])h+='<button class="wbmask" data-act="wb-show" data-w="'+esc(zh)+'">뜻 보기</button>';
+  else h+='<div class="ko">'+esc(ko)+'</div>';
+  h+='</div><div class="wbacts"><button class="btn sm" data-act="say" data-t="'+esc(zh)+'" aria-label="'+esc(zh)+' 읽기">▶</button><button class="btn sm wbdel" data-act="wb-del" data-w="'+esc(zh)+'" aria-label="'+esc(zh)+' 삭제">✕</button></div></div>';
+  return h;
+}
+function renderWords(){
+  ch=null;curView='words';
+  var ks=wbList(),n=ks.length;
+  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="home">← 과 목록</button><span class="chap zh">词</span><h1 style="font-size:17px;font-family:var(--font-ui)">내 단어장</h1><span class="sub">저장 '+n+'개</span>';
+  document.getElementById('barwrap').hidden=true;
+  document.getElementById('tabs').innerHTML='';
+  var h='<div><h2>내 단어장</h2><p class="lead">문법 해설·본문·쉐도잉에서 저장한 단어가 최신 저장 순으로 모여요. ▶ 로 읽고, ✕ 로 지워요.</p></div>';
+  if(!n){
+    h+='<div class="card empty">문법 해설에서 단어 칩을 누르거나 본문에서 단어를 저장하면 여기에 모여요.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="an-open">문법 해설 열기</button></div></div>';
+    document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'</div>';return;
+  }
+  h+='<div class="row" style="justify-content:space-between"><span class="small muted">저장 '+n+'개 · 최신 저장 순</span><button class="chip" data-act="wb-hide" aria-pressed="'+(WB.hide?'true':'false')+'">'+(WB.hide?'뜻 가리기 켜짐':'뜻 가리기')+'</button></div>';
+  if(WB.hide)h+='<div class="small muted">뜻을 가려 두었어요. “뜻 보기”를 누르면 그 단어만 보여요.</div>';
+  h+='<div class="wblist">'+ks.map(wbRow).join('')+'</div>';
+  document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'</div>';
+}
+function wbClick(a,el,d){
+  if(a==='wb-open'){renderWords();window.scrollTo(0,0);return}
+  if(a==='wb-hide'){WB.hide=!WB.hide;WB.shown={};return renderWords()}
+  if(a==='wb-show'){
+    var w=d('w'),v=U[w]||[],ko=document.createElement('div');ko.className='ko';ko.textContent=v[1]||'';
+    WB.shown[w]=1;el.replaceWith(ko);return;
+  }
+  if(a==='wb-del'){el.textContent='지울까요?';el.classList.add('on');el.setAttribute('data-act','wb-del2');el.setAttribute('aria-label',d('w')+' 삭제 확인');return}
+  if(a==='wb-del2'){var dw=d('w');if(dw in U){delete U[dw];saveU()}delete WB.shown[dw];return renderWords()}
 }
 function renderChapter(){
   document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="home">← 과 목록</button><span class="chap">'+ch.id+'과</span><h1>'+ch.zh+'</h1><span class="sub">'+ch.ko+'</span>';
@@ -688,6 +740,7 @@ function rerender(){
   if(ch)renderChapter();
   else if(curView==='pod')renderPod();
   else if(curView==='analyze')renderAI();
+  else if(curView==='words')renderWords();
   else if(curView==='aiset'){}
   else renderHome();
 }
@@ -697,7 +750,7 @@ function gramHtml(s,gid){
   if(s.st)o+='<div><div class="small muted">문장 구조</div><div>'+esc(s.st)+'</div></div>';
   if((s.gp||[]).length)o+='<div style="display:grid;gap:8px"><div class="small muted">문법 해설</div>'+s.gp.map(function(g){return '<div class="rule"><b class="zh">'+esc(g.pat)+'</b><div style="margin-top:4px">'+esc(g.ex)+'</div>'+(g.eg&&g.eg.zh?'<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)"><div class="zh" style="font-size:16px">'+esc(g.eg.zh)+' <button class="btn sm" data-act="say" data-t="'+esc(g.eg.zh)+'">▶</button></div><div class="py">'+esc(g.eg.py)+'</div><div class="small muted">'+esc(g.eg.ko)+'</div></div>':'')+'</div>'}).join('')+'</div>';
   else if(s.gr)o+='<div class="rule">'+esc(s.gr)+'</div>';
-  if((s.words||[]).length)o+='<div class="chips-v">'+s.words.map(function(w,wi){return '<button class="vchip" data-act="gr-save" data-id="'+esc(gid)+'" data-i="'+wi+'" style="cursor:pointer"><b>'+esc(w.zh)+'</b> <span class="py">'+esc(w.py)+'</span> '+esc(w.ko)+'</button>'}).join('')+'</div>';
+  if((s.words||[]).length)o+='<div class="chips-v">'+s.words.map(function(w,wi){var sv=!!U[w.zh];return '<button class="vchip'+(sv?' saved':'')+'" data-act="gr-save" data-id="'+esc(gid)+'" data-i="'+wi+'"'+(sv?' disabled':' style="cursor:pointer"')+'><b>'+esc(w.zh)+'</b> <span class="py">'+esc(w.py)+'</span> '+esc(w.ko)+(sv?' ✓':'')+'</button>'}).join('')+'</div>';
   return o?'<div style="display:grid;gap:10px;margin-top:6px">'+o+'</div>':'';
 }
 /* ============ 추천 채널 · 문장 분석 · 자동 채우기 ============ */
@@ -834,7 +887,7 @@ function grClick(a,el,d){
   if(a==='gr-del'){el.textContent='확인?';el.setAttribute('data-act','gr-del2');return}
   if(a==='gr-del2'){GR=GR.filter(function(x){return x.id!==d('id')});saveGR();renderAI();return}
   if(!g)return;
-  if(a==='gr-save'){var w=g.words[+d('i')];if(!w)return;U[w.zh]=[w.py,w.ko];saveU();el.style.opacity='.5';el.insertAdjacentHTML('beforeend',' ✓');el.disabled=true;return}
+  if(a==='gr-save'){var w=g.words[+d('i')];if(!w)return;if(!(w.zh in U)){delete U[w.zh];U[w.zh]=[w.py,w.ko];saveU()}el.classList.add('saved');el.style.opacity='.5';if(el.textContent.indexOf('✓')<0)el.insertAdjacentHTML('beforeend',' ✓');el.disabled=true;return}
 }
 function setAIST(m){AISTMSG=m;var st=document.getElementById('ai-st');if(st)st.textContent=m}
 async function aiModelList(key){
@@ -1000,6 +1053,7 @@ document.addEventListener('click',function(e){
   var a=el.getAttribute('data-act'),d=function(k){return el.getAttribute('data-'+k)};
   if(a==='open'){podQuit();openChapter(d('id'));renderChapter();window.scrollTo(0,0);return}
   if(a==='home'){renderHome();window.scrollTo(0,0);return}
+  if(a.indexOf('wb-')===0)return wbClick(a,el,d);
   if(a.indexOf('an-')===0)return anClick(a,el,d);
   if(a.indexOf('gr-')===0)return grClick(a,el,d);
   if(a.indexOf('ai-')===0)return aiClick(a,el,d);
@@ -1016,7 +1070,7 @@ document.addEventListener('click',function(e){
   if(a==='saveWord'){
     var nw=document.getElementById('nw').value.trim(),nk=document.getElementById('nk').value.trim(),np=document.getElementById('np').value.trim();
     if(!nw||!nk){document.getElementById('nk').focus();return}
-    U[nw]=[np,nk];saveU();renderSec('text');return;
+    delete U[nw];U[nw]=[np,nk];saveU();renderSec('text');return;
   }
   if(a==='pick'){
     var id=d('q'),i=+d('i'),q=Q[id];S.pick[id]=i;S.ans[id]=(i===q.ans);save();
