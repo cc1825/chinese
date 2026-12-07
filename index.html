@@ -204,6 +204,18 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 .wbacts .btn{min-width:38px;justify-content:center;padding:4px 8px}
 .wbdel.on{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:700}
 .vchip.saved{opacity:.55}
+/* 책 선택 칩 · 교재 문법 목록 */
+.bookbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bookbar::-webkit-scrollbar{display:none}
+.bookchip{flex:0 0 auto;padding:6px 15px;font-size:14px;font-weight:600}
+.bookchip.load{opacity:.55}
+.bookchip.err{border-color:var(--bad);color:var(--bad)}
+details.gbook>summary{list-style:none;cursor:pointer;display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-weight:600}
+details.gbook>summary::-webkit-details-marker{display:none}
+details.gbook>summary::after{content:"＋";color:var(--accent);font-family:var(--font-ui)}
+details.gbook[open]>summary::after{content:"－"}
+.gin{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.gin:first-child{border-top:0;padding-top:0}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -818,7 +830,87 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 /* 저장: 이 기기 브라우저(localStorage) + 가능하면 내 계정(db의 개인 영역)에도 저장해서 기기를 바꿔도 이어지게 함 */
 var touched=false,syncRef=null,syncOn=false,syncBusy=false,syncAgain=false,syncTimer=null,syncMsg='이 기기 브라우저에만 저장돼요.';
 function setSync(m){syncMsg=m;var e=document.getElementById('sync');if(e)e.textContent=m}
-function allData(){var c={};CHAPTERS.forEach(function(x){var o=(ch&&ch.id===x.id)?S:lsGet('hsk4a-ch'+x.id+'-v1');if(o)c[x.id]=o});return {c:c,u:U,g:GR}}
+
+/* ============ 책별 지연 로딩 (4상은 index.html 안에, 나머지는 선택할 때 data/*.json) ============ */
+var BOOKS=[
+ {key:'4a',label:'4상',name:'HSK 4상',from:'4上',file:'',count:10},
+ {key:'4b',label:'4하',name:'HSK 4하',from:'4下',file:'data/hsk4b.json',count:10},
+ {key:'5a',label:'5상',name:'HSK 5상',from:'5上',file:'data/hsk5a.json',count:18},
+ {key:'5b',label:'5하',name:'HSK 5하',from:'5下',file:'data/hsk5b.json',count:18},
+ {key:'6a',label:'6상',name:'HSK 6상',from:'6上',file:'data/hsk6a.json',count:20},
+ {key:'6b',label:'6하',name:'HSK 6하',from:'6下',file:'data/hsk6b.json',count:20}
+];
+CHAPTERS.forEach(function(c){c.book='4上';if(c.no==null)c.no=String(c.id)});
+var BOOKCH={'4a':CHAPTERS.slice()},BOOKLOAD={'4a':1};
+var curBook=lsGet('hsk4a-book-v1')||'4a';
+if(!BOOKS.some(function(b){return b.key===curBook}))curBook='4a';
+var CLOUDC={};
+function bookByKey(k){return BOOKS.filter(function(b){return b.key===k})[0]}
+function bookByFrom(f){return BOOKS.filter(function(b){return b.from===f})[0]}
+function bookLabel(k){var b=bookByKey(k)||BOOKS[0];return b.label}
+function bookKeyOf(c){var b=bookByFrom(c.book);if(b)return b.key;var id=String(c.id);for(var i=0;i<BOOKS.length;i++){if(id.indexOf(BOOKS[i].key+'-')===0)return BOOKS[i].key}return '4a'}
+function chapNo(c){var n=(c&&c.no!=null)?c.no:c.id;return String(n).replace(/^.*-/,'')}
+function normBook(key,arr){
+ var b=bookByKey(key);
+ arr.forEach(function(c,i){
+  if(key==='6a'){c.id='6a-'+(i+1);c.no=String(i+1)}
+  else if(key==='6b'){c.id='6b-'+(21+i);c.no=String(21+i)}
+  c.book=b.from;
+  if(c.no==null)c.no=String(i+1);
+ });
+ return arr;
+}
+function loadBook(key,cb){
+ if(BOOKLOAD[key]===1){cb&&cb(null,BOOKCH[key]);return}
+ if(BOOKLOAD[key]===2){cb&&cb('loading');return}
+ var b=bookByKey(key);
+ if(!b||!b.file){BOOKLOAD[key]=1;BOOKCH[key]=BOOKCH[key]||[];cb&&cb(null,BOOKCH[key]);return}
+ BOOKLOAD[key]=2;renderBookTick(key);
+ var done=function(e,arr){BOOKLOAD[key]=e?0:1;renderBookTick(key);cb&&cb(e,arr)};
+ try{
+  fetch(b.file,{credentials:'same-origin'}).then(function(r){
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   return r.json();
+  }).then(function(d){
+   var arr=normBook(key,(d&&d.chapters)||[]);
+   if(!arr.length)throw new Error('empty');
+   arr.forEach(function(c){if(!CHAPTERS.some(function(x){return x.id===c.id}))CHAPTERS.push(c)});
+   BOOKCH[key]=arr;done(null,arr);
+  }).catch(function(e){done(e||'fail')});
+ }catch(e){done(e)}
+}
+function renderBookTick(key){
+ document.querySelectorAll('[data-b="'+key+'"].bookchip').forEach(function(el){
+  el.classList.toggle('load',BOOKLOAD[key]===2);
+  el.classList.toggle('err',BOOKLOAD[key]===0);
+ });
+}
+function selectBook(key){
+ if(!bookByKey(key))return;
+ curBook=key;lsSet('hsk4a-book-v1',key);
+ renderHsk4();
+}
+function gotoChapter(id,sec){
+ var c=CHAPTERS.filter(function(x){return x.id===id})[0];
+ if(!c){var key='';for(var i=0;i<BOOKS.length;i++){if(String(id).indexOf(BOOKS[i].key+'-')===0)key=BOOKS[i].key}
+  if(!key){return}
+  loadBook(key,function(e){if(!e)gotoChapter(id,sec)});return;}
+ var bk=bookKeyOf(c);if(bk!==curBook){curBook=bk;lsSet('hsk4a-book-v1',bk)}
+ podQuit();openChapter(id);renderChapter();window.scrollTo(0,0);
+ if(sec)setTimeout(function(){var t=document.getElementById('sec-'+sec);if(t)t.scrollIntoView({block:'start'})},60);
+}
+function allData(){
+ var c={};
+ for(var k in CLOUDC){if(CLOUDC[k])c[k]=CLOUDC[k]}
+ try{
+  for(var i=0;i<localStorage.length;i++){
+   var key=localStorage.key(i),m=/^hsk4a-ch(.+)-v1$/.exec(key);
+   if(m){var o=lsGet(key);if(o)c[m[1]]=o}
+  }
+ }catch(e){}
+ CHAPTERS.forEach(function(x){if(ch&&ch.id===x.id&&S)c[x.id]=S});
+ return {c:c,u:U,g:GR};
+}
 function save(){touched=true;lsSet('hsk4a-ch'+ch.id+'-v1',S);queueSync()}
 function saveU(){touched=true;lsSet('hsk4a-udict-v1',U);queueSync()}
 U=lsGet('hsk4a-udict-v1')||{};
@@ -838,6 +930,7 @@ function mergeS(base,cloud,local){
   return base;
 }
 function applyCloud(d){
+  CLOUDC=(d&&d.c)||{};
   var uu=d.u||{};
   for(var k in uu){if(!touched||!(k in U))U[k]=uu[k]}
   lsSet('hsk4a-udict-v1',U);
@@ -879,8 +972,16 @@ function openChapter(id){
   S={known:{},ans:{},pick:{},notes:{},ideal:{},custom:''};
   var o=lsGet('hsk4a-ch'+ch.id+'-v1');if(o)for(var k in o)S[k]=o[k];
   V=ch.V;TEXTS=ch.TEXTS;Q=ch.Q;G=ch.G;SPEAK=ch.SPEAK;STRUCT=ch.STRUCT;IDEAL=ch.IDEAL;
-  BASE={};V.forEach(function(w){BASE[w[0]]=[w[1],w[2]]});
-  ch.EXTRA.forEach(function(s){var p=s.split('|');if(!BASE[p[0]])BASE[p[0]]=[p[1],p[2]]});
+  /* 본문 단어 탭 사전: 같은 책의 앞 과까지 V·EXTRA를 누적 (4상의 누적 EXTRA 방식과 동일하게 동작) */
+  BASE={};
+  var blist=BOOKCH[bookKeyOf(ch)]||[ch];
+  for(var bi=0;bi<blist.length;bi++){
+   var bx=blist[bi];
+   (bx.V||[]).forEach(function(w){if(!BASE[w[0]])BASE[w[0]]=[w[1],w[2]]});
+   (bx.EXTRA||[]).forEach(function(s){var p=String(s).split('|');if(!BASE[p[0]])BASE[p[0]]=[p[1],p[2]]});
+   if(bx.id===ch.id)break;
+  }
+
   deckMode='unsure';deckIdx=0;flipped=false;
 }
 
@@ -997,13 +1098,19 @@ function sEx(){
 }
 function sSpk(){
   var h='<div><h2>말하기 · 쓰기</h2><p class="lead">소리 내어 말해 보고, 답을 적어 두세요.</p></div>';
-  h+='<div class="card" style="display:grid;gap:12px"><h2>'+(ch.IT||'내 이상형 한 문장')+'</h2>';
-  for(var cat in IDEAL){
-    h+='<div><div class="small muted">'+cat+'</div><div class="row">';
-    IDEAL[cat].forEach(function(w){var on=(S.ideal[cat]||[]).indexOf(w)>-1;h+='<button class="chip zh" aria-pressed="'+on+'" data-act="ideal" data-cat="'+cat+'" data-w="'+w+'">'+w+'</button>'});
-    h+='</div></div>';
+  var cats=[];for(var c0 in IDEAL)cats.push(c0);
+  h+='<div class="card" style="display:grid;gap:12px"><h2>'+(ch.IT||(cats.length?'내 이상형 한 문장':'내 생각 한 문장'))+'</h2>';
+  if(cats.length){
+    cats.forEach(function(cat){
+      h+='<div><div class="small muted">'+cat+'</div><div class="row">';
+      IDEAL[cat].forEach(function(w){var on=(S.ideal[cat]||[]).indexOf(w)>-1;h+='<button class="chip zh" aria-pressed="'+on+'" data-act="ideal" data-cat="'+cat+'" data-w="'+w+'">'+w+'</button>'});
+      h+='</div></div>';
+    });
+    h+='<div class="ideal-out">'+esc(idealSentence())+'</div><div class="row"><button class="btn sm" data-act="idealSpeak">▶ 읽어 보기</button></div>';
+  }else{
+    h+='<p class="small muted" style="margin:0">아래 질문에 소리 내어 답해 보고, 적어 둔 답을 이어 붙여 한 단락으로 써 보세요.</p>';
   }
-  h+='<div class="ideal-out">'+esc(idealSentence())+'</div><div class="row"><button class="btn sm" data-act="idealSpeak">▶ 읽어 보기</button></div></div>';
+  h+='</div>';
   SPEAK.forEach(function(s){h+='<div class="card" style="display:grid;gap:6px"><div class="zh" style="font-size:18px">'+s[1]+' <button class="btn sm" data-act="say" data-t="'+s[1]+'">▶</button></div><div class="py">'+s[2]+'</div><textarea data-note="'+s[0]+'" placeholder="我的回答…">'+esc(S.notes[s[0]]||'')+'</textarea></div>'});
   var st=ch.ST||{h:'내가 아는 사랑 이야기',lead:'쓰는 동안 사용한 구조가 초록색으로 바뀌어요. 4개 이상이 목표!',ph:'从前有一对……'};
   h+='<div class="card" style="display:grid;gap:8px"><h2>'+st.h+'</h2><p class="lead">'+st.lead+'</p><div class="struct" id="struct">'+STRUCT.map(function(s){return '<div class="s" data-k="'+s[1]+'">'+s[0]+'</div>'}).join('')+'</div><textarea data-note="story" id="story" style="min-height:130px" placeholder="'+st.ph+'">'+esc(S.notes.story||'')+'</textarea><div class="small muted" id="storyCount"></div></div>';
@@ -1059,12 +1166,34 @@ function renderHome(){setTab('hsk4')}
 function renderHsk4(){
  try{podQuit()}catch(e){}
  ch=null;curView='hsk4';
- document.getElementById('hdr').innerHTML=brandHdr('HSK 4 上 · 중국어 학습');
+ document.getElementById('hdr').innerHTML=brandHdr('HSK '+bookLabel(curBook)+' · 중국어 학습');
  document.getElementById('barwrap').hidden=true;
  paintTabs('hsk4');
- var h='<div><h2>HSK</h2><p class="lead">한 과를 열면 단어부터 복습까지 한 페이지에서 이어서 공부해요.</p></div>';
- CHAPTERS.forEach(function(c){h+='<button class="chcard" data-act="open" data-id="'+c.id+'"><span class="no">'+c.id+'과</span><span><span class="t">'+c.zh+'</span><br><span class="muted small">'+c.ko+' · 진행 '+pct(c)+'%</span></span></button>'});
- document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'<p class="small muted" id="sync">'+esc(syncMsg)+'</p></div>';
+ var b=bookByKey(curBook)||BOOKS[0];
+ var h='<div><h2>HSK</h2><p class="lead">책을 고르면 그 책의 과 목록이 열려요. 한 과를 열면 단어부터 복습까지 한 페이지에서 이어서 공부해요.</p></div>';
+ h+='<div class="bookbar" aria-label="책 선택">'+BOOKS.map(function(x){
+   return '<button class="chip bookchip" data-act="book-pick" data-b="'+x.key+'" aria-pressed="'+(x.key===curBook?'true':'false')+'">'+x.label+'</button>';
+ }).join('')+'</div>';
+ h+='<div class="row" style="justify-content:space-between"><span class="small muted">'+esc(b.name)+' · '+b.count+'과</span></div>';
+ h+='<div id="booklist" style="display:grid;gap:10px">'+bookListHtml(curBook)+'</div>';
+ h+='<p class="small muted" id="sync">'+esc(syncMsg)+'</p>';
+ document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'</div>';
+ if(BOOKLOAD[curBook]!==1){
+   loadBook(curBook,function(e){
+     if(curView!=='hsk4')return;
+     var box=document.getElementById('booklist');if(box)box.innerHTML=bookListHtml(curBook);
+   });
+ }
+}
+function bookListHtml(key){
+ var list=BOOKCH[key];
+ if(!list){
+   var msg=BOOKLOAD[key]===2?'책을 불러오는 중…':'책을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+   return '<div class="card empty">'+msg+(BOOKLOAD[key]===2?'':'<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="book-retry" data-b="'+key+'">다시 불러오기</button></div>')+'</div>';
+ }
+ return list.map(function(c){
+   return '<button class="chcard" data-act="open" data-id="'+esc(c.id)+'"><span class="no">'+esc(chapNo(c))+'과</span><span style="min-width:0"><span class="t">'+esc(c.zh)+'</span><br><span class="muted small">'+esc(c.ko)+' · 진행 '+pct(c)+'%</span></span></button>';
+ }).join('');
 }
 
 /* ============ 내 단어장 (U: hsk4a-udict-v1, [병음, 뜻]) ============ */
@@ -1108,7 +1237,7 @@ function wbClick(a,el,d){
   if(a==='wb-del2'){var dw=d('w');if(dw in U){delete U[dw];saveU()}delete WB.shown[dw];return renderWords()}
 }
 function renderChapter(){
-  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="tab" data-t="hsk4">← HSK</button><span class="chap">'+ch.id+'과</span><h1>'+ch.zh+'</h1><span class="sub">'+ch.ko+'</span>';
+  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="tab" data-t="hsk4">← HSK</button><span class="chap">'+esc(chapNo(ch))+'과</span><h1>'+ch.zh+'</h1><span class="sub">'+ch.ko+'</span>';
   document.getElementById('barwrap').hidden=false;
   paintTabs(null);
   var sn=document.getElementById('secnav');sn.hidden=false;
@@ -1254,14 +1383,49 @@ function renderAnalyze(){
   try{podQuit()}catch(e){}
   if(!AN.busy)AN.fresh=[];
   ch=null;curView='analyze';
-  document.getElementById('hdr').innerHTML=brandHdr('문법 해설 · AI 분석');
+  document.getElementById('hdr').innerHTML=brandHdr('문법 해설');
   document.getElementById('barwrap').hidden=true;
   paintTabs('gram');
-  document.getElementById('view').innerHTML='<div style="display:grid;gap:14px"><div><h2>문법 해설</h2><p class="lead">중국어 글을 붙여 넣으면 문장으로 나눠서 병음, 번역, 문장 구조, 문법 해설(새 예문 포함), 단어별 뜻을 만들고 아래 목록에 자동으로 저장해요. 저장된 문장은 언제든 다시 열어서 읽어 볼 수 있어요.</p></div>'
+  document.getElementById('view').innerHTML='<div style="display:grid;gap:14px"><div><h2>문법 해설</h2><p class="lead">책과 과를 골라 교재 문법을 바로 펼쳐 보거나, 중국어 글을 붙여 넣어 AI 해설을 만들 수 있어요.</p></div>'
+    +'<div id="an-bookbar"></div><div id="an-book" style="display:grid;gap:10px"></div>'
     +'<div class="card" style="display:grid;gap:10px"><label for="an-in" class="small muted">중국어 (붙여 넣으면 바로 분석해요)</label><textarea id="an-in" maxlength="2000" style="min-height:120px" placeholder="他不仅足球踢得好，性格也不错。">'+esc(AN.text)+'</textarea>'
     +'<div class="row"><button class="btn primary" data-act="an-run">분석하기</button><button class="btn sm" data-act="an-clear">입력 지우기</button></div>'
     +'<div class="small muted">AI 사용량이 조금 쓰여요. 한 번에 20문장까지 분석해요.</div></div><div id="an-ai" style="display:grid;gap:10px"></div></div>';
-  renderAI();
+  renderAI();renderAnalyzeBook();
+}
+function renderAnalyzeBook(){
+  var bar=document.getElementById('an-bookbar');if(!bar)return;
+  bar.innerHTML='<div class="bookbar" aria-label="책 선택">'+BOOKS.map(function(b){
+    return '<button class="chip bookchip" data-act="an-book" data-b="'+b.key+'" aria-pressed="'+(b.key===curBook?'true':'false')+'">'+b.label+'</button>';
+  }).join('')+'</div>';
+  var box=document.getElementById('an-book');if(!box)return;
+  if(!BOOKCH[curBook]){
+    if(BOOKLOAD[curBook]===2){box.innerHTML='<div class="card empty">책을 불러오는 중…</div>';return}
+    if(BOOKLOAD[curBook]===0){box.innerHTML='<div class="card empty">책을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="book-retry" data-b="'+curBook+'">다시 불러오기</button></div></div>';return}
+    box.innerHTML='<div class="card empty">책을 불러오는 중…</div>';
+    loadBook(curBook,function(){if(curView==='analyze')renderAnalyzeBook()});
+    return;
+  }
+  box.innerHTML=gramListHtml(curBook);
+}
+function gramListHtml(key){
+  var list=BOOKCH[key]||[];
+  var h='<div class="row" style="justify-content:space-between"><h2 style="margin:0">교재 문법</h2><span class="small muted">'+esc(bookLabel(key))+' · '+list.length+'과</span></div>';
+  h+='<div class="small muted" style="margin-top:-6px">과를 누르면 그 과의 문법만 펼쳐져요.</div>';
+  h+=list.map(function(c){
+    var GG=c.G||[];
+    if(!GG.length)return '';
+    var inner=GG.map(function(g){
+      return '<div class="gin"><div class="zh" style="font-weight:700;font-size:16px">'+g.t+'</div>'
+        +'<div class="rule">'+g.rule+'</div>'
+        +(g.ex||[]).map(function(e){return '<div class="ex"><div class="z">'+e[0]+'</div><div class="k">'+e[1]+'</div></div>'}).join('')
+        +'</div>';
+    }).join('');
+    return '<details class="card gbook"><summary><span><b class="zh" style="font-size:16px">'+esc(chapNo(c))+'과</b> '+esc(c.zh)+'</span><span class="small muted">문법 '+GG.length+'</span></summary>'
+      +'<div style="display:grid;gap:12px;margin-top:10px">'+inner
+      +'<div class="row"><button class="btn primary sm" data-act="g-open" data-id="'+esc(c.id)+'">이 과 문법 화면 열기</button></div></div></details>';
+  }).join('');
+  return h;
 }
 async function anRun(){
   var t=(document.getElementById('an-in').value||'').trim();
@@ -1461,6 +1625,10 @@ document.addEventListener('click',function(e){
   if(a==='tab'){setTab(d('t'));return}
   if(a==='home'){setTab('hsk4');return}
   if(a==='ai-back'){setTab(TAB||'hsk4');return}
+  if(a==='book-pick'){selectBook(d('b'));return}
+  if(a==='book-retry'){var bk0=d('b');BOOKLOAD[bk0]=0;delete BOOKCH[bk0];if(curView==='analyze')renderAnalyzeBook();else renderHsk4();return}
+  if(a==='an-book'){var bk1=d('b');if(bookByKey(bk1)){curBook=bk1;lsSet('hsk4a-book-v1',bk1);renderAnalyze();window.scrollTo(0,0)}return}
+  if(a==='g-open'){gotoChapter(d('id'),'gram');return}
   if(a.indexOf('wb-')===0)return wbClick(a,el,d);
   if(a.indexOf('an-')===0)return anClick(a,el,d);
   if(a.indexOf('gr-')===0)return grClick(a,el,d);
