@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1D4ED8">
@@ -134,6 +134,8 @@ a.vchip{text-decoration:none;color:var(--accent);font-variant-numeric:tabular-nu
 .pop .pw{font-family:var(--font-zh);font-size:22px;font-weight:700}
 .pop input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:8px 10px}
 .chips-v{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.grz{display:block;font-family:var(--font-zh);font-size:19px;line-height:1.95}
+.pop .popx{padding:2px 8px;color:var(--muted);font-weight:700;line-height:1.2}
 .vchip{border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px;background:var(--bg)}
 .vchip b{font-family:var(--font-zh);font-weight:700}
 
@@ -177,6 +179,7 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 /* ===== 쉐도잉(팟캐스트) ===== */
 .podhead .zh{font-size:19px;font-weight:700}
 .podbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.podbar #poddone{margin-left:auto;text-align:right}
 .podprog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
 .podprog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 .shl{padding:12px 0;border-top:1px solid var(--line)}
@@ -1344,12 +1347,37 @@ function rerender(){
   else renderHome();
 }
 function swRow(inner,actions,sf,w){return '<div class="swr"'+(w?' style="--aw:'+w+'px"':'')+'><div class="swa">'+actions+'</div><div class="swc'+(sf?' sf':'')+'">'+inner+'</div></div>'}
+function grWordAt(z,i,keys,map){
+  for(var k=0;k<keys.length;k++){var w=keys[k];if(z.substr(i,w.length)===w)return {w:w,py:map[w][0],ko:map[w][1]}}
+  for(var L=Math.min(6,z.length-i);L>0;L--){var c=z.substr(i,L);var inf=lookup(c);if(inf)return {w:c,py:inf[0]||'',ko:inf[1]||''}}
+  return null;
+}
+/* 문법 해설 문장: AI가 뽑은 단어(병음·뜻)를 그대로 달아 문장 속 단어를 탭하면 뜻이 뜨게 한다 */
+function grSentHtml(s){
+  var map={},keys=[];
+  (s.words||[]).forEach(function(w){var zz=w&&w.zh;if(zz&&!map[zz]){map[zz]=[w.py||'',w.ko||''];keys.push(zz)}});
+  keys.sort(function(a,b){return b.length-a.length});
+  var z=String(s.zh||''),out='',i=0;
+  while(i<z.length){
+    var c=z.charAt(i);
+    if(!isHan(c)){out+=esc(c);i++;continue}
+    var m=grWordAt(z,i,keys,map),word,py,ko;
+    if(m){word=m.w;py=m.py;ko=m.ko}
+    else{
+      var j=i+1;
+      while(j<z.length&&isHan(z.charAt(j))&&!grWordAt(z,j,keys,map))j++;
+      word=z.substring(i,j);py='';ko='';
+    }
+    out+='<span class="w'+((py||ko)?'':' unk')+'" data-act="word" data-w="'+esc(word)+'" data-py="'+esc(py)+'" data-ko="'+esc(ko)+'">'+esc(word)+'</span>';
+    i+=word.length;
+  }
+  return out;
+}
 function gramHtml(s,gid){
   var o='';
   if(s.st)o+='<div><div class="small muted">문장 구조</div><div>'+esc(s.st)+'</div></div>';
   if((s.gp||[]).length)o+='<div style="display:grid;gap:8px"><div class="small muted">문법 해설</div>'+s.gp.map(function(g){return '<div class="rule"><b class="zh">'+esc(g.pat)+'</b><div style="margin-top:4px">'+esc(g.ex)+'</div>'+(g.eg&&g.eg.zh?'<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)"><div class="zh" style="font-size:16px">'+esc(g.eg.zh)+' <button class="btn sm" data-act="say" data-t="'+esc(g.eg.zh)+'">▶</button></div><div class="py">'+esc(g.eg.py)+'</div><div class="small muted">'+esc(g.eg.ko)+'</div></div>':'')+'</div>'}).join('')+'</div>';
   else if(s.gr)o+='<div class="rule">'+esc(s.gr)+'</div>';
-  if((s.words||[]).length)o+='<div class="chips-v">'+s.words.map(function(w,wi){return vchipHtml({act:'gr-save',zh:w.zh,py:w.py,ko:w.ko,showPy:true,id:gid,i:wi})}).join('')+'</div>';
   return o?'<div style="display:grid;gap:10px;margin-top:6px">'+o+'</div>':'';
 }
 /* ============ 추천 채널 · 문장 분석 · 자동 채우기 ============ */
@@ -1440,7 +1468,7 @@ function renderAI(){
     o+='<h2>저장된 문장 '+GR.length+'개</h2><div class="small muted">문장을 왼쪽으로 밀면 삭제돼요. 붙여 넣어 분석한 문장은 자동으로 여기에 저장돼요.</div>';
     o+=GR.map(function(s){
       var fresh=AN.fresh&&AN.fresh.indexOf(s.id)>=0;
-      return swRow('<details class="card grrow"'+(fresh?' open':'')+' style="margin:0;border-radius:0"><summary><div class="zhrow"><span class="zh" style="font-size:19px">'+esc(s.zh)+'</span><button class="btn sm" data-act="say" data-t="'+esc(s.zh)+'" aria-label="이 문장 읽기">▶</button></div><div class="small muted">'+esc(s.ko)+'</div></summary><div style="display:grid;gap:10px;margin-top:10px"><div class="py">'+esc(s.py)+'</div>'+gramHtml(s,s.id)+'</div></details>','<button class="btn dl" data-act="gr-del" data-id="'+esc(s.id)+'">삭제</button>',true,80);
+      return swRow('<details class="card grrow"'+(fresh?' open':'')+' style="margin:0;border-radius:0"><summary><div class="grsum"><div class="zhrow"><span class="zh grz">'+grSentHtml(s)+'</span><button class="btn sm" data-act="say" data-t="'+esc(s.zh)+'" aria-label="이 문장 읽기">▶</button></div><div class="small muted">'+esc(s.ko)+'</div></div></summary><div style="display:grid;gap:10px;margin-top:10px"><div class="py">'+esc(s.py)+'</div>'+gramHtml(s,s.id)+'</div></details>','<button class="btn dl" data-act="gr-del" data-id="'+esc(s.id)+'">삭제</button>',true,80);
     }).join('');
   }
   box.innerHTML=o;
@@ -1690,6 +1718,7 @@ document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');
   if(!el){if(!e.target.closest('.pop'))closePop();return}
   var a=el.getAttribute('data-act'),d=function(k){return el.getAttribute('data-'+k)};
+  if(el.closest('summary'))e.preventDefault(); /* 접이식 카드 머리의 버튼·단어를 눌러도 카드가 접히지 않게 */
   if(a==='open'){podQuit();openChapter(d('id'));renderChapter();window.scrollTo(0,0);return}
   if(a==='tab'){setTab(d('t'));return}
   if(a==='home'){setTab('hsk4');return}
@@ -1702,18 +1731,22 @@ document.addEventListener('click',function(e){
   if(a.indexOf('an-')===0)return anClick(a,el,d);
   if(a.indexOf('gr-')===0)return grClick(a,el,d);
   if(a.indexOf('ai-')===0)return aiClick(a,el,d);
-  if(a.indexOf('pod-')===0||a==='ep-open')return podClick(a,el,d);
+  if(a.indexOf('pod')===0||a==='ep-open')return podClick(a,el,d);
   if(a==='jump'){var t=document.getElementById('sec-'+d('s'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(a==='word'){
-    var w=d('w'),line=el.closest('.line'),had=el.classList.contains('on');closePop();if(had)return;
+    var w=d('w'),host=el.closest('.line')||el.closest('.grsum'),had=el.classList.contains('on');closePop();if(had)return;
     el.classList.add('on');
-    var info=lookup(w),pop=document.createElement('div');pop.className='pop';
+    var pw=el.getAttribute('data-py'),kw=el.getAttribute('data-ko');
+    var info=(kw||pw)?[pw||'',kw||'']:lookup(w);
+    var pop=document.createElement('div');pop.className='pop';
     var wsv=!!(w in U);
     var addBtn='<button class="btn sm'+(wsv?' saved':'')+'" data-act="w-save" data-zh="'+esc(w)+'" data-py="'+esc(info?info[0]:'')+'" data-ko="'+esc(info?info[1]:'')+'" aria-pressed="'+(wsv?'true':'false')+'" aria-label="'+esc(w+(wsv?' 단어장에서 빼기':' 단어장에 담기'))+'">'+(wsv?'✓ 저장됨':'＋ 단어장')+'</button>';
-    if(info){pop.innerHTML='<div class="row" style="justify-content:space-between"><span><span class="pw">'+esc(w)+'</span> <span class="py">'+esc(info[0])+'</span></span><span class="row" style="gap:6px">'+addBtn+'<button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></span></div><div>'+esc(info[1])+'</div>'}
-    else{pop.innerHTML='<div class="small muted">사전에 없는 단어예요. 뜻을 적어 저장하면 다음부터 뜻이 나와요.</div><input id="nw" value="'+esc(w)+'" aria-label="단어"><input id="np" placeholder="병음 (선택)" aria-label="병음"><input id="nk" placeholder="한국어 뜻" aria-label="한국어 뜻"><div class="row"><button class="btn primary sm" data-act="saveWord">단어장에 저장</button><button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></div>'}
-    line.appendChild(pop);return;
+    var popActs=addBtn+'<button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button><button class="btn sm popx" data-act="pop-close" aria-label="닫기">✕</button>';
+    if(info){pop.innerHTML='<div class="row" style="justify-content:space-between"><span><span class="pw">'+esc(w)+'</span> <span class="py">'+esc(info[0])+'</span></span><span class="row" style="gap:6px">'+popActs+'</span></div><div>'+esc(info[1])+'</div>'}
+    else{pop.innerHTML='<div class="small muted">사전에 없는 단어예요. 뜻을 적어 저장하면 다음부터 뜻이 나와요.</div><input id="nw" value="'+esc(w)+'" aria-label="단어"><input id="np" placeholder="병음 (선택)" aria-label="병음"><input id="nk" placeholder="한국어 뜻" aria-label="한국어 뜻"><div class="row"><button class="btn primary sm" data-act="saveWord">단어장에 저장</button><button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button><button class="btn sm popx" data-act="pop-close" aria-label="닫기">✕</button></div>'}
+    if(host)host.appendChild(pop);return;
   }
+  if(a==='pop-close'){closePop();return}
   if(a==='w-save'){
     var sz=d('zh');if(!sz)return;
     var spy=d('py')||'',sko=d('ko')||'';
@@ -1985,7 +2018,7 @@ function podPlayerToggle(){
  var d=PODDUR||a.duration||CURPOD.dur||0;
  if(!a.currentTime||(d&&a.currentTime>=d-2)){var p=podPos(CURPOD.id);try{a.currentTime=(p>2&&d&&p<d-3)?p:0}catch(e){}}
  try{a.playbackRate=PS.rate}catch(e){}
- var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+ var pr=a.play();if(pr&&pr.catch)pr.catch(function(){podMsg('음원을 준비하는 중이에요. 잠시 뒤 재생 버튼을 한 번 더 눌러 주세요.');podPlayerPaint()});
  podPlayerPaint();
 }
 function podPlayerRate(){
@@ -2092,8 +2125,8 @@ function renderPod(id){
   +'<div class="row"><a class="btn sm" href="'+CURPOD.src+'" target="_blank" rel="noopener">원본 에피소드</a><span class="small muted" id="podtotal">'+CURPOD.count+'문장 · '+podMins(CURPOD)+'</span></div></div>';
  h+='<div class="card" style="display:grid;gap:10px">'
   +'<div class="podbar"><button class="chip" id="pp-py" aria-pressed="'+(PS.py?'true':'false')+'" data-act="pod-py">병음</button>'
-  +'<button class="chip" id="pp-ko" aria-pressed="'+(PS.ko?'true':'false')+'" data-act="pod-ko">한국어</button></div>'
-  +'<div class="row" style="justify-content:space-between"><span class="small muted" id="poddone"></span><button class="btn sm" data-act="pod-reset">체크 초기화</button></div>'
+  +'<button class="chip" id="pp-ko" aria-pressed="'+(PS.ko?'true':'false')+'" data-act="pod-ko">한국어</button>'
+  +'<span class="small muted" id="poddone"></span></div>'
   +'<div class="small muted" id="podmsg">'+(recOK?'문장마다 🎙 로 따라 말하고 바로 들어 보세요.':'이 브라우저에서는 녹음 기능이 숨겨져 있어요(듣기·체크는 그대로 쓸 수 있어요).')+'</div></div>';
  h+='<div class="card" id="podlist">대본을 불러오는 중…</div>';
  h+='<p class="small muted">한자 단어를 탭하면 병음과 뜻이 나오고, ＋ 로 내 단어장에 담을 수 있어요. ▶ 는 그 문장이 시작하는 음원 위치부터 재생하고, ↻ 는 한 문장만 반복해요.</p></div>';
@@ -2185,6 +2218,7 @@ function podClick(a,el,d){
  }
  if(a==='pod-reset'){CPS.done={};podStateSave();podRendered=0;renderPod(CURPOD.id);return}
 }
+/* 참고: 체크 초기화 버튼은 화면에서 뺐다(2026-12-09 요청). 위 분기는 옛 화면 호환용. */
 podBuildBase();
 
 renderHome();
