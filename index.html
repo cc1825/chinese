@@ -1839,6 +1839,7 @@ function podStart(){
  if(a.getAttribute('data-ep')!==p.id){
    a.setAttribute('data-ep',p.id);
    a.src=url;a.load();
+   PODDUR=0;podPlayerPaint();
  }
  return a;
 }
@@ -2053,7 +2054,7 @@ function renderPod(id){
   +'<div class="podbar"><span class="small muted">속도</span>'
   +[['0.7',.7],['0.85',.85],['1.0',1]].map(function(r){return '<button class="chip" data-act="pod-rate" data-r="'+r[1]+'" aria-pressed="'+(PS.rate===r[1]?'true':'false')+'">'+r[0]+'x</button>'}).join('')
   +'</div><div class="podbar"><button class="btn primary sm" data-act="pod-playall">▶ 전체 연속 재생</button>'
-  +'<button class="btn sm" data-act="pod-stop">■ 정지</button><span class="small muted" id="podtime"></span></div>'
+  +'<button class="btn sm" data-act="pod-stop">■ 정지</button></div>'
   +'<div class="row" style="justify-content:space-between"><span class="small muted" id="poddone"></span><button class="btn sm" data-act="pod-reset">체크 초기화</button></div>'
   +'<div class="small muted" id="podmsg">'+(recOK?'문장마다 🎙 로 따라 말하고 바로 들어 보세요.':'이 브라우저에서는 녹음 기능이 숨겨져 있어요(듣기·체크는 그대로 쓸 수 있어요).')+'</div></div>';
  h+='<div class="card" id="podlist">대본을 불러오는 중…</div>';
