@@ -180,7 +180,20 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 .podprog i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
 .shl{padding:12px 0;border-top:1px solid var(--line)}
 .shl:first-of-type{border-top:0}
-.shl.cur{background:var(--accent-soft);border-radius:10px;padding-left:10px;padding-right:10px;box-shadow:0 0 0 1px var(--accent)}
+.shl.cur{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:11px 10px;margin:5px 0;box-shadow:none;position:relative}
+/* 하단 재생 바 (원본 음원 연속 재생 · 슬라이더) */
+.podplayer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(16,24,50,.10);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.podplayer .pin{max-width:720px;margin:0 auto;padding:0 max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
+.podplayer .prow{display:flex;align-items:center;gap:10px}
+.pp-toggle{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.pp-time{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);min-width:38px;text-align:center}
+.pp-rate{flex:0 0 auto;min-width:54px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:700;color:var(--accent);padding:0 8px}
+.pp-seek{flex:1 1 auto;-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0;padding:0;touch-action:pan-y}
+.pp-seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+.pp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);margin-top:-6px;border:0;box-shadow:0 0 0 3px var(--surface)}
+.pp-seek::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+.pp-seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
+body.podbar-on #view{padding-bottom:104px}
 .shl .py,.shl .k{display:none}
 .podwrap.show-py .shl .py{display:block}
 .podwrap.show-ko .shl .k{display:block}
@@ -202,7 +215,7 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 .wbtop .py{color:var(--accent);font-size:13px;line-height:1.5}
 .wbtop .ko{font-size:14px;color:var(--muted);line-height:1.5;word-break:keep-all}
 .wbex{font-family:var(--font-zh);font-size:13.5px;color:var(--muted);line-height:1.55;border-left:2px solid var(--line);padding-left:8px;word-break:keep-all}
-.wbmask{border:0;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 10px;font-size:13px;min-height:28px;justify-self:start}
+.wbmask{border:0;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 10px;font-size:13px;min-height:28px;flex:0 0 auto;align-self:center}
 .wbacts{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
 .wbacts .btn{min-width:38px;justify-content:center;padding:4px 8px}
 .wbdel.on{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);font-weight:700}
@@ -233,6 +246,17 @@ details.gbook[open]>summary::after{content:"－"}
   </div>
 </header>
 <main class="wrap" id="view"></main>
+<div class="podplayer" id="podplayer" hidden>
+  <div class="pin">
+    <div class="prow">
+      <button class="pp-toggle" id="pp-toggle" data-act="podplayer-toggle" aria-label="재생">▶</button>
+      <span class="pp-time" id="pp-cur">0:00</span>
+      <input class="pp-seek" id="pp-seek" type="range" min="0" max="100" value="0" step="1" aria-label="재생 위치 이동">
+      <span class="pp-time" id="pp-dur">0:00</span>
+      <button class="pp-rate" id="pp-rate" data-act="podplayer-rate" aria-label="재생 속도 바꾸기">0.85x</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ============ CHAPTER 1 DATA (다음 과는 이 블록을 복사해서 CHAPTERS에 추가) ============ */
@@ -1207,10 +1231,9 @@ function wbList(){var ks=Object.keys(U||{});ks.reverse();return ks} /* 객체는
 function wbRow(zh){
   var v=U[zh]||['','',''],py=v[0]||'',ko=v[1]||'',ex=v[2]||'';
   var hide=WB.hide&&!WB.shown[zh];
-  var top='<div class="wbtop"><b class="zhbig">'+esc(zh)+'</b>'+(py?'<span class="py">'+esc(py)+'</span>':'')+(hide?'':'<span class="ko">'+esc(ko)+'</span>')+'</div>';
-  var exHtml='';
-  if(hide)exHtml='<button class="wbmask" data-act="wb-show" data-w="'+esc(zh)+'">뜻 보기</button>';
-  else if(ex)exHtml='<div class="wbex">'+esc(ex)+'</div>';
+  var mask=hide?'<button class="wbmask" data-act="wb-show" data-w="'+esc(zh)+'">뜻 보기</button>':'';
+  var top='<div class="wbtop"><b class="zhbig">'+esc(zh)+'</b>'+(py?'<span class="py">'+esc(py)+'</span>':'')+(hide?'':'<span class="ko">'+esc(ko)+'</span>')+mask+'</div>';
+  var exHtml=(!hide&&ex)?'<div class="wbex">'+esc(ex)+'</div>':'';
   var inner='<div class="wbrow"><div class="wbmain">'+top+exHtml+'</div>'
     +'<button class="btn sm" data-act="say" data-t="'+esc(zh)+'" aria-label="'+esc(zh)+' 읽기">▶</button></div>';
   return swRow(inner,'<button class="btn dl" data-act="wb-del" data-w="'+esc(zh)+'">삭제</button>',true,72);
@@ -1773,8 +1796,11 @@ function podEl(){
    podAud=new Audio();
    podAud.preload='metadata';
    podAud.addEventListener('timeupdate',podTick);
-   podAud.addEventListener('loadedmetadata',function(){PODDUR=podAud.duration||0;podBar()});
-   podAud.addEventListener('error',function(){PODERR='음원을 불러오지 못했어요.';podMsg(PODERR);podBar()});
+   podAud.addEventListener('loadedmetadata',function(){PODDUR=podAud.duration||0;podPlayerPaint()});
+   podAud.addEventListener('durationchange',function(){PODDUR=podAud.duration||0;podPlayerPaint()});
+   podAud.addEventListener('play',podPlayerPaint);
+   podAud.addEventListener('pause',function(){podPlayerPaint();podSavePos()});
+   podAud.addEventListener('error',function(){PODERR='음원을 불러오지 못했어요.';podMsg(PODERR);podPlayerPaint()});
    podAud.addEventListener('ended',podEnded);
  }
  return podAud;
@@ -1787,13 +1813,13 @@ function podIndexAt(t){
 }
 function podAudStop(){
  if(podAud){try{podAud.pause()}catch(e){}}
- podCur=-1;podSeq=false;podLoopIdx=-1;podStopAt=-1;PODERR='';
- podHi(-1);
+ podCur=-1;podSeq=false;podLoopIdx=-1;podStopAt=-1;PODERR='';podDragging=false;
+ podHi(-1);podPlayerPaint();
  try{if(recMR&&recMR.state!=='inactive'){recMR.onstop=null;recMR.stop()}}catch(e){}
  try{speechSynthesis.cancel()}catch(e){}
 }
 function podQuit(){
- podAudStop();
+ podAudStop();podShowPlayer(false);
  try{if(recStream)recStream.getTracks().forEach(function(t){t.stop()})}catch(e){}
  recMR=null;recStream=null;recLine=-1;
 }
@@ -1816,40 +1842,53 @@ function podStart(){
  }
  return a;
 }
-function podSeek(i,play){
- var a=podStart(),L=podLines(),l=L[i];
- if(!a||!l)return;
- try{a.currentTime=l.t}catch(e){}
- if(play){
-   var pr=a.play();
-   if(pr&&pr.catch)pr.catch(function(){podTTS(i,podSeq)});
- }
-}
+function podSavePos(){try{if(CURPOD&&podAud&&podAud.currentTime>2)lsSet('hsk4a-podpos-'+CURPOD.id,String(Math.round(podAud.currentTime)))}catch(e){}}
+function podPos(id){var v=lsGet('hsk4a-podpos-'+id);return v?+v:0}
+/* 한 문장만 재생: 그 문장이 끝나는 지점에서 멈춘다 */
 function podPlay(i,seq){
  if(!CURPOD||!podLines().length)return;
- podSeq=!!seq;
  var a=podStart(),L=podLines(),l=L[i];
  if(!a||!l)return;
- podCur=i;podStopAt=(L[i+1]?L[i+1].t:a.duration||PODDUR||1e9)-(seq?0.02:0.05);
+ podSeq=false;podCur=i;
+ podStopAt=(L[i+1]?L[i+1].t:(l.t+(l.sec||6)))-0.03;
  try{a.playbackRate=PS.rate}catch(e){}
- podSeek(i,true);
- podHi(i);podBar();
+ try{a.currentTime=Math.max(0,l.t-0.04)}catch(e){}
+ var pr=a.play();if(pr&&pr.catch)pr.catch(function(){podTTS(i,!!seq)});
+ podHi(i);podPlayerPaint();podBar();
+}
+/* 원본 음원 연속 재생: 한 번 시작하면 문장 경계에서 끊거나 다시 seek하지 않는다 */
+function podPlayAll(){
+ if(!CURPOD)return;
+ var a=podStart();if(!a)return;
+ podLoopIdx=-1;podStopAt=-1;podSeq=true;
+ try{a.playbackRate=PS.rate}catch(e){}
+ var go=function(){
+   var d=PODDUR||a.duration||CURPOD.dur||0,c=a.currentTime||0;
+   if(!c||(d&&c>=d-2)){
+     var p=podPos(CURPOD.id);
+     try{a.currentTime=(p>2&&d&&p<d-3)?p:0}catch(e){}
+   }
+   var pr=a.play();if(pr&&pr.catch)pr.catch(function(){podMsg('재생을 시작하지 못했어요. 재생 버튼을 한 번 더 눌러 주세요.')});
+   podPlayerPaint();
+ };
+ if(a.readyState>=1){go()}
+ else{var on=function(){a.removeEventListener('loadedmetadata',on);go()};a.addEventListener('loadedmetadata',on)}
 }
 function podTick(){
  var a=podAud,L=podLines();
- if(!a||!L.length||podStopAt<0)return;
- var t=a.currentTime;
- if(t+0.02>=podStopAt){
-   if(podLoopIdx>=0){try{a.currentTime=L[podLoopIdx].t}catch(e){};var p=a.play();if(p&&p.catch)p.catch(function(){});return}
-   if(podSeq&&podCur+1<L.length){podPlay(podCur+1,true);return}
+ if(!a||!L.length){podPlayerPaint();return}
+ var t=a.currentTime||0;
+ if(podStopAt>=0&&t+0.02>=podStopAt){
+   if(podLoopIdx>=0){try{a.currentTime=L[podLoopIdx].t-0.04}catch(e){};var p=a.play();if(p&&p.catch)p.catch(function(){});return}
    try{a.pause()}catch(e){}
-   podCur=-1;podStopAt=-1;podHi(-1);podBar();return;
+   podCur=-1;podStopAt=-1;podHi(-1);podPlayerPaint();return;
  }
  var i=podIndexAt(t);
  if(i!==podCur){podCur=i;podHi(i)}
- podBar();
+ podPlayerPaint();
+ if(!a.paused&&t-podLastSave>5){podLastSave=t;podSavePos()}
 }
-function podEnded(){var a=podAud;if(!a)return;podCur=-1;podStopAt=-1;podBar();}
+function podEnded(){var a=podAud;if(!a)return;podCur=-1;podStopAt=-1;podHi(-1);try{if(CURPOD)lsSet('hsk4a-podpos-'+CURPOD.id,'0')}catch(e){}podPlayerPaint()}
 function podTTS(i,seq){
  var L=podLines(),l=L[i];if(!l)return;
  if(!('speechSynthesis' in window)){podMsg('이 브라우저에서는 음성을 재생할 수 없어요.');return}
@@ -1859,14 +1898,6 @@ function podTTS(i,seq){
  try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function podPlayOne(i){podLoopIdx=-1;podPlay(i,false)}
-function podPlayAll(){
- if(!CURPOD)return;
- podLoopIdx=-1;
- var i=0,st=podState(CURPOD.id);
- // 아직 체크하지 않은 문장부터 이어 듣기
- for(var k=0;k<podLines().length;k++){if(!st.done[k]){i=k;break}}
- podPlay(i,true);
-}
 function podToggleLoop(i,el){
  var on=(podLoopIdx===i);
  podAudStop();
@@ -1877,6 +1908,65 @@ function podToggleLoop(i,el){
  podPlay(i,false);
 }
 function podStopAll(){podAudStop();podBar()}
+
+/* 하단 재생 바 */
+var podDragging=false,podLastSave=0;
+function podPlayerPaint(){
+ var p=document.getElementById('podplayer');if(!p||p.hidden)return;
+ var a=podAud;
+ var d=(a&&isFinite(a.duration)&&a.duration>0)?a.duration:(PODDUR||(CURPOD&&CURPOD.dur)||0);
+ var c=(a&&a.currentTime)||0;
+ var sk=document.getElementById('pp-seek');
+ if(sk&&!podDragging){
+   var mx=Math.max(1,Math.round(d*10));
+   if(sk.max!==String(mx))sk.max=String(mx);
+   sk.value=String(Math.min(mx,Math.round(c*10)));
+ }
+ var cur=document.getElementById('pp-cur'),dur=document.getElementById('pp-dur');
+ if(cur)cur.textContent=podFmt(c);
+ if(dur)dur.textContent=podFmt(d);
+ var b=document.getElementById('pp-toggle');
+ if(b){var on=!!(a&&!a.paused&&!a.ended);b.textContent=on?'❚❚':'▶';b.setAttribute('aria-label',on?'일시정지':'재생')}
+ var r=document.getElementById('pp-rate');
+ if(r)r.textContent=(PS.rate===1?'1.0':String(PS.rate))+'x';
+}
+function podShowPlayer(on){
+ var p=document.getElementById('podplayer');if(!p)return;
+ p.hidden=!on;document.body.classList.toggle('podbar-on',!!on);
+ if(on)podPlayerPaint();
+}
+function podPlayerToggle(){
+ var a=podStart();if(!a||!CURPOD)return;
+ if(!a.paused){a.pause();podPlayerPaint();return}
+ podLoopIdx=-1;podStopAt=-1;
+ var d=PODDUR||a.duration||CURPOD.dur||0;
+ if(!a.currentTime||(d&&a.currentTime>=d-2)){var p=podPos(CURPOD.id);try{a.currentTime=(p>2&&d&&p<d-3)?p:0}catch(e){}}
+ try{a.playbackRate=PS.rate}catch(e){}
+ var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+ podPlayerPaint();
+}
+function podPlayerRate(){
+ var arr=[0.7,0.85,1],i=arr.indexOf(PS.rate);if(i<0)i=1;
+ PS.rate=arr[(i+1)%arr.length];podCfgSave();
+ if(podAud){try{podAud.playbackRate=PS.rate}catch(e){}}
+ document.querySelectorAll('[data-act="pod-rate"]').forEach(function(b){b.setAttribute('aria-pressed',(+b.getAttribute('data-r')===PS.rate)?'true':'false')});
+ podPlayerPaint();
+}
+document.addEventListener('input',function(e){
+ if(!e.target||e.target.id!=='pp-seek')return;
+ podDragging=true;
+ var a=podStart();if(!a)return;
+ var v=(+e.target.value)/10;
+ var d=(isFinite(a.duration)&&a.duration>0)?a.duration:(PODDUR||0);
+ var t=d?Math.min(v,Math.max(0,d-0.15)):v;
+ try{a.currentTime=t}catch(x){}
+ var cur=document.getElementById('pp-cur');if(cur)cur.textContent=podFmt(t);
+ var i=podIndexAt(t);if(i!==podCur){podCur=i;podHi(i)}
+});
+document.addEventListener('change',function(e){
+ if(e.target&&e.target.id==='pp-seek'){podDragging=false;podPlayerPaint();podSavePos()}
+});
+document.addEventListener('pointerup',function(){if(podDragging){podDragging=false;podPlayerPaint()}});
 
 /* 녹음 (MediaRecorder) */
 var recOK=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
@@ -1964,12 +2054,12 @@ function renderPod(id){
   +[['0.7',.7],['0.85',.85],['1.0',1]].map(function(r){return '<button class="chip" data-act="pod-rate" data-r="'+r[1]+'" aria-pressed="'+(PS.rate===r[1]?'true':'false')+'">'+r[0]+'x</button>'}).join('')
   +'</div><div class="podbar"><button class="btn primary sm" data-act="pod-playall">▶ 전체 연속 재생</button>'
   +'<button class="btn sm" data-act="pod-stop">■ 정지</button><span class="small muted" id="podtime"></span></div>'
-  +'<div class="podprog"><i id="podprogi" style="width:0%"></i></div>'
   +'<div class="row" style="justify-content:space-between"><span class="small muted" id="poddone"></span><button class="btn sm" data-act="pod-reset">체크 초기화</button></div>'
   +'<div class="small muted" id="podmsg">'+(recOK?'문장마다 🎙 로 따라 말하고 바로 들어 보세요.':'이 브라우저에서는 녹음 기능이 숨겨져 있어요(듣기·체크는 그대로 쓸 수 있어요).')+'</div></div>';
  h+='<div class="card" id="podlist">대본을 불러오는 중…</div>';
  h+='<p class="small muted">한자 단어를 탭하면 병음과 뜻이 나오고, ＋ 로 내 단어장에 담을 수 있어요. ▶ 는 그 문장이 시작하는 음원 위치부터 재생하고, ↻ 는 한 문장만 반복해요.</p></div>';
  document.getElementById('view').innerHTML=h;
+ podShowPlayer(true);
  podBar();
  podLoad(CURPOD.id,function(d){
    if(curView!=='pod'||!CURPOD)return;
@@ -2019,16 +2109,9 @@ function podMore(){
 function podBar(){
  var d=document.getElementById('poddone'),L=podLines();
  if(d&&CURPOD)d.textContent='연습 완료 '+podCount(CURPOD)+' / '+(L.length||CURPOD.count);
- var g=document.getElementById('podprogi');
- var a=podAud;
- if(g){
-   var pct=0;
-   if(a&&a.duration&&L.length){pct=Math.min(100,Math.round(a.currentTime/a.duration*100))}
-   else if(CURPOD){pct=podPctOf(CURPOD)}
-   g.style.width=pct+'%';
- }
  var tm=document.getElementById('podtime');
- if(tm&&a&&a.duration)tm.textContent=podFmt(a.currentTime)+' / '+podFmt(a.duration);
+ if(tm&&podAud&&podAud.duration)tm.textContent=podFmt(podAud.currentTime)+' / '+podFmt(podAud.duration);
+ podPlayerPaint();
 }
 function podClick(a,el,d){
  var i=+d('i');
@@ -2040,6 +2123,8 @@ function podClick(a,el,d){
  if(a==='pod-loop'){podToggleLoop(i,el);return}
  if(a==='pod-playall'){podPlayAll();return}
  if(a==='pod-stop'){podStopAll();return}
+ if(a==='podplayer-toggle'){podPlayerToggle();return}
+ if(a==='podplayer-rate'){podPlayerRate();return}
  if(a==='pod-check'){
    var on=CPS.done[i]?0:1;CPS.done[i]=on;podStateSave();
    var row=document.getElementById('shl-'+i);
