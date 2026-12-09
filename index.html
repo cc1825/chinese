@@ -53,7 +53,7 @@ nav.secnav::-webkit-scrollbar{display:none}
 nav.secnav button{flex:0 0 auto;border-radius:999px;padding:5px 12px;font-size:13px}
 [hidden]{display:none!important}
 .title-row h1.brand{font-family:var(--font-zh);font-weight:700;font-size:21px;letter-spacing:0}
-.setlink{margin-left:0;min-height:40px;padding:0 4px;background:none;border:0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.2;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;white-space:nowrap}
+.setlink{margin-left:auto;min-height:40px;padding:0 2px;background:none;border:0;color:var(--muted);font-size:12px;font-weight:400;line-height:1.2;white-space:nowrap}
 .setlink:hover{color:var(--ink)}
 .epcard{display:flex;gap:12px;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;align-items:flex-start}
 .epcard .epno{background:var(--accent);color:var(--accent-ink);font-weight:700;border-radius:6px;padding:6px 8px;font-size:12.5px;white-space:nowrap;line-height:1.2}
@@ -194,11 +194,14 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 .btn.rec.on{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
 /* ===== 내 단어장 ===== */
 .wblist{display:grid;gap:8px}
-.wbrow{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.wbrow .wbmain{min-width:0;flex:1 1 auto;display:grid;gap:2px}
-.wbrow .zhbig{font-family:var(--font-zh);font-size:24px;font-weight:700;line-height:1.3}
-.wbrow .py{color:var(--accent);font-size:13px;line-height:1.5}
-.wbrow .ko{font-size:14px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.wblist .swr{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.wbrow{display:flex;align-items:center;gap:12px;background:var(--surface);padding:11px 13px}
+.wbrow .wbmain{min-width:0;flex:1 1 auto;display:grid;gap:4px}
+.wbtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wbtop .zhbig{font-family:var(--font-zh);font-size:21px;font-weight:700;line-height:1.3}
+.wbtop .py{color:var(--accent);font-size:13px;line-height:1.5}
+.wbtop .ko{font-size:14px;color:var(--muted);line-height:1.5;word-break:keep-all}
+.wbex{font-family:var(--font-zh);font-size:13.5px;color:var(--muted);line-height:1.55;border-left:2px solid var(--line);padding-left:8px;word-break:keep-all}
 .wbmask{border:0;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 10px;font-size:13px;min-height:28px;justify-self:start}
 .wbacts{margin-left:auto;display:flex;gap:6px;flex:0 0 auto}
 .wbacts .btn{min-width:38px;justify-content:center;padding:4px 8px}
@@ -216,6 +219,7 @@ details.gbook>summary::after{content:"＋";color:var(--accent);font-family:var(-
 details.gbook[open]>summary::after{content:"－"}
 .gin{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .gin:first-child{border-top:0;padding-top:0}
+.podwrap .vchips .vchip .py,.podwrap .vchips .vchip .ko{display:inline}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -1068,7 +1072,7 @@ function sText(){
     return lineHtml(l,'<button class="btn sm" data-act="cedit" data-i="'+i+'">수정</button><button class="btn sm" data-act="cdel" data-i="'+i+'">삭제</button>');
   }).join(''):'<p class="small muted" style="margin:0">아래 “교재 본문 입력”에 책 문장을 적으면 여기에 나타나요.</p>')+'</div>';
   TEXTS.forEach(function(t){
-    h+='<div class="card"><h2>'+t.t+'</h2>'+t.lines.map(function(l){return lineHtml(l)}).join('')+'<div class="chips-v">'+t.v.map(function(i){var w=V[i-1];return '<span class="vchip"><b>'+w[0]+'</b> '+esc(w[2].split(',')[0].split(';')[0])+'</span>'}).join('')+'</div></div>';
+    h+='<div class="card"><h2>'+t.t+'</h2>'+t.lines.map(function(l){return lineHtml(l)}).join('')+'<div class="chips-v">'+t.v.map(function(i){var w=V[i-1];var sv=!!U[w[0]];return '<button class="vchip'+(sv?' saved':'')+'" data-act="w-save" data-zh="'+esc(w[0])+'" data-py="'+esc(w[1])+'" data-ko="'+esc(w[2])+'"'+(sv?' disabled':'')+' aria-label="'+esc(w[0])+' 단어장에 담기"><b>'+esc(w[0])+'</b> '+esc(w[2].split(',')[0].split(';')[0])+(sv?' ✓':'')+'</button>'}).join('')+'</div></div>';
   });
   h+='</div>';
   h+='<details class="card"'+(cl.length?'':' open')+'><summary style="cursor:pointer;font-weight:700">교재 본문 입력</summary><p class="small muted">책을 보면서 한 줄에 한 문장씩 적어요. 병음과 한국어는 “中文 | 병음 | 한국어” 형식으로 덧붙이면 되고, 비워도 돼요. 이 기기 브라우저에만 저장돼요.</p><textarea id="custom" style="min-height:140px" placeholder="한 줄에 한 문장">'+esc(S.custom||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="saveCustom">저장하고 보기</button></div></details>';
@@ -1139,7 +1143,7 @@ function renderSec(n){
 var TABS=[['hsk4','HSK'],['pod','쉐도잉'],['gram','문법 해설'],['words','내 단어장']];
 var TAB='hsk4';
 function brandHdr(sub){
- return '<h1 class="brand">Kayla努力学习</h1><span class="sub">'+esc(sub||'HSK 4 · 中文')+'</span>'
+ return '<h1 class="brand">Kayla努力学习</h1>'
   +'<button class="setlink" data-act="ai-open" aria-label="학습 설정 열기">학습 설정</button>';
 }
 function paintTabs(active){
@@ -1170,7 +1174,7 @@ function renderHsk4(){
  document.getElementById('barwrap').hidden=true;
  paintTabs('hsk4');
  var b=bookByKey(curBook)||BOOKS[0];
- var h='<div><h2>HSK</h2><p class="lead">책을 고르면 그 책의 과 목록이 열려요. 한 과를 열면 단어부터 복습까지 한 페이지에서 이어서 공부해요.</p></div>';
+ var h='<p class="lead">책을 고르면 그 책의 과 목록이 열려요. 한 과를 열면 단어부터 복습까지 한 페이지에서 이어서 공부해요.</p>';
  h+='<div class="bookbar" aria-label="책 선택">'+BOOKS.map(function(x){
    return '<button class="chip bookchip" data-act="book-pick" data-b="'+x.key+'" aria-pressed="'+(x.key===curBook?'true':'false')+'">'+x.label+'</button>';
  }).join('')+'</div>';
@@ -1201,13 +1205,15 @@ var WB={hide:false,shown:{}};
 function Ucount(){return Object.keys(U||{}).length}
 function wbList(){var ks=Object.keys(U||{});ks.reverse();return ks} /* 객체는 저장 순서를 지키므로 뒤집으면 최신 저장 순 */
 function wbRow(zh){
-  var v=U[zh]||['',''],py=v[0]||'',ko=v[1]||'';
-  var h='<div class="wbrow"><div class="wbmain"><div class="zhbig">'+esc(zh)+'</div>';
-  if(py)h+='<div class="py">'+esc(py)+'</div>';
-  if(WB.hide&&!WB.shown[zh])h+='<button class="wbmask" data-act="wb-show" data-w="'+esc(zh)+'">뜻 보기</button>';
-  else h+='<div class="ko">'+esc(ko)+'</div>';
-  h+='</div><div class="wbacts"><button class="btn sm" data-act="say" data-t="'+esc(zh)+'" aria-label="'+esc(zh)+' 읽기">▶</button><button class="btn sm wbdel" data-act="wb-del" data-w="'+esc(zh)+'" aria-label="'+esc(zh)+' 삭제">✕</button></div></div>';
-  return h;
+  var v=U[zh]||['','',''],py=v[0]||'',ko=v[1]||'',ex=v[2]||'';
+  var hide=WB.hide&&!WB.shown[zh];
+  var top='<div class="wbtop"><b class="zhbig">'+esc(zh)+'</b>'+(py?'<span class="py">'+esc(py)+'</span>':'')+(hide?'':'<span class="ko">'+esc(ko)+'</span>')+'</div>';
+  var exHtml='';
+  if(hide)exHtml='<button class="wbmask" data-act="wb-show" data-w="'+esc(zh)+'">뜻 보기</button>';
+  else if(ex)exHtml='<div class="wbex">'+esc(ex)+'</div>';
+  var inner='<div class="wbrow"><div class="wbmain">'+top+exHtml+'</div>'
+    +'<button class="btn sm" data-act="say" data-t="'+esc(zh)+'" aria-label="'+esc(zh)+' 읽기">▶</button></div>';
+  return swRow(inner,'<button class="btn dl" data-act="wb-del" data-w="'+esc(zh)+'">삭제</button>',true,72);
 }
 function renderWords(){
   try{podQuit()}catch(e){}
@@ -1216,9 +1222,9 @@ function renderWords(){
   document.getElementById('hdr').innerHTML=brandHdr('내 단어장 · 저장 '+n+'개');
   document.getElementById('barwrap').hidden=true;
   paintTabs('words');
-  var h='<div><h2>내 단어장</h2><p class="lead">문법 해설·본문·쉐도잉에서 저장한 단어가 최신 저장 순으로 모여요. ▶ 로 읽고, ✕ 로 지워요.</p></div>';
+  var h='<p class="lead">본문·쉐도잉·문법 해설에서 담은 단어가 최신 순으로 모여요. ▶ 로 읽고, 왼쪽으로 밀면 삭제돼요.</p>';
   if(!n){
-    h+='<div class="card empty">문법 해설에서 단어 칩을 누르거나 본문에서 단어를 저장하면 여기에 모여요.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="an-open">문법 해설 열기</button></div></div>';
+    h+='<div class="card empty">본문이나 쉐도잉에서 단어를 탭해 담으면 여기에 모여요.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="tab" data-t="hsk4">HSK 열기</button></div></div>';
     document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'</div>';return;
   }
   h+='<div class="row" style="justify-content:space-between"><span class="small muted">저장 '+n+'개 · 최신 저장 순</span><button class="chip" data-act="wb-hide" aria-pressed="'+(WB.hide?'true':'false')+'">'+(WB.hide?'뜻 가리기 켜짐':'뜻 가리기')+'</button></div>';
@@ -1233,7 +1239,7 @@ function wbClick(a,el,d){
     var w=d('w'),v=U[w]||[],ko=document.createElement('div');ko.className='ko';ko.textContent=v[1]||'';
     WB.shown[w]=1;el.replaceWith(ko);return;
   }
-  if(a==='wb-del'){el.textContent='지울까요?';el.classList.add('on');el.setAttribute('data-act','wb-del2');el.setAttribute('aria-label',d('w')+' 삭제 확인');return}
+  if(a==='wb-del'){el.textContent='확인?';el.classList.add('on');el.setAttribute('data-act','wb-del2');el.setAttribute('aria-label',d('w')+' 삭제 확인');return}
   if(a==='wb-del2'){var dw=d('w');if(dw in U){delete U[dw];saveU()}delete WB.shown[dw];return renderWords()}
 }
 function renderChapter(){
@@ -1250,6 +1256,7 @@ function updateStruct(){
   document.querySelectorAll('#struct .s').forEach(function(el){var u=t.indexOf(el.getAttribute('data-k'))>-1;el.classList.toggle('used',u);if(u)n++});
   var c=document.getElementById('storyCount');if(c)c.textContent='사용한 구조 '+n+' / 8'+(n>=4?' · 목표 달성!':'');
 }
+var POPEX='';
 function closePop(){document.querySelectorAll('.pop').forEach(function(p){p.remove()});document.querySelectorAll('.w.on').forEach(function(w){w.classList.remove('on')})}
 
 /* ============ 문법 해설 (붙여 넣은 글을 문장별로 분석해서 저장) ============ */
@@ -1386,12 +1393,11 @@ function renderAnalyze(){
   document.getElementById('hdr').innerHTML=brandHdr('문법 해설');
   document.getElementById('barwrap').hidden=true;
   paintTabs('gram');
-  document.getElementById('view').innerHTML='<div style="display:grid;gap:14px"><div><h2>문법 해설</h2><p class="lead">책과 과를 골라 교재 문법을 바로 펼쳐 보거나, 중국어 글을 붙여 넣어 AI 해설을 만들 수 있어요.</p></div>'
-    +'<div id="an-bookbar"></div><div id="an-book" style="display:grid;gap:10px"></div>'
+  document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'
     +'<div class="card" style="display:grid;gap:10px"><label for="an-in" class="small muted">중국어 (붙여 넣으면 바로 분석해요)</label><textarea id="an-in" maxlength="2000" style="min-height:120px" placeholder="他不仅足球踢得好，性格也不错。">'+esc(AN.text)+'</textarea>'
     +'<div class="row"><button class="btn primary" data-act="an-run">분석하기</button><button class="btn sm" data-act="an-clear">입력 지우기</button></div>'
     +'<div class="small muted">AI 사용량이 조금 쓰여요. 한 번에 20문장까지 분석해요.</div></div><div id="an-ai" style="display:grid;gap:10px"></div></div>';
-  renderAI();renderAnalyzeBook();
+  renderAI();
 }
 function renderAnalyzeBook(){
   var bar=document.getElementById('an-bookbar');if(!bar)return;
@@ -1638,15 +1644,26 @@ document.addEventListener('click',function(e){
   if(a==='word'){
     var w=d('w'),line=el.closest('.line'),had=el.classList.contains('on');closePop();if(had)return;
     el.classList.add('on');
+    var zel=line.querySelector('.z');
+    POPEX=zel?zel.textContent.replace(/\s+/g,' ').trim():'';
     var info=lookup(w),pop=document.createElement('div');pop.className='pop';
-    if(info){pop.innerHTML='<div class="row" style="justify-content:space-between"><span><span class="pw">'+esc(w)+'</span> <span class="py">'+esc(info[0])+'</span></span><button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></div><div>'+esc(info[1])+'</div>'}
-    else{pop.innerHTML='<div class="small muted">사전에 없는 단어예요. 책의 단어장을 보고 뜻을 저장해 보세요.</div><input id="nw" value="'+esc(w)+'" aria-label="단어"><input id="np" placeholder="병음 (선택)" aria-label="병음"><input id="nk" placeholder="한국어 뜻" aria-label="한국어 뜻"><div class="row"><button class="btn primary sm" data-act="saveWord">저장</button><button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></div>'}
+    var addBtn=(w in U)?'<button class="btn sm" disabled aria-label="이미 단어장에 있음">✓ 저장됨</button>'
+      :'<button class="btn sm" data-act="w-save" data-zh="'+esc(w)+'" data-py="'+esc(info?info[0]:'')+'" data-ko="'+esc(info?info[1]:'')+'" aria-label="단어장에 담기">＋ 단어장</button>';
+    if(info){pop.innerHTML='<div class="row" style="justify-content:space-between"><span><span class="pw">'+esc(w)+'</span> <span class="py">'+esc(info[0])+'</span></span><span class="row" style="gap:6px">'+addBtn+'<button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></span></div><div>'+esc(info[1])+'</div>'}
+    else{pop.innerHTML='<div class="small muted">사전에 없는 단어예요. 뜻을 적어 저장하면 다음부터 뜻이 나와요.</div><input id="nw" value="'+esc(w)+'" aria-label="단어"><input id="np" placeholder="병음 (선택)" aria-label="병음"><input id="nk" placeholder="한국어 뜻" aria-label="한국어 뜻"><div class="row"><button class="btn primary sm" data-act="saveWord">단어장에 저장</button><button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></div>'}
     line.appendChild(pop);return;
+  }
+  if(a==='w-save'){
+    var sz=d('zh'),spy=d('py')||'',sko=d('ko')||'',sex=d('ex')||POPEX||'';
+    if(sz&&!(sz in U)){U[sz]=[spy,sko,sex];saveU()}
+    if(el.classList.contains('vchip')){el.classList.add('saved');el.disabled=true;if(el.textContent.indexOf('✓')<0)el.insertAdjacentHTML('beforeend',' ✓')}
+    else{el.textContent='✓ 단어장에 담음';el.disabled=true}
+    return;
   }
   if(a==='saveWord'){
     var nw=document.getElementById('nw').value.trim(),nk=document.getElementById('nk').value.trim(),np=document.getElementById('np').value.trim();
     if(!nw||!nk){document.getElementById('nk').focus();return}
-    delete U[nw];U[nw]=[np,nk];saveU();renderSec('text');return;
+    delete U[nw];U[nw]=[np,nk,POPEX];saveU();renderSec('text');return;
   }
   if(a==='pick'){
     var id=d('q'),i=+d('i'),q=Q[id];S.pick[id]=i;S.ans[id]=(i===q.ans);save();
@@ -1681,70 +1698,9 @@ document.addEventListener('input',function(e){
   if(n&&ch){S.notes[n]=e.target.value;save();if(n==='story')updateStruct()}
 });
 var PODS=[
-{id:"ep115",ep:"EP115",epZh:"对OpenAI姚顺雨3小时访谈",epKo:"OpenAI 야오순위, 3시간 인터뷰 — 6년 에이전트 연구, 사람과 시스템",guest:"姚顺雨 · Yao Shunyu",tag:"AI 연구 · 에이전트",src:"https://www.xiaoyuzhoufm.com/episode/68c29ca12c82c9dccadba127",note:"공개된 팟캐스트 음원에서 이어지는 도입부를 잘라 만들었습니다. 음성인식 오류가 있던 이름·전문용어만 바로잡았고, 문장은 실제 발화를 따랐습니다.",lines:[
-{sp:"张小珺",zh:"Hello，大家好，欢迎收听《张小珺商业访谈录》，我是小珺。",py:"Hello, dàjiā hǎo, huānyíng shōutīng 《Zhāng Xiǎojùn shāngyè fǎngtánlù》, wǒ shì Xiǎojùn.",ko:"안녕하세요 여러분, 《张小珺 비즈니스 인터뷰》에 오신 것을 환영합니다. 저는 샤오쥰입니다.",v:[["欢迎","huānyíng","환영하다"],["收听","shōutīng","(방송을) 청취하다"],["商业","shāngyè","상업, 비즈니스"],["访谈","fǎngtán","인터뷰"],["节目","jiémù","프로그램"]],sec:5.3,a:"audio/ep115/s01.mp3"},
-{sp:"张小珺",zh:"今天的嘉宾，我们很开心邀请了OpenAI的研究员姚顺雨。",py:"Jīntiān de jiābīn, wǒmen hěn kāixīn yāoqǐngle OpenAI de yánjiūyuán Yáo Shùnyǔ.",ko:"오늘 게스트로 OpenAI 연구원 야오순위를 모시게 되어 정말 기쁩니다.",v:[["嘉宾","jiābīn","게스트, 손님"],["邀请","yāoqǐng","초대하다"],["研究员","yánjiūyuán","연구원"],["开心","kāixīn","기쁘다"]],sec:5.5,a:"audio/ep115/s02.mp3"},
-{sp:"张小珺",zh:"2025年4月，姚顺雨发布了一篇很有名的博文《The Second Half》，宣告AI主线的游戏已经进入了下半场。",py:"Èr líng èr wǔ nián sì yuè, Yáo Shùnyǔ fābùle yì piān hěn yǒumíng de bówén 《The Second Half》, xuāngào AI zhǔxiàn de yóuxì yǐjīng jìnrùle xiàbànchǎng.",ko:"2025년 4월, 야오순위는 《The Second Half》라는 아주 유명한 블로그 글을 발표해, AI 주류 게임이 이미 후반전에 들어섰음을 선언했습니다.",v:[["发布","fābù","발표하다"],["篇","piān","(글을 세는 양사)"],["有名","yǒumíng","유명하다"],["博文","bówén","블로그 글"],["宣告","xuāngào","선언하다"],["主线","zhǔxiàn","주류, 중심축"],["下半场","xiàbànchǎng","후반전"]],sec:9.6,a:"audio/ep115/s03.mp3"},
-{sp:"张小珺",zh:"我们的谈话从个体出发，共同探索由人、组织、AI、人与机器的交互，所抵达的这个世界智能的边界，以及人类与机器的全景。",py:"Wǒmen de tánhuà cóng gètǐ chūfā, gòngtóng tànsuǒ yóu rén, zǔzhī, AI, rén yǔ jīqì de jiāohù, suǒ dǐdá de zhègè shìjiè zhìnéng de biānjiè, yǐjí rénlèi yǔ jīqì de quánjǐng.",ko:"우리의 대화는 개인에서 출발해, 사람과 조직, AI, 사람과 기계의 상호작용이 도달한 이 세계 지능의 경계, 그리고 인간과 기계의 전체상을 함께 탐험합니다.",v:[["谈话","tánhuà","대화"],["个体","gètǐ","개인"],["出发","chūfā","출발하다"],["探索","tànsuǒ","탐험하다"],["构成","gòuchéng","구성하다"]],sec:12.8,a:"audio/ep115/s04.mp3"},
-{sp:"姚顺雨",zh:"大家好，我叫姚顺雨，现在在OpenAI做research。",py:"Dàjiā hǎo, wǒ jiào Yáo Shùnyǔ, xiànzài zài OpenAI zuò research.",ko:"안녕하세요, 저는 야오순위이고, 지금 OpenAI에서 리서치를 하고 있습니다.",v:[["大家","dàjiā","여러분"],["叫","jiào","(이름이) ~이다"],["现在","xiànzài","지금"],["做","zuò","하다"]],sec:5.4,a:"audio/ep115/s05.mp3"},
-{sp:"张小珺",zh:"我看了你的很多资料和你自己写的文字，整体能读到一种反叛精神。",py:"Wǒ kànle nǐ de hěn duō zīliào hé nǐ zìjǐ xiě de wénzì, zhěngtǐ néng dúdào yì zhǒng fǎnpàn jīngshén.",ko:"당신의 많은 자료와 직접 쓴 글을 봤는데, 전체적으로 반항 정신이 느껴집니다.",v:[["资料","zīliào","자료"],["文字","wénzì","글자, 글"],["整体","zhěngtǐ","전체"],["反叛","fǎnpàn","반항(하다)"],["精神","jīngshén","정신"]],sec:7.6,a:"audio/ep115/s06.mp3"},
-{sp:"姚顺雨",zh:"这很有意思，因为我感觉我是一个非常乖的学生。",py:"Zhè hěn yǒu yìsi, yīnwèi wǒ gǎnjué wǒ shì yí ge fēicháng guāi de xuéshēng.",ko:"그게 참 재미있어요. 왜냐하면 저는 제가 아주 “말 잘 듣는” 학생이라고 느끼거든요.",v:[["有意思","yǒu yìsi","재미있다"],["因为","yīnwèi","왜냐하면"],["感觉","gǎnjué","느끼다"],["乖","guāi","말을 잘 듣다"],["学生","xuéshēng","학생"]],sec:8.9,a:"audio/ep115/s07.mp3"},
-{sp:"姚顺雨",zh:"我本科从合肥考到清华，然后读姚班。",py:"Wǒ běnkē cóng Héféi kǎodào Qīnghuá, ránhòu dú Yáobān.",ko:"저는 학부 때 허페이에서 칭화대에 합격해 들어갔고, 그다음 야오반에서 공부했습니다.",v:[["本科","běnkē","학부"],["合肥","Héféi","허페이"],["考","kǎo","시험을 보다, 합격하다"],["清华","Qīnghuá","칭화대"],["姚班","Yáobān","야오반(칭화대 최상위 과정)"]],sec:9.5,a:"audio/ep115/s08.mp3"},
-{sp:"姚顺雨",zh:"在姚班，大家都会告诉你，要去美国读PhD。",py:"Zài Yáobān, dàjiā dōu huì gàosu nǐ, yào qù Měiguó dú PhD.",ko:"야오반에서는 모두가 “미국에 가서 박사 과정을 해야 한다”고 말합니다.",v:[["告诉","gàosu","알려 주다"],["美国","Měiguó","미국"],["读","dú","(학위 과정을) 하다; 읽다"]],sec:6.7,a:"audio/ep115/s09.mp3"},
-{sp:"姚顺雨",zh:"读过PhD之后，感觉很自然，OpenAI是做research最好的地方，然后就加入了OpenAI。",py:"Dúguo PhD zhīhòu, gǎnjué hěn zìrán, OpenAI shì zuò research zuì hǎo de dìfang, ránhòu jiù jiārùle OpenAI.",ko:"박사 과정을 마친 뒤에는 아주 자연스럽게 느껴졌어요. OpenAI가 리서치를 하기에 가장 좋은 곳이어서 그대로 합류했습니다.",v:[["之后","zhīhòu","~후"],["自然","zìrán","자연스럽다"],["地方","dìfang","곳"],["加入","jiārù","합류하다"],["然后","ránhòu","그다음"]],sec:13.5,a:"audio/ep115/s10.mp3"},
-{sp:"姚顺雨",zh:"所以我感觉，我前28年的人生非常乖。",py:"Suǒyǐ wǒ gǎnjué, wǒ qián èrshíbā nián de rénshēng fēicháng guāi.",ko:"그래서 제 지난 28년 인생은 아주 얌전했다고 느낍니다.",v:[["所以","suǒyǐ","그래서"],["前","qián","이전의"],["人生","rénshēng","인생"]],sec:7.5,a:"audio/ep115/s11.mp3"},
-{sp:"张小珺",zh:"你是2015到2019年在清华姚班，2019到2024年在普林斯顿，24年毕业进的OpenAI，对吧？",py:"Nǐ shì èr líng yī wǔ dào èr líng yī jiǔ nián zài Qīnghuá Yáobān, èr líng yī jiǔ dào èr líng èr sì nián zài Pǔlínsīdùn, èr sì nián bìyè jìn de OpenAI, duì ba?",ko:"2015년부터 2019년까지 칭화대 야오반, 2019년부터 2024년까지 프린스턴, 2024년에 졸업하고 OpenAI에 들어가셨죠?",v:[["到","dào","~까지"],["普林斯顿","Pǔlínsīdùn","프린스턴"],["毕业","bìyè","졸업하다"]],sec:6.7,a:"audio/ep115/s12.mp3"},
-{sp:"张小珺",zh:"你本科的时候学的应该不是AI，那你是怎么进入AI领域的？",py:"Nǐ běnkē de shíhou xué de yīnggāi bú shì AI, nà nǐ shì zěnme jìnrù AI lǐngyù de?",ko:"학부 때 배운 게 AI는 아니었을 텐데, 그럼 어떻게 AI 분야에 들어오셨나요?",v:[["应该","yīnggāi","마땅히 ~일 것이다"],["领域","lǐngyù","분야"],["怎么","zěnme","어떻게"],["进入","jìnrù","들어가다"]],sec:5.2,a:"audio/ep115/s13.mp3"},
-{sp:"姚顺雨",zh:"对，就是姚班的传统是偏理论计算机科学，但是可能我还是有反叛精神的。",py:"Duì, jiùshì Yáobān de chuántǒng shì piān lǐlùn jìsuànjī kēxué, dànshì kěnéng wǒ háishì yǒu fǎnpàn jīngshén de.",ko:"맞아요, 야오반의 전통은 이론 컴퓨터과학 쪽에 치우쳐 있어요. 하지만 저는 아마 반항 정신이 있었던 것 같아요.",v:[["传统","chuántǒng","전통"],["偏","piān","치우치다"],["理论","lǐlùn","이론"],["反叛","fǎnpàn","반항"]],sec:7.7,a:"audio/ep115/s14.mp3"},
-{sp:"姚顺雨",zh:"我当时觉得重要的问题可能已经被解决了。",py:"Wǒ dāngshí juéde zhòngyào de wèntí kěnéng yǐjīng bèi jiějué le.",ko:"당시에는 중요한 문제는 이미 해결된 게 아닐까 생각했습니다.",v:[["重要","zhòngyào","중요하다"],["解决","jiějué","해결하다"]],sec:4.5,a:"audio/ep115/s15.mp3"},
-{sp:"姚顺雨",zh:"但是当时其实清华，或者起码姚班，没有什么做deep learning的老师或者资源。",py:"Dànshì dāngshí qíshí Qīnghuá, huòzhě qǐmǎ Yáobān, méiyǒu shénme zuò deep learning de lǎoshī huòzhě zīyuán.",ko:"하지만 당시 칭화대, 적어도 야오반에는 딥러닝을 하는 교수나 자원이 거의 없었습니다.",v:[["起码","qǐmǎ","적어도"],["资源","zīyuán","자원"]],sec:7.8,a:"audio/ep115/s16.mp3"},
-{sp:"姚顺雨",zh:"然后18年的时候，姚班有一个传统，就是每个人都要去海外做一学期的research。",py:"Ránhòu 18 nián de shíhòu, Yáobān yǒu yí ge chuántǒng, jiùshì měigè rén dōu yào qù hǎiwài zuò yì xuéqī de research.",ko:"그리고 2018년에 야오반에는 모두가 해외에 나가 한 학기 리서치를 해야 하는 전통이 있었습니다.",v:[["海外","hǎiwài","해외"],["学期","xuéqī","학기"]],sec:8.0,a:"audio/ep115/s17.mp3"},
-{sp:"姚顺雨",zh:"然后我去MIT，跟的是吴嘉俊学长，然后从那里才真正开始系统性地做deep learning。",py:"Ránhòu wǒ qù MIT, gēn de shì Wú Jiājùn xuézhǎng, ránhòu cóng nàlǐ cái zhēnzhèng kāishǐ xìtǒngxìng de zuò deep learning.",ko:"그래서 저는 MIT로 가서 우자쥔 선배 밑에서, 그때부터 진짜로 체계적으로 딥러닝을 시작했습니다.",v:[["学长","xuézhǎng","선배"],["系统性","xìtǒngxìng","체계적"],["真正","zhēnzhèng","진정으로"]],sec:9.5,a:"audio/ep115/s18.mp3"},
-{sp:"张小珺",zh:"那怎么进入agent？",py:"Nà zěnme jìnrù agent?",ko:"그럼 어떻게 에이전트 분야에 들어가게 되셨나요?",v:[["进入","jìnrù","들어가다"]],sec:2.6,a:"audio/ep115/s19.mp3"},
-{sp:"姚顺雨",zh:"对，这个事情其实我觉得也是有些机缘巧合吧。",py:"Duì, zhège shìqíng qíshí wǒ juéde yě shì yǒuxiē jīyuánqiǎohé ba.",ko:"네, 이 일은 사실 어느 정도 인연과 우연이 겹친 것 같아요.",v:[["机缘巧合","jīyuánqiǎohé","인연과 우연"]],sec:5.0,a:"audio/ep115/s20.mp3"},
-{sp:"姚顺雨",zh:"就是我的导师他之前有一些research，就是说我怎么能在一个简单的语言游戏里面去做一个agent。",py:"Jiùshì wǒ de dǎoshī tā zhīqián yǒu yìxiē research, jiùshì shuō wǒ zěnme néng zài yí ge jiǎndān de yǔyán yóuxì lǐmiàn qù zuò yí ge agent.",ko:"제 지도교수님이 이전에 하신 연구가 있는데, 간단한 언어 게임 안에서 어떻게 에이전트를 만들 수 있을지에 관한 것이었습니다.",v:[["导师","dǎoshī","지도교수"],["简单","jiǎndān","간단하다"],["游戏","yóuxì","게임"]],sec:8.5,a:"audio/ep115/s21.mp3"},
-]},
-{id:"ep122",ep:"EP122",epZh:"朱啸虎现实主义故事的第三次连载：人工智能的盛筵与泡泡",epKo:"주샤오후, AI 거품론 세 번째 연재 — 성찬과 거품",guest:"朱啸虎 · Zhu Xiaohu",tag:"투자 · AI 거품",src:"https://www.xiaoyuzhoufm.com/episode/693834013fec3166cf262bd0",note:"공개된 팟캐스트 음원에서 인터뷰 도입부를 잘라 만들었습니다. “주간 사용자→일간 사용자” 전략을 설명하는 대목이라 비즈니스 표현이 많습니다.",lines:[
-{sp:"张小珺",zh:"Hello，Alan，先给观众朋友们打个招呼。",py:"Hello, Alan, xiān gěi guānzhòng péngyǒu men dǎ ge zhāohū.",ko:"헬로, 앨런. 시청자분들께 먼저 인사해 주세요.",v:[["打招呼","dǎzhāohū","인사하다"]],sec:3.3,a:"audio/ep122/s01.mp3"},
-{sp:"张小珺",zh:"这是我们近两年的第三次聊天，也是朱啸虎讲了一个中国现实主义 AIGC 故事的第三次连载。",py:"Zhè shì wǒmen jìnliǎngnián de dì sān cì liáotiān, yě shì Zhū Xiàohǔ jiǎng le yí ge zhōngguó xiànshízhǔyì AIGC gùshì de dì sān cì liánzài.",ko:"우리의 세 번째 대화입니다. 주샤오후가 말하는 ‘중국식 현실주의 AIGC 이야기’의 세 번째 연재이기도 하죠.",v:[["连载","liánzài","연재"],["现实主义","xiànshízhǔyì","현실주의"],["AIGC","AIGC","생성형 AI"]],sec:7.0,a:"audio/ep122/s02.mp3"},
-{sp:"张小珺",zh:"我们想持续记录你在这波 AI 浪潮中的观察笔记。",py:"Wǒmen xiǎng chíxù jìlù nǐ zài zhè bō AI làngcháo zhōng de guānchá bǐjì.",ko:"우리는 이 AI 물결 속에서 당신의 관찰 노트를 계속 기록하고 싶습니다.",v:[["记录","jìlù","기록하다"],["观察","guānchá","관찰"],["笔记","bǐjì","노트"]],sec:4.2,a:"audio/ep122/s03.mp3"},
-{sp:"张小珺",zh:"从年初到现在，你觉得你对 AI 产业的判断，有没有发生一些根本性的变化？有没有什么出乎意料的？",py:"Cóng niánchū dào xiànzài, nǐ juéde nǐ duì AI chǎnyè de pànduàn, yǒu méiyǒu fāshēng yìxiē gēnběnxìng de biànhuà? Yǒu méiyǒu shénme chūhūyìliào de?",ko:"연초부터 지금까지, AI 산업에 대한 판단에 근본적인 변화가 있었나요? 예상 밖의 일은요?",v:[["判断","pànduàn","판단"],["根本","gēnběn","근본적인"],["出乎意料","chūhūyìliào","예상 밖이다"]],sec:6.8,a:"audio/ep122/s04.mp3"},
-{sp:"朱啸虎",zh:"大家都越来越现实了。",py:"Dàjiā dōu yuèláiyuè xiànshí le.",ko:"다들 점점 더 현실적으로 변했어요.",v:[["现实","xiànshí","현실적이다"]],sec:2.3,a:"audio/ep122/s05.mp3"},
-{sp:"朱啸虎",zh:"我觉得你看 Sam Altman 就知道了，在今年几乎不太提 AGI，对吧？",py:"Wǒ juéde nǐ kàn Sam Altman jiù zhīdào le, zài jīnnián jǐhū bú tài tí AGI, duì ba?",ko:"샘 올트먼을 보면 알 수 있죠. 올해는 AGI를 거의 언급하지 않잖아요?",v:[["几乎","jǐhū","거의"],["提","tí","언급하다"]],sec:5.6,a:"audio/ep122/s06.mp3"},
-{sp:"朱啸虎",zh:"ChatGPT 也上线了很多，更多的都是往应用中转型的一些功能，比如说像 Pulse，比如说像浏览器，甚至像最近刚上的群聊，这以前是不可想象的。",py:"ChatGPT yě shàngxiàn le hěnduō, gèngduō de dōu shì wǎng yìngyòng zhōng zhuǎnxíng de yìxiē gōngnéng, bǐrú shuō xiàng Pulse, bǐrú shuō xiàng liúlǎnqì, shènzhì xiàng zuìjìn gāng shàng de qúnliáo, zhè yǐqián shì bù kě xiǎngxiàng de.",ko:"ChatGPT도 많은 기능을 출시했는데, 대부분 애플리케이션 쪽으로 전환한 기능이에요. Pulse나 브라우저, 심지어 최근에 나온 그룹 채팅까지요. 예전엔 상상도 못 했죠.",v:[["上线","shàngxiàn","출시하다"],["转型","zhuǎnxíng","전환하다"],["群聊","qúnliáo","그룹 채팅"],["不可想象","bù kě xiǎngxiàng","상상할 수 없다"]],sec:12.2,a:"audio/ep122/s07.mp3"},
-{sp:"朱啸虎",zh:"你追求 AGI 的公司，怎么去上一个、做一个群聊的软工具？",py:"Nǐ zhuīqiú AGI de gōngsī, zěnme qù shàng yí ge, zuò yí ge qúnliáo de ruǎn gōngjù?",ko:"AGI를 추구하는 회사가 어떻게 그룹 채팅 같은 소프트웨어 도구를 만들겠어요?",v:[["追求","zhuīqiú","추구하다"],["软工具","ruǎn gōngjù","소프트웨어 도구"]],sec:4.7,a:"audio/ep122/s08.mp3"},
-{sp:"朱啸虎",zh:"所以我觉得大家都越来越现实了。",py:"Suǒyǐ wǒ juéde dàjiā dōu yuèláiyuè xiànshí le.",ko:"그래서 다들 점점 더 현실적이 되고 있다고 봅니다.",v:[["现实","xiànshí","현실적이다"]],sec:3.0,a:"audio/ep122/s09.mp3"},
-{sp:"张小珺",zh:"你怎么看 OpenAI 今年的变化？",py:"Nǐ zěnme kàn OpenAI jīnnián de biànhuà?",ko:"올해 OpenAI의 변화를 어떻게 보세요?",v:[["变化","biànhuà","변화"]],sec:2.8,a:"audio/ep122/s10.mp3"},
-{sp:"朱啸虎",zh:"我觉得非常好。我觉得它的战略还是很清晰的。",py:"Wǒ juéde fēicháng hǎo. Wǒ juéde tā de zhànlüè háishì hěn qīngxī de.",ko:"아주 좋다고 봅니다. 전략이 아주 명확해요.",v:[["战略","zhànlüè","전략"],["清晰","qīngxī","명확하다"]],sec:3.4,a:"audio/ep122/s11.mp3"},
-{sp:"朱啸虎",zh:"我觉得这个 Sam Altman，从作为投资人出身的一个创业者，战略的方向定位还是非常清晰的。",py:"Wǒ juéde zhège Sam Altman, cóng zuòwéi tóuzīrén chūshēn de yí ge chuàngyèzhě, zhànlüè de fāngxiàng dìngwèi háishì fēicháng qīngxī de.",ko:"샘 올트먼은 투자자 출신 창업자로서 전략의 방향 설정이 아주 명확합니다.",v:[["投资人","tóuzīrén","투자자"],["出身","chūshēn","출신"],["定位","dìngwèi","포지셔닝"]],sec:6.7,a:"audio/ep122/s12.mp3"},
-{sp:"朱啸虎",zh:"不管你看它最新的一些应用的转型，都是非常清晰的从周活到日活的一个聚焦。",py:"Bù guǎn nǐ kàn tā zuìxīn de yìxiē yìngyòng de zhuǎnxíng, dōu shì fēicháng qīngxī de cóng zhōuhuó dào rìhuó de yí ge jùjiāo.",ko:"최근 애플리케이션 전환을 보면 모두 주간 사용자에서 일간 사용자로의 집중이 아주 선명해요.",v:[["应用","yìngyòng","애플리케이션"],["聚焦","jùjiāo","집중"],["周活","zhōuhuó","주간 활성 사용자"],["日活","rìhuó","일간 활성 사용자"]],sec:6.6,a:"audio/ep122/s13.mp3"},
-{sp:"朱啸虎",zh:"不管搜索，还是 ChatGPT 这种 AI 的对话 chatbot，都是周活性的场景。",py:"Bù guǎn sōusuǒ, háishì ChatGPT zhèzhǒng AI de duìhuà chatbot, dōu shì zhōuhuó xìng de chǎngjǐng.",ko:"검색이든 ChatGPT 같은 AI 대화형 챗봇이든 모두 주간 사용 시나리오입니다.",v:[["搜索","sōusuǒ","검색"],["对话","duìhuà","대화"],["场景","chǎngjǐng","시나리오"]],sec:6.4,a:"audio/ep122/s14.mp3"},
-{sp:"朱啸虎",zh:"周活性场景是很难防守其他大厂的进攻的。",py:"Zhōuhuó xìng chǎngjǐng shì hěn nán fángshǒu qítā dàchǎng de jìngōng de.",ko:"주간 사용 시나리오는 다른 대기업의 공세를 막기 어렵죠.",v:[["防守","fángshǒu","방어하다"],["大厂","dàchǎng","대기업"]],sec:4.0,a:"audio/ep122/s15.mp3"},
-{sp:"朱啸虎",zh:"但日活又不一样，日活的场景就会更容易防守的，厚度会越来越深。",py:"Dàn rìhuó yòu bù yíyàng, rìhuó de chǎngjǐng jiù huì gèng róngyì fángshǒu de, hòudù huì yuèláiyuè shēn.",ko:"하지만 일간 사용자는 다릅니다. 일간 사용 시나리오는 방어가 더 쉽고, 두께가 점점 두꺼워져요.",v:[["厚度","hòudù","두께"]],sec:6.0,a:"audio/ep122/s16.mp3"},
-{sp:"朱啸虎",zh:"所以你不管它做 Pulse，这种类似今日头条，不管像浏览器，甚至像群聊，都是在增加使用的频次，从周活到日活的一个重新的聚焦。",py:"Suǒyǐ nǐ bù guǎn tā zuò Pulse, zhèzhǒng lèishì jīnrì tóutiáo, bù guǎn xiàng liúlǎnqì, shènzhì xiàng qúnliáo, dōu shì zài zēngjiā shǐyòng de píncì, cóng zhōuhuó dào rìhuó de yí ge chóngxīn de jùjiāo.",ko:"그래서 Pulse, 진르터우탸오(今日头条) 같은 것, 브라우저, 심지어 그룹 채팅까지 모두 사용 빈도를 늘려 주간에서 일간으로 다시 집중하게 만드는 겁니다.",v:[["频次","píncì","빈도"],["类似","lèishì","비슷하다"]],sec:11.4,a:"audio/ep122/s17.mp3"},
-{sp:"朱啸虎",zh:"这是一个非常重大的战略转折，而且非常重大的一个变化。",py:"Zhè shì yí ge fēicháng zhòngdà de zhànlüè zhuǎnzhé, érqiě fēicháng zhòngdà de yí ge biànhuà.",ko:"이것은 아주 중대한 전략적 전환이고, 아주 큰 변화입니다.",v:[["转折","zhuǎnzhé","전환점"],["重大","zhòngdà","중대한"]],sec:4.8,a:"audio/ep122/s18.mp3"},
-]},
-{id:"ep128",ep:"EP128",epZh:"Manus决定出售前最后的访谈：啊，这奇幻的2025年漂流啊…",epKo:"Manus 매각 직전 마지막 인터뷰 — 아, 이 기묘한 2025년의 표류",guest:"季逸超 Peak",tag:"창업 · AI 에이전트",src:"https://www.xiaoyuzhoufm.com/episode/695331cb2db086f897b50ea9",note:"Meta의 Manus 인수 발표 직전에 녹음된 인터뷰입니다. 긴 문장은 실제 발화 흐름에 맞춰 호흡 단위로 나눴습니다.",lines:[
-{sp:"张小珺",zh:"Hello，大家好，欢迎收听张小珺商业访谈录，我是小珺。",py:"Hello, dàjiā hǎo, huānyíng shōutīng Zhāng Xiǎojùn shāngyè fǎngtánlù, wǒ shì Xiǎojùn.",ko:"안녕하세요 여러분, 《장샤오쥔 비즈니스 인터뷰》에 오신 것을 환영합니다. 저는 샤오쥰입니다.",v:[["欢迎","huānyíng","환영하다"],["收听","shōutīng","청취하다"],["商业","shāngyè","비즈니스"],["访谈录","fǎngtánlù","인터뷰 기록"]],sec:5.1,a:"audio/ep128/s01.mp3"},
-{sp:"张小珺",zh:"这是一档由语言即世界工作室出品的深度访谈节目，我们希望和你一起从这里探索新世界。",py:"Zhè shì yì dàng yóu yǔyán jí shìjiè gōngzuòshì chūpǐn de shēndù fǎngtán jiémù, wǒmen xīwàng hé nǐ yìqǐ cóng zhèlǐ tànsuǒ xīnshìjiè.",ko:"언어가 곧 세계인 스튜디오가 제작하는 심층 인터뷰 프로그램입니다. 우리는 함께 여기서 새로운 세계를 탐험하고 싶습니다.",v:[["工作室","gōngzuòshì","스튜디오"],["探索","tànsuǒ","탐험하다"]],sec:9.0,a:"audio/ep128/s02.mp3"},
-{sp:"张小珺",zh:"今天这期节目很特殊，我们的录制时间是2025年的12月1日，嘉宾是Manus联合创始人和首席科学家季逸超 Peak。",py:"Jīntiān zhèqī jiémù hěn tèshū, wǒmen de lùzhì shíjiān shì 2025 nián de 12 yuè 1 rì, jiābīn shì Manus liánhé chuàngshǐrén hé shǒuxí kēxuéjiā Jì Yìchāo Peak.",ko:"오늘 이 회차는 아주 특별합니다. 녹음 시각은 2025년 12월 1일이고, 게스트는 Manus 공동창업자 겸 최고과학자 지이차오 Peak입니다.",v:[["录制","lùzhì","녹음"],["联合创始人","liánhé chuàngshǐrén","공동 창업자"],["首席科学家","shǒuxí kēxuéjiā","최고과학자"]],sec:14.7,a:"audio/ep128/s03.mp3"},
-{sp:"张小珺",zh:"就在刚过去的凌晨，Meta宣布全资收购Manus，而在这期节目录制的彼时，收购事件尚未发生。",py:"Jiù zài gāngguòqù de língchén, Meta xuānbù quánzī shōugòu Manus, ér zài zhèqī jiémù lùzhì de bǐshí, shōugòu shìjiàn shàngwèi fāshēng.",ko:"바로 지난 새벽, Meta가 Manus를 전액 인수한다고 발표했습니다. 이 프로그램을 녹음하던 당시, 즉 월초에는 인수 사건이 아직 일어나지 않았습니다.",v:[["凌晨","língchén","새벽"],["全资收购","quánzī shōugòu","전액 인수"],["尚未","shàngwèi","아직 ~하지 않다"]],sec:12.5,a:"audio/ep128/s04.mp3"},
-{sp:"张小珺",zh:"最终，这期节目成为了Manus最后的访谈。",py:"Zuìzhōng, zhèqī jiémù chéngwèi le Manus zuìhòu de fǎngtán.",ko:"결국 이 회차는 Manus의 마지막 인터뷰가 되었습니다.",v:[["最终","zuìzhōng","결국"],["访谈","fǎngtán","인터뷰"]],sec:5.3,a:"audio/ep128/s05.mp3"},
-{sp:"张小珺",zh:"Hello，Peak，先给大家打个招呼，并且做一个简单的自我介绍。",py:"Hello, Peak, xiān gěi dàjiā dǎ ge zhāohū, bìngqiě zuò yí ge jiǎndān de zìwǒjièshào.",ko:"안녕하세요 Peak, 먼저 인사와 간단한 자기소개 부탁드립니다.",v:[["打招呼","dǎzhāohū","인사하다"],["自我介绍","zìwǒjièshào","자기소개"]],sec:4.2,a:"audio/ep128/s06.mp3"},
-{sp:"季逸超",zh:"好，大家好，我叫季逸超，朋友叫我Peak。",py:"Hǎo, dàjiā hǎo, wǒ jiào Jì Yìchāo, péngyǒu jiào wǒ Peak.",ko:"네, 안녕하세요. 저는 지이차오, 친구들은 Peak라고 부릅니다.",v:[["朋友","péngyǒu","친구"]],sec:3.9,a:"audio/ep128/s07.mp3"},
-{sp:"季逸超",zh:"我是Manus的Co-Founder and Chief Scientist，今天很荣幸能参与这个节目的录制。",py:"Wǒ shì Manus de Co-Founder and Chief Scientist, jīntiān hěn róngxìng néng cānyǔ zhège jiémù de lùzhì.",ko:"저는 Manus의 Co-Founder and Chief Scientist이고, 오늘 이 프로그램 녹음에 참여하게 되어 영광입니다.",v:[["荣幸","róngxìng","영광"],["参与","cānyǔ","참여하다"]],sec:5.8,a:"audio/ep128/s08.mp3"},
-{sp:"张小珺",zh:"你从小的经历感觉就很与众不同，四岁就去了美国，然后二年级又回国，高中开始创业，大学辍学了，又创业，然后又读完了研究生。",py:"Nǐ cóngxiǎo de jīnglì gǎnjué jiù hěn yǔzhòngbùtóng, sìsuì jiù qù le Měiguó, ránhòu èrniánjí yòu huíguó, gāozhōng kāishǐ chuàngyè, dàxué chuòxué le, yòu chuàngyè, ránhòu yòu dúwán le yánjiūshēng.",ko:"어릴 때부터 남다른 경험을 하셨네요. 네 살에 미국에 가고, 2학년 때 다시 귀국하고, 고등학교 때 창업하고, 대학은 중퇴하고, 다시 창업하고, 또 대학원을 마쳤습니다.",v:[["与众不同","yǔzhòngbùtóng","남다르다"],["辍学","chuòxué","중퇴하다"],["研究生","yánjiūshēng","대학원"]],sec:11.3,a:"audio/ep128/s09.mp3"},
-{sp:"张小珺",zh:"你讲讲你的这段经历吧。",py:"Nǐ jiǎngjiǎng nǐ de zhèduàn jīnglì ba.",ko:"이 경험을 이야기해 주세요.",v:[["经历","jīnglì","경험"]],sec:2.6,a:"audio/ep128/s10.mp3"},
-{sp:"季逸超",zh:"首先得从我家庭背景说起，我觉得我很幸运，我的父亲是北大物理系教授。",py:"Shǒuxiān děi cóng wǒ jiātíng bèijǐng shuōqǐ, wǒ juéde wǒ hěn xìngyùn, wǒ de fùqīn shì běidà wùlǐxì jiàoshòu.",ko:"먼저 가족 배경부터 말해야 할 것 같아요. 저는 운이 좋았습니다. 아버지는 베이징대 물리학과 교수였습니다.",v:[["家庭背景","jiātíng bèijǐng","가정 배경"],["物理系","wùlǐxì","물리학과"],["教授","jiàoshòu","교수"]],sec:8.0,a:"audio/ep128/s11.mp3"},
-{sp:"季逸超",zh:"我母亲算是老一辈中关村连续创业者。",py:"Wǒ mǔqīn suànshì lǎoyíbèi Zhōngguāncūn liánxù chuàngyèzhě.",ko:"어머니는 구세대 중관춘 연속 창업자입니다.",v:[["老一辈","lǎoyíbèi","구세대"],["连续创业者","liánxù chuàngyèzhě","연속 창업자"]],sec:4.0,a:"audio/ep128/s12.mp3"},
-{sp:"季逸超",zh:"我从小在这两种不同的风格中成长，可能就在两者中取了一个中间点，就是所谓科技创业者。",py:"Wǒ cóngxiǎo zài zhè liǎngzhǒng bù tóng de fēnggé zhōng chéngzhǎng, kěnéng jiù zài liǎngzhě zhōng qǔ le yí ge zhōngjiān diǎn, jiùshì suǒwèi kējì chuàngyèzhě.",ko:"저는 이 두 가지 다른 스타일 속에서 자랐고, 그 중간 지점을 택한 셈입니다. 이른바 기술 창업자죠.",v:[["风格","fēnggé","스타일"],["中间点","zhōngjiān diǎn","중간 지점"],["科技","kējì","기술"]],sec:10.0,a:"audio/ep128/s13.mp3"},
-{sp:"季逸超",zh:"我从小不是那种聪明孩子，学习也就一般，但是比较喜欢自己瞎琢磨。",py:"Wǒ cóngxiǎo bú shì nàzhǒng cōngmíng háizi, xuéxí yě jiù yìbān, dànshì bǐjiào xǐhuān zìjǐ xiā zuómo.",ko:"저는 어릴 때 똑똑한 아이는 아니었고 공부도 그저 그랬지만, 혼자 이것저것 만지작거리는 걸 좋아했습니다.",v:[["聪明","cōngmíng","똑똑하다"],["瞎琢磨","xiā zuómo","혼자 이것저것 만지작거리다"]],sec:8.4,a:"audio/ep128/s14.mp3"},
-{sp:"张小珺",zh:"多一般？",py:"Duō yìbān?",ko:"그저 그랬다고요? 어느 정도요?",v:[["多","duō","얼마나"]],sec:1.6,a:"audio/ep128/s15.mp3"},
-{sp:"季逸超",zh:"就偏科吧。其实我不知道我学习到底好不好，因为我觉得我就没怎么学。",py:"Jiù piānkē ba. Qíshí wǒ bù zhīdào wǒ xuéxí dàodǐ hǎobùhǎo, yīnwèi wǒ juéde wǒ jiù méi zěnme xué.",ko:"한쪽 과목만 파는 편이었어요. 사실 제가 공부를 잘하는지 잘 모르겠어요. 거의 공부를 안 했거든요.",v:[["偏科","piānkē","특정 과목만 잘하다"],["到底","dàodǐ","도대체"]],sec:7.2,a:"audio/ep128/s16.mp3"},
-{sp:"季逸超",zh:"我比较幸运的是，我很早就找到自己喜欢做的事。",py:"Wǒ bǐjiào xìngyùn de shì, wǒ hěn zǎojiù zhǎodào zìjǐ xǐhuān zuò de shì.",ko:"운이 좋았던 건, 아주 일찍 좋아하는 일을 찾았다는 점입니다.",v:[["幸运","xìngyùn","운이 좋다"],["找到","zhǎodào","찾다"]],sec:6.0,a:"audio/ep128/s17.mp3"},
-{sp:"季逸超",zh:"那时候大概是2009年，苹果推出iPhone之后的第二年，App Store出现了。",py:"Nà shíhòu dàgài shì 2009 nián, píngguǒ tuīchū iPhone zhīhòu de dì èr nián, App Store chūxiàn le.",ko:"그때가 2009년쯤, 애플이 아이폰을 내놓은 다음 해에 App Store가 등장했습니다.",v:[["推出","tuīchū","출시하다"],["之后","zhīhòu","~후"]],sec:10.9,a:"audio/ep128/s18.mp3"},
-{sp:"季逸超",zh:"App Store对我来说是特别重要的一个转折点。",py:"App Store duì wǒ láishuō shì tèbié zhòngyào de yí ge zhuǎnzhédiǎn.",ko:"App Store는 저에게 아주 중요한 전환점이었습니다.",v:[["转折点","zhuǎnzhédiǎn","전환점"]],sec:4.9,a:"audio/ep128/s19.mp3"},
-]},
+{id:"ep115",ep:"EP115",epZh:"对OpenAI姚顺雨3小时访谈",epKo:"OpenAI 야오순위, 3시간 인터뷰 — 6년 에이전트 연구, 사람과 시스템",guest:"姚顺雨 · Yao Shunyu",tag:"AI 연구 · 에이전트",src:"https://www.xiaoyuzhoufm.com/episode/68c29ca12c82c9dccadba127",note:"인터뷰 전체(2시간 31분)를 문장 단위로 나눴어요. 대본은 공개 음성인식 자료라 이름·전문용어에 오류가 있을 수 있고, 한국어 뜻은 자동 번역이라 어긋난 곳이 있을 수 있어요.",count:1438,dur:9092},
+{id:"ep122",ep:"EP122",epZh:"朱啸虎现实主义故事的第三次连载：人工智能的盛筵与泡泡",epKo:"주샤오후, AI 거품론 세 번째 연재 — 성찬과 거품",guest:"朱啸虎 · Zhu Xiaohu",tag:"투자 · AI 거품",src:"https://www.xiaoyuzhoufm.com/episode/693834013fec3166cf262bd0",note:"인터뷰 전체(48분)를 문장 단위로 나눴어요. 대본은 공개 음성인식 자료라 이름·전문용어에 오류가 있을 수 있고, 한국어 뜻은 자동 번역이라 어긋난 곳이 있을 수 있어요.",count:870,dur:2880},
+{id:"ep128",ep:"EP128",epZh:"Manus决定出售前最后的访谈：啊，这奇幻的2025年漂流啊…",epKo:"Manus 매각 직전 마지막 인터뷰 — 아, 이 기묘한 2025년의 표류",guest:"季逸超 Peak",tag:"창업 · AI 에이전트",src:"https://www.xiaoyuzhoufm.com/episode/695331cb2db086f897b50ea9",note:"인터뷰 전체(3시간 31분)를 문장 단위로 나눴어요. 대본은 공개 음성인식 자료라 이름·전문용어에 오류가 있을 수 있고, 한국어 뜻은 자동 번역이라 어긋난 곳이 있을 수 있어요.",count:2637,dur:12677},
 ];
 /* ============ 쉐도잉 · 실제 팟캐스트 음원 ============ */
 /* 문장별 클립: audio/<에피소드>/sNN.mp3 (64kbps mono, 실제 공개 팟캐스트 음원에서 잘라냄) */
@@ -1775,9 +1731,9 @@ var PODBASE={};
  POD_EXTRA.forEach(function(s){var p=String(s).split('|');add(p[0],p[1],p[2])});
  try{(EXTRA||[]).forEach(function(s){var p=String(s).split('|');add(p[0],p[1],p[2])})}catch(e){}
 })();
-function podBuildBase(){
- PODS.forEach(function(p){p.lines.forEach(function(l){(l.v||[]).forEach(function(w){if(!PODBASE[w[0]])PODBASE[w[0]]=[w[1],w[2]]})})});
-}
+/* ============ 쉐도잉: 전체 대본 지연 로딩 + 원본 음원 구간 재생 ============ */
+var PODY={};
+function podBuildBase(){try{PODS.forEach(function(p){(p.v||[]).forEach(function(w){if(!PODBASE[w[0]])PODBASE[w[0]]=[w[1],w[2]]})})}catch(e){}}
 
 /* 진행 상황: 설정은 전역, 완료 체크는 에피소드별 */
 var PS=lsGet('hsk4a-podset-v1');
@@ -1787,89 +1743,140 @@ function podCfgSave(){lsSet('hsk4a-podset-v1',PS)}
 function podState(id){var k=(id==='ep115')?'hsk4a-pod-v1':('hsk4a-pod-'+id+'-v1');var o=lsGet(k)||{};if(!o.done||typeof o.done!=='object')o.done={};return o}
 function podStateSave(){if(CURPOD)lsSet((CURPOD.id==='ep115')?'hsk4a-pod-v1':('hsk4a-pod-'+CURPOD.id+'-v1'),CPS)}
 function podCount(p){var st=podState((p||CURPOD||{}).id);var n=0;for(var k in st.done)if(st.done[k])n++;return n}
-function podPctOf(p){p=p||CURPOD;return p?Math.round(podCount(p)/Math.max(p.lines.length,1)*100):0}
-function podMins(p){var s=0;p.lines.forEach(function(l){s+=(l.sec||5)});var m=Math.round(s/60);return m<1?'1분 미만':'약 '+m+'분'}
+function podPctOf(p){p=p||CURPOD;if(!p)return 0;var n=(PODCACHE[p.id]?PODCACHE[p.id].lines.length:(p.count||1));return Math.round(podCount(p)/Math.max(n,1)*100)}
+function podMins(p){p=p||CURPOD;if(!p)return '';var m=Math.round((p.dur||0)/60);return m<1?'1분 미만':'약 '+m+'분'}
+function podFmt(s){s=Math.max(0,Math.round(s||0));var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
 
-/* 재생 엔진: 실제 클립(audio.playbackRate) → 없거나 실패할 때만 TTS */
-var podAud=null,PODAUD=null,podIdx=-1,podSeq=false,podLoopIdx=-1,podCur=-1,podTok=0,CURPOD=null,CPS={done:{}};
-function podAudStop(){
- if(podAud){try{podAud.pause()}catch(e){}podAud=null}
- podIdx=-1;podSeq=false;podLoopIdx=-1;podTok++;
- try{speechSynthesis.cancel()}catch(e){}
- podCur=-1;podHi(-1);
- try{document.querySelectorAll('[data-act="pod-loop"][aria-pressed="true"]').forEach(function(b){b.setAttribute('aria-pressed','false')})}catch(e){}
+/* 대본 지연 로딩 (data/pod-<id>.json) */
+var PODCACHE={},PODLOAD={},PODWAIT={};
+function podLoad(id,cb){
+ if(PODCACHE[id]){if(cb)cb(PODCACHE[id]);return}
+ PODWAIT[id]=PODWAIT[id]||[];if(cb)PODWAIT[id].push(cb);
+ if(PODLOAD[id]===1)return;
+ PODLOAD[id]=1;
+ fetch('data/pod-'+id+'.json',{cache:'force-cache'}).then(function(r){
+   if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+ }).then(function(d){
+   if(!d||!d.lines||!d.lines.length)throw new Error('empty');
+   PODCACHE[id]=d;PODLOAD[id]=2;
+   (PODWAIT[id]||[]).forEach(function(f){try{f(d)}catch(e){}});PODWAIT[id]=[];
+ }).catch(function(e){
+   PODLOAD[id]=3;
+   (PODWAIT[id]||[]).forEach(function(f){try{f(null)}catch(e){}});PODWAIT[id]=[];
+ });
 }
-function podQuit(){podAudStop();
+
+/* 재생 엔진: 에피소드 원본 음원에서 문장 시작 지점으로 이동(seek)해서 재생 */
+var podAud=null,podCur=-1,podSeq=false,podLoopIdx=-1,podStopAt=-1,CURPOD=null,CPS={done:{}},PODDUR=0,PODERR='';
+function podEl(){
+ if(!podAud){
+   podAud=new Audio();
+   podAud.preload='metadata';
+   podAud.addEventListener('timeupdate',podTick);
+   podAud.addEventListener('loadedmetadata',function(){PODDUR=podAud.duration||0;podBar()});
+   podAud.addEventListener('error',function(){PODERR='음원을 불러오지 못했어요.';podMsg(PODERR);podBar()});
+   podAud.addEventListener('ended',podEnded);
+ }
+ return podAud;
+}
+function podLines(){var d=CURPOD&&PODCACHE[CURPOD.id];return d?d.lines:[]}
+function podIndexAt(t){
+ var L=podLines(),lo=0,hi=L.length-1,ans=0;
+ while(lo<=hi){var m=(lo+hi)>>1;if(L[m].t<=t){ans=m;lo=m+1}else hi=m-1}
+ return ans;
+}
+function podAudStop(){
+ if(podAud){try{podAud.pause()}catch(e){}}
+ podCur=-1;podSeq=false;podLoopIdx=-1;podStopAt=-1;PODERR='';
+ podHi(-1);
  try{if(recMR&&recMR.state!=='inactive'){recMR.onstop=null;recMR.stop()}}catch(e){}
+ try{speechSynthesis.cancel()}catch(e){}
+}
+function podQuit(){
+ podAudStop();
  try{if(recStream)recStream.getTracks().forEach(function(t){t.stop()})}catch(e){}
  recMR=null;recStream=null;recLine=-1;
 }
 function podHi(i){
  document.querySelectorAll('.shl.cur').forEach(function(e){e.classList.remove('cur')});
- if(i>=0){var e=document.getElementById('shl-'+i);if(e){e.classList.add('cur');
-   try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}}
+ if(i>=0){
+   while(i>=podRendered&&podRendered<podLines().length)podMore();
+   var e=document.getElementById('shl-'+i);
+   if(e){e.classList.add('cur');try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}}
+ }
 }
-function podEl(){
- if(!PODAUD){PODAUD=new Audio();PODAUD.preload='auto';PODAUD.onended=podEnded;PODAUD.onerror=podErr}
- return PODAUD;
+function podStart(){
+ var a=podEl(),p=CURPOD;
+ if(!p)return null;
+ var url=(PODCACHE[p.id]&&PODCACHE[p.id].audio)||p.audio;
+ if(!url)return a;
+ if(a.getAttribute('data-ep')!==p.id){
+   a.setAttribute('data-ep',p.id);
+   a.src=url;a.load();
+ }
+ return a;
+}
+function podSeek(i,play){
+ var a=podStart(),L=podLines(),l=L[i];
+ if(!a||!l)return;
+ try{a.currentTime=l.t}catch(e){}
+ if(play){
+   var pr=a.play();
+   if(pr&&pr.catch)pr.catch(function(){podTTS(i,podSeq)});
+ }
 }
 function podPlay(i,seq){
- var l=CURPOD&&CURPOD.lines[i];if(!l)return;
- if(!seq)podAudStop();
- if(seq)podSeq=true;
- podCur=i;podHi(i);
- if(l.a&&typeof Audio!=='undefined'){
-   var el=podEl();
-   try{el.pause()}catch(e){}
-   el.src=l.a;
-   try{el.playbackRate=PS.rate}catch(e){}
-   podAud=el;podIdx=i;
-   var pr=null;
-   try{pr=el.play()}catch(e){}
-   if(pr&&pr.catch)pr.catch(function(){if(podAud===el){podAud=null;podTTS(i,podSeq)}});
-   if(podSeq&&i+1<CURPOD.lines.length&&CURPOD.lines[i+1].a){
-     try{var na=podEl();}catch(e){}
-   }
-   return;
+ if(!CURPOD||!podLines().length)return;
+ podSeq=!!seq;
+ var a=podStart(),L=podLines(),l=L[i];
+ if(!a||!l)return;
+ podCur=i;podStopAt=(L[i+1]?L[i+1].t:a.duration||PODDUR||1e9)-(seq?0.02:0.05);
+ try{a.playbackRate=PS.rate}catch(e){}
+ podSeek(i,true);
+ podHi(i);podBar();
+}
+function podTick(){
+ var a=podAud,L=podLines();
+ if(!a||!L.length||podStopAt<0)return;
+ var t=a.currentTime;
+ if(t+0.02>=podStopAt){
+   if(podLoopIdx>=0){try{a.currentTime=L[podLoopIdx].t}catch(e){};var p=a.play();if(p&&p.catch)p.catch(function(){});return}
+   if(podSeq&&podCur+1<L.length){podPlay(podCur+1,true);return}
+   try{a.pause()}catch(e){}
+   podCur=-1;podStopAt=-1;podHi(-1);podBar();return;
  }
- podTTS(i,seq);
+ var i=podIndexAt(t);
+ if(i!==podCur){podCur=i;podHi(i)}
+ podBar();
 }
-function podEnded(){
- var el=PODAUD;if(!el||podAud!==el)return;
- var i=podIdx;
- if(podLoopIdx===i){try{el.currentTime=0;var p2=el.play();if(p2&&p2.catch)p2.catch(function(){podTTS(i,podSeq)})}catch(e){return}return}
- if(podSeq&&CURPOD&&i+1<CURPOD.lines.length){podPlay(i+1,true);return}
- podCur=-1;podAud=null;podIdx=-1;podHi(-1);
-}
-function podErr(){
- var el=PODAUD;if(!el||podAud!==el)return;
- var i=podIdx;podAud=null;
- podTTS(i,podSeq);
-}
+function podEnded(){var a=podAud;if(!a)return;podCur=-1;podStopAt=-1;podBar();}
 function podTTS(i,seq){
- var l=CURPOD&&CURPOD.lines[i];if(!l)return;
+ var L=podLines(),l=L[i];if(!l)return;
+ if(!('speechSynthesis' in window)){podMsg('이 브라우저에서는 음성을 재생할 수 없어요.');return}
  var u=new SpeechSynthesisUtterance(l.zh);u.lang='zh-CN';u.rate=PS.rate;
  var v=zhVoice();if(v)u.voice=v;
- var t=++podTok;
- u.onend=function(){
-   if(t!==podTok)return;
-   if(podLoopIdx===i){podTTS(i,true);return}
-   if(seq&&CURPOD&&i+1<CURPOD.lines.length){podTTS(i+1,true);return}
-   podCur=-1;podHi(-1);
- };
+ u.onend=function(){if(seq&&i+1<L.length)podTTS(i+1,true);else{podCur=-1;podHi(-1)}};
  try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
-function podPlayOne(i){podPlay(i,false)}
-function podPlayAll(){podAudStop();podSeq=true;podPlay(0,true)}
+function podPlayOne(i){podLoopIdx=-1;podPlay(i,false)}
+function podPlayAll(){
+ if(!CURPOD)return;
+ podLoopIdx=-1;
+ var i=0,st=podState(CURPOD.id);
+ // 아직 체크하지 않은 문장부터 이어 듣기
+ for(var k=0;k<podLines().length;k++){if(!st.done[k]){i=k;break}}
+ podPlay(i,true);
+}
 function podToggleLoop(i,el){
  var on=(podLoopIdx===i);
  podAudStop();
- if(on)return;
+ if(el)document.querySelectorAll('[data-act="pod-loop"]').forEach(function(b){b.setAttribute('aria-pressed',b===el?'false':'false')});
+ if(on){podBar();return}
+ podLoopIdx=i;
  if(el)el.setAttribute('aria-pressed','true');
  podPlay(i,false);
- podLoopIdx=i;
 }
-function podStopAll(){podAudStop()}
+function podStopAll(){podAudStop();podBar()}
 
 /* 녹음 (MediaRecorder) */
 var recOK=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
@@ -1913,80 +1920,122 @@ function podRecStop(){try{if(recMR&&recMR.state!=='inactive')recMR.stop()}catch(
 /* 화면: 목록 */
 function renderPodList(){
  podQuit();ch=null;curView='podlist';
- document.getElementById('hdr').innerHTML=brandHdr('쉐도잉 · 실제 음원');
+ document.getElementById('hdr').innerHTML=brandHdr();
  document.getElementById('barwrap').hidden=true;
  paintTabs('pod');
- var h='<div><h2>쉐도잉</h2><p class="lead">에피소드를 고르면 실제 팟캐스트 음원이 문장마다 재생돼요. 병음과 번역을 보며 따라 말해 보세요.</p></div><div class="eplist">';
+ var h='<p class="lead">에피소드를 고르면 처음부터 끝까지 전체 대본이 열려요. 문장마다 원본 음원의 그 대사 위치로 이동해 재생합니다.</p><div class="eplist">';
  PODS.forEach(function(p){
-   var n=p.lines.length,pv=podPctOf(p);
+   var pv=podPctOf(p);
    h+='<button class="epcard" data-act="ep-open" data-ep="'+p.id+'">'
     +'<span class="epno">'+esc(p.ep)+'</span>'
     +'<span class="epmain">'
     +'<span class="ept zh">'+esc(p.epZh)+'</span>'
     +'<span class="epsub">'+esc(p.epKo)+'</span>'
-    +'<span class="epmeta">'+esc(p.guest)+' · '+n+'문장 · '+podMins(p)+'</span>'
+    +'<span class="epmeta">'+esc(p.guest)+' · '+p.count+'문장 · '+podMins(p)+'</span>'
     +'<span class="podprog" style="margin-top:7px"><i style="width:'+pv+'%"></i></span>'
-    +'<span class="small muted" style="margin-top:4px">진행 '+pv+'% · 실제 음원</span>'
+    +'<span class="small muted" style="margin-top:4px">진행 '+pv+'% · 전체 대본</span>'
     +'</span></button>';
  });
- h+='</div><p class="small muted">음원은 《张小珺商业访谈录》 공개 팟캐스트에서 학습용으로 짧게 잘라 씁니다. 각 화면의 원본 링크에서 전체 편을 들을 수 있어요.</p>';
+ h+='</div><p class="small muted">음원은 《张小珺商业访谈录》 공개 팟캐스트 원본을 그대로 불러와 그 구간부터 재생해요. 대본은 공개 음성인식 자료를 다듬은 것이라 이름·전문용어에 오류가 있을 수 있어요.</p>';
  document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'+h+'</div>';
 }
 
-/* 화면: 에피소드 상세 */
+/* 화면: 에피소드 상세 (전체 대본) */
+var podRendered=0;
 function renderPod(id){
  podAudStop();
  if(id)CURPOD=PODS.filter(function(p){return p.id===id})[0]||CURPOD;
  if(!CURPOD)return renderPodList();
  CPS=podState(CURPOD.id);
- ch=null;curView='pod';
+ ch=null;curView='pod';podRendered=0;
  document.getElementById('hdr').innerHTML='<button class="btn sm" data-act="pod-back">← 쉐도잉</button><span class="chap" style="background:var(--accent-soft);color:var(--accent)">'+esc(CURPOD.ep)+'</span><h1 style="font-size:17px;font-family:var(--font-ui)">'+esc(CURPOD.epKo.split('—')[0].trim())+'</h1>';
  document.getElementById('barwrap').hidden=false;
  paintTabs(null);
  var h='<div class="podwrap'+(PS.py?' show-py':'')+(PS.ko?' show-ko':'')+'" id="pod" style="display:grid;gap:14px">';
  h+='<div class="card podhead" style="display:grid;gap:8px">'
-  +'<div class="row" style="justify-content:space-between"><span class="chap">'+esc(CURPOD.ep)+'</span><span class="small muted">'+esc(CURPOD.tag)+'</span></div>'
+  +'<div class="row" style="justify-content:space-between"><span class="small muted">'+esc(CURPOD.guest)+'</span><span class="small muted">'+esc(CURPOD.tag)+'</span></div>'
   +'<div class="zh" style="font-size:18px;font-weight:700;line-height:1.45">'+esc(CURPOD.epZh)+'</div>'
-  +'<div class="small muted">'+esc(CURPOD.epKo)+'</div>'
   +'<div class="small muted">'+esc(CURPOD.note)+'</div>'
-  +'<div class="row"><a class="btn sm" href="'+CURPOD.src+'" target="_blank" rel="noopener">원본 에피소드</a><span class="small muted">'+CURPOD.lines.length+'문장 · '+podMins(CURPOD)+'</span></div></div>';
+  +'<div class="row"><a class="btn sm" href="'+CURPOD.src+'" target="_blank" rel="noopener">원본 에피소드</a><span class="small muted" id="podtotal">'+CURPOD.count+'문장 · '+podMins(CURPOD)+'</span></div></div>';
  h+='<div class="card" style="display:grid;gap:10px">'
   +'<div class="podbar"><button class="chip" id="pp-py" aria-pressed="'+(PS.py?'true':'false')+'" data-act="pod-py">병음</button>'
   +'<button class="chip" id="pp-ko" aria-pressed="'+(PS.ko?'true':'false')+'" data-act="pod-ko">한국어</button></div>'
   +'<div class="podbar"><span class="small muted">속도</span>'
   +[['0.7',.7],['0.85',.85],['1.0',1]].map(function(r){return '<button class="chip" data-act="pod-rate" data-r="'+r[1]+'" aria-pressed="'+(PS.rate===r[1]?'true':'false')+'">'+r[0]+'x</button>'}).join('')
   +'</div><div class="podbar"><button class="btn primary sm" data-act="pod-playall">▶ 전체 연속 재생</button>'
-  +'<button class="btn sm" data-act="pod-stop">■ 정지</button></div>'
-  +'<div class="podprog"><i id="podprogi" style="width:'+podPctOf(CURPOD)+'%"></i></div>'
+  +'<button class="btn sm" data-act="pod-stop">■ 정지</button><span class="small muted" id="podtime"></span></div>'
+  +'<div class="podprog"><i id="podprogi" style="width:0%"></i></div>'
   +'<div class="row" style="justify-content:space-between"><span class="small muted" id="poddone"></span><button class="btn sm" data-act="pod-reset">체크 초기화</button></div>'
   +'<div class="small muted" id="podmsg">'+(recOK?'문장마다 🎙 로 따라 말하고 바로 들어 보세요.':'이 브라우저에서는 녹음 기능이 숨겨져 있어요(듣기·체크는 그대로 쓸 수 있어요).')+'</div></div>';
- h+='<div class="card">'+CURPOD.lines.map(function(l,i){return podLine(l,i)}).join('')+'</div>';
- h+='<p class="small muted">한자 단어를 탭하면 병음과 뜻이 나와요. ▶ 는 그 문장의 실제 음성 구간이고, 음원이 없을 때만 기기 음성으로 읽어요.</p></div>';
+ h+='<div class="card" id="podlist">대본을 불러오는 중…</div>';
+ h+='<p class="small muted">한자 단어를 탭하면 병음과 뜻이 나오고, ＋ 로 내 단어장에 담을 수 있어요. ▶ 는 그 문장이 시작하는 음원 위치부터 재생하고, ↻ 는 한 문장만 반복해요.</p></div>';
  document.getElementById('view').innerHTML=h;
  podBar();
+ podLoad(CURPOD.id,function(d){
+   if(curView!=='pod'||!CURPOD)return;
+   var box=document.getElementById('podlist');if(!box)return;
+   if(!d){
+     box.innerHTML='<div class="empty">대본을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="pod-retry">다시 불러오기</button></div></div>';
+     return;
+   }
+   box.innerHTML='';
+   podRendered=0;podMore();
+   var tot=document.getElementById('podtotal');
+   if(tot)tot.textContent=d.lines.length+'문장 · '+podMins(CURPOD);
+   podBar();
+ });
 }
-function podLine(l,i){
+function podLineHtml(l,i){
  var on=CPS.done[i]?1:0;
  var acts='<button class="btn sm" data-act="pod-play" data-i="'+i+'" aria-label="이 문장 듣기">▶</button>'
    +'<button class="btn sm" data-act="pod-loop" data-i="'+i+'" aria-pressed="false" aria-label="한 문장 반복">↻</button>'
    +(recOK?'<button class="btn sm rec" data-act="pod-rec" data-i="'+i+'" aria-label="이 문장 따라 말하기 녹음">🎙</button>':'')
    +'<button class="btn sm" data-act="pod-check" data-i="'+i+'" aria-pressed="'+(on?'true':'false')+'" aria-label="연습 완료 체크">'+(on?'✓':'○')+'</button>';
- return '<div class="line shl'+(on?' done':'')+'" id="shl-'+i+'"><div class="lh"><span class="sp">'+esc(l.sp)+'</span><span class="acts">'+acts+'</span></div>'
+ var vs=(l.v||[]).map(function(w){
+   var sv=!!U[w[0]];
+   return '<button class="vchip'+(sv?' saved':'')+'" data-act="w-save" data-zh="'+esc(w[0])+'" data-py="'+esc(w[1])+'" data-ko="'+esc(w[2])+'"'+(sv?' disabled':'')+'><b>'+esc(w[0])+'</b> <span class="py">'+esc(w[1])+'</span> '+esc(w[2])+(sv?' ✓':'')+'</button>';
+ }).join('');
+ return '<div class="line shl'+(on?' done':'')+'" id="shl-'+i+'"><div class="lh"><span class="sp">'+esc(l.sp||'')+'</span><span class="acts">'+acts+'</span></div>'
    +'<div class="z">'+zhHtml(l.zh)+'</div>'
    +'<div class="py">'+esc(l.py)+'</div>'
    +'<div class="k">'+esc(l.ko)+'</div>'
-   +'<div class="vchips">'+(l.v||[]).map(function(w){return '<span class="vchip"><b>'+esc(w[0])+'</b> '+esc(w[1])+' '+esc(w[2])+'</span>'}).join('')+'</div>'
+   +(vs?'<div class="vchips">'+vs+'</div>':'')
    +'<div class="recslot" id="rec-'+i+'"></div></div>';
 }
+function podMore(){
+ var box=document.getElementById('podlist'),L=podLines();
+ if(!box||!L.length)return;
+ var end=Math.min(L.length,podRendered+120),html='';
+ for(var i=podRendered;i<end;i++)html+=podLineHtml(L[i],i);
+ podRendered=end;
+ var btn=document.getElementById('podmore');
+ if(btn)btn.remove();
+ box.insertAdjacentHTML('beforeend',html);
+ if(podRendered<L.length){
+   box.insertAdjacentHTML('beforeend','<div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm" id="podmore" data-act="pod-more">다음 '+(L.length-podRendered)+'문장 더 보기</button></div>');
+ }
+ podBar();
+}
 function podBar(){
- var d=document.getElementById('poddone');
- if(d)d.textContent='연습 완료 '+podCount()+' / '+CURPOD.lines.length;
- var g=document.getElementById('prog');if(g)g.style.width=podPctOf()+'%';
+ var d=document.getElementById('poddone'),L=podLines();
+ if(d&&CURPOD)d.textContent='연습 완료 '+podCount(CURPOD)+' / '+(L.length||CURPOD.count);
+ var g=document.getElementById('podprogi');
+ var a=podAud;
+ if(g){
+   var pct=0;
+   if(a&&a.duration&&L.length){pct=Math.min(100,Math.round(a.currentTime/a.duration*100))}
+   else if(CURPOD){pct=podPctOf(CURPOD)}
+   g.style.width=pct+'%';
+ }
+ var tm=document.getElementById('podtime');
+ if(tm&&a&&a.duration)tm.textContent=podFmt(a.currentTime)+' / '+podFmt(a.duration);
 }
 function podClick(a,el,d){
  var i=+d('i');
  if(a==='ep-open'){CURPOD=null;renderPod(d('ep'));window.scrollTo(0,0);return}
  if(a==='pod-back'){renderPodList();window.scrollTo(0,0);return}
+ if(a==='pod-retry'){delete PODCACHE[CURPOD.id];delete PODLOAD[CURPOD.id];renderPod(CURPOD.id);return}
+ if(a==='pod-more'){podMore();return}
  if(a==='pod-play'){podPlayOne(i);return}
  if(a==='pod-loop'){podToggleLoop(i,el);return}
  if(a==='pod-playall'){podPlayAll();return}
@@ -2011,9 +2060,8 @@ function podClick(a,el,d){
    document.querySelectorAll('[data-act="pod-rate"]').forEach(function(b){b.setAttribute('aria-pressed',(+b.getAttribute('data-r')===PS.rate)?'true':'false')});
    return;
  }
- if(a==='pod-reset'){CPS.done={};podStateSave();renderPod();return}
+ if(a==='pod-reset'){CPS.done={};podStateSave();podRendered=0;renderPod(CURPOD.id);return}
 }
-
 podBuildBase();
 
 renderHome();
