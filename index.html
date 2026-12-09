@@ -7,7 +7,8 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#1D4ED8">
-<title>Kayla努力学习 · HSK 中文</title>
+<meta name="apple-mobile-web-app-title" content="学习中文">
+<title>学习中文</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
@@ -1018,6 +1019,44 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function zhVoice(){try{var v=speechSynthesis.getVoices()||[];for(var i=0;i<v.length;i++){if(/^zh/i.test(v[i].lang))return v[i]}}catch(e){}return null}
 function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;var v=zhVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function lookup(w){return U[w]||BASE[w]||(PODBASE&&PODBASE[w])}
+function vchipHtml(o){
+  var zh=o.zh||'',py=o.py||'',ko=o.ko||'',sv=!!(zh&&(zh in U)),act=o.act||'w-save';
+  var at=' data-act="'+esc(act)+'" data-zh="'+esc(zh)+'" data-py="'+esc(py)+'" data-ko="'+esc(ko)+'" data-ex=""';
+  if(o.id!=null)at+=' data-id="'+esc(o.id)+'"';
+  if(o.i!=null)at+=' data-i="'+o.i+'"';
+  return '<button class="vchip'+(sv?' saved':'')+'"'+at+' aria-pressed="'+(sv?'true':'false')+'" aria-label="'+esc(zh+(sv?' 단어장에서 빼기':' 단어장에 담기'))+'"><b>'+esc(zh)+'</b> '+(o.showPy?'<span class="py">'+esc(py)+'</span> ':'')+esc(ko)+(sv?' ✓':'')+'</button>';
+}
+function setChipState(el,sv){
+  if(!el)return;
+  sv=!!sv;
+  el.classList.toggle('saved',sv);
+  el.removeAttribute('disabled');
+  el.style.opacity='';el.style.cursor='';
+  el.setAttribute('aria-pressed',sv?'true':'false');
+  el.setAttribute('aria-label',(el.getAttribute('data-zh')||'')+(sv?' 단어장에서 빼기':' 단어장에 담기'));
+  var ns=el.childNodes;
+  for(var i=ns.length-1;i>=0;i--){
+    var n=ns[i];
+    if(n.nodeType!==3)continue;
+    var t=n.nodeValue,t2=t.replace(/\s*✓\s*$/,'');
+    if(t2!==t){if(t2.replace(/\s/g,''))n.nodeValue=t2;else el.removeChild(n)}
+  }
+  if(sv)el.appendChild(document.createTextNode(' ✓'));
+}
+function setPopBtn(el,sv){
+  if(!el)return;
+  el.classList.toggle('saved',!!sv);
+  el.textContent=sv?'✓ 저장됨':'＋ 단어장';
+  el.removeAttribute('disabled');
+  el.setAttribute('aria-pressed',sv?'true':'false');
+  el.setAttribute('aria-label',(el.getAttribute('data-zh')||'')+(sv?' 단어장에서 빼기':' 단어장에 담기'));
+}
+function syncChips(zh,sv){
+  var q=document.querySelectorAll('.vchip'),i;
+  for(i=0;i<q.length;i++)if(q[i].getAttribute('data-zh')===zh)setChipState(q[i],sv);
+  q=document.querySelectorAll('.pop .btn[data-act="w-save"]');
+  for(i=0;i<q.length;i++)if(q[i].getAttribute('data-zh')===zh)setPopBtn(q[i],sv);
+}
 function isHan(c){return /[一-鿿]/.test(c)}
 function knownAt(s,i){for(var L=Math.min(6,s.length-i);L>0;L--){if(lookup(s.substr(i,L)))return true}return false}
 function tokenize(s){
@@ -1096,7 +1135,7 @@ function sText(){
     return lineHtml(l,'<button class="btn sm" data-act="cedit" data-i="'+i+'">수정</button><button class="btn sm" data-act="cdel" data-i="'+i+'">삭제</button>');
   }).join(''):'<p class="small muted" style="margin:0">아래 “교재 본문 입력”에 책 문장을 적으면 여기에 나타나요.</p>')+'</div>';
   TEXTS.forEach(function(t){
-    h+='<div class="card"><h2>'+t.t+'</h2>'+t.lines.map(function(l){return lineHtml(l)}).join('')+'<div class="chips-v">'+t.v.map(function(i){var w=V[i-1];var sv=!!U[w[0]];return '<button class="vchip'+(sv?' saved':'')+'" data-act="w-save" data-zh="'+esc(w[0])+'" data-py="'+esc(w[1])+'" data-ko="'+esc(w[2])+'"'+(sv?' disabled':'')+' aria-label="'+esc(w[0])+' 단어장에 담기"><b>'+esc(w[0])+'</b> '+esc(w[2].split(',')[0].split(';')[0])+(sv?' ✓':'')+'</button>'}).join('')+'</div></div>';
+    h+='<div class="card"><h2>'+t.t+'</h2>'+t.lines.map(function(l){return lineHtml(l)}).join('')+'<div class="chips-v">'+t.v.map(function(i){var w=V[i-1];return vchipHtml({zh:w[0],py:w[1],ko:w[2].split(',')[0].split(';')[0]})}).join('')+'</div></div>';
   });
   h+='</div>';
   h+='<details class="card"'+(cl.length?'':' open')+'><summary style="cursor:pointer;font-weight:700">교재 본문 입력</summary><p class="small muted">책을 보면서 한 줄에 한 문장씩 적어요. 병음과 한국어는 “中文 | 병음 | 한국어” 형식으로 덧붙이면 되고, 비워도 돼요. 이 기기 브라우저에만 저장돼요.</p><textarea id="custom" style="min-height:140px" placeholder="한 줄에 한 문장">'+esc(S.custom||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="saveCustom">저장하고 보기</button></div></details>';
@@ -1167,7 +1206,7 @@ function renderSec(n){
 var TABS=[['hsk4','HSK'],['pod','쉐도잉'],['gram','문법 해설'],['words','내 단어장']];
 var TAB='hsk4';
 function brandHdr(sub){
- return '<h1 class="brand">Kayla努力学习</h1>'
+ return '<h1 class="brand">学习中文</h1>'
   +'<button class="setlink" data-act="ai-open" aria-label="학습 설정 열기">학습 설정</button>';
 }
 function paintTabs(active){
@@ -1313,7 +1352,7 @@ function gramHtml(s,gid){
   if(s.st)o+='<div><div class="small muted">문장 구조</div><div>'+esc(s.st)+'</div></div>';
   if((s.gp||[]).length)o+='<div style="display:grid;gap:8px"><div class="small muted">문법 해설</div>'+s.gp.map(function(g){return '<div class="rule"><b class="zh">'+esc(g.pat)+'</b><div style="margin-top:4px">'+esc(g.ex)+'</div>'+(g.eg&&g.eg.zh?'<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)"><div class="zh" style="font-size:16px">'+esc(g.eg.zh)+' <button class="btn sm" data-act="say" data-t="'+esc(g.eg.zh)+'">▶</button></div><div class="py">'+esc(g.eg.py)+'</div><div class="small muted">'+esc(g.eg.ko)+'</div></div>':'')+'</div>'}).join('')+'</div>';
   else if(s.gr)o+='<div class="rule">'+esc(s.gr)+'</div>';
-  if((s.words||[]).length)o+='<div class="chips-v">'+s.words.map(function(w,wi){var sv=!!U[w.zh];return '<button class="vchip'+(sv?' saved':'')+'" data-act="gr-save" data-id="'+esc(gid)+'" data-i="'+wi+'"'+(sv?' disabled':' style="cursor:pointer"')+'><b>'+esc(w.zh)+'</b> <span class="py">'+esc(w.py)+'</span> '+esc(w.ko)+(sv?' ✓':'')+'</button>'}).join('')+'</div>';
+  if((s.words||[]).length)o+='<div class="chips-v">'+s.words.map(function(w,wi){return vchipHtml({act:'gr-save',zh:w.zh,py:w.py,ko:w.ko,showPy:true,id:gid,i:wi})}).join('')+'</div>';
   return o?'<div style="display:grid;gap:10px;margin-top:6px">'+o+'</div>':'';
 }
 /* ============ 추천 채널 · 문장 분석 · 자동 채우기 ============ */
@@ -1485,7 +1524,14 @@ function grClick(a,el,d){
   if(a==='gr-del'){el.textContent='확인?';el.setAttribute('data-act','gr-del2');return}
   if(a==='gr-del2'){GR=GR.filter(function(x){return x.id!==d('id')});saveGR();renderAI();return}
   if(!g)return;
-  if(a==='gr-save'){var w=g.words[+d('i')];if(!w)return;if(!(w.zh in U)){delete U[w.zh];U[w.zh]=[w.py,w.ko];saveU()}el.classList.add('saved');el.style.opacity='.5';if(el.textContent.indexOf('✓')<0)el.insertAdjacentHTML('beforeend',' ✓');el.disabled=true;return}
+  if(a==='gr-save'){
+    var w=g.words[+d('i')];if(!w)return;
+    var wasIn=!!(w.zh in U);
+    if(wasIn)delete U[w.zh];else U[w.zh]=[w.py||'',w.ko||'',''];
+    saveU();
+    setChipState(el,!wasIn);syncChips(w.zh,!wasIn);
+    return;
+  }
 }
 function setAIST(m){AISTMSG=m;var st=document.getElementById('ai-st');if(st)st.textContent=m}
 async function aiModelList(key){
@@ -1670,17 +1716,21 @@ document.addEventListener('click',function(e){
     var zel=line.querySelector('.z');
     POPEX=zel?zel.textContent.replace(/\s+/g,' ').trim():'';
     var info=lookup(w),pop=document.createElement('div');pop.className='pop';
-    var addBtn=(w in U)?'<button class="btn sm" disabled aria-label="이미 단어장에 있음">✓ 저장됨</button>'
-      :'<button class="btn sm" data-act="w-save" data-zh="'+esc(w)+'" data-py="'+esc(info?info[0]:'')+'" data-ko="'+esc(info?info[1]:'')+'" aria-label="단어장에 담기">＋ 단어장</button>';
+    var wsv=!!(w in U);
+    var addBtn='<button class="btn sm'+(wsv?' saved':'')+'" data-act="w-save" data-zh="'+esc(w)+'" data-py="'+esc(info?info[0]:'')+'" data-ko="'+esc(info?info[1]:'')+'" aria-pressed="'+(wsv?'true':'false')+'" aria-label="'+esc(w+(wsv?' 단어장에서 빼기':' 단어장에 담기'))+'">'+(wsv?'✓ 저장됨':'＋ 단어장')+'</button>';
     if(info){pop.innerHTML='<div class="row" style="justify-content:space-between"><span><span class="pw">'+esc(w)+'</span> <span class="py">'+esc(info[0])+'</span></span><span class="row" style="gap:6px">'+addBtn+'<button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></span></div><div>'+esc(info[1])+'</div>'}
     else{pop.innerHTML='<div class="small muted">사전에 없는 단어예요. 뜻을 적어 저장하면 다음부터 뜻이 나와요.</div><input id="nw" value="'+esc(w)+'" aria-label="단어"><input id="np" placeholder="병음 (선택)" aria-label="병음"><input id="nk" placeholder="한국어 뜻" aria-label="한국어 뜻"><div class="row"><button class="btn primary sm" data-act="saveWord">단어장에 저장</button><button class="btn sm" data-act="say" data-t="'+esc(w)+'">▶</button></div>'}
     line.appendChild(pop);return;
   }
   if(a==='w-save'){
-    var sz=d('zh'),spy=d('py')||'',sko=d('ko')||'',sex=d('ex')||POPEX||'';
-    if(sz&&!(sz in U)){U[sz]=[spy,sko,sex];saveU()}
-    if(el.classList.contains('vchip')){el.classList.add('saved');el.disabled=true;if(el.textContent.indexOf('✓')<0)el.insertAdjacentHTML('beforeend',' ✓')}
-    else{el.textContent='✓ 단어장에 담음';el.disabled=true}
+    var sz=d('zh');if(!sz)return;
+    var spy=d('py')||'',sko=d('ko')||'',exv=d('ex'),sex=(exv===null)?(POPEX||''):exv;
+    var wasIn=!!(sz in U);
+    if(wasIn)delete U[sz];else U[sz]=[spy,sko,sex];
+    saveU();
+    var sv=!wasIn;
+    if(el.classList.contains('vchip'))setChipState(el,sv);else setPopBtn(el,sv);
+    syncChips(sz,sv);
     return;
   }
   if(a==='saveWord'){
@@ -2051,10 +2101,6 @@ function renderPod(id){
  h+='<div class="card" style="display:grid;gap:10px">'
   +'<div class="podbar"><button class="chip" id="pp-py" aria-pressed="'+(PS.py?'true':'false')+'" data-act="pod-py">병음</button>'
   +'<button class="chip" id="pp-ko" aria-pressed="'+(PS.ko?'true':'false')+'" data-act="pod-ko">한국어</button></div>'
-  +'<div class="podbar"><span class="small muted">속도</span>'
-  +[['0.7',.7],['0.85',.85],['1.0',1]].map(function(r){return '<button class="chip" data-act="pod-rate" data-r="'+r[1]+'" aria-pressed="'+(PS.rate===r[1]?'true':'false')+'">'+r[0]+'x</button>'}).join('')
-  +'</div><div class="podbar"><button class="btn primary sm" data-act="pod-playall">▶ 전체 연속 재생</button>'
-  +'<button class="btn sm" data-act="pod-stop">■ 정지</button></div>'
   +'<div class="row" style="justify-content:space-between"><span class="small muted" id="poddone"></span><button class="btn sm" data-act="pod-reset">체크 초기화</button></div>'
   +'<div class="small muted" id="podmsg">'+(recOK?'문장마다 🎙 로 따라 말하고 바로 들어 보세요.':'이 브라우저에서는 녹음 기능이 숨겨져 있어요(듣기·체크는 그대로 쓸 수 있어요).')+'</div></div>';
  h+='<div class="card" id="podlist">대본을 불러오는 중…</div>';
@@ -2083,8 +2129,7 @@ function podLineHtml(l,i){
    +(recOK?'<button class="btn sm rec" data-act="pod-rec" data-i="'+i+'" aria-label="이 문장 따라 말하기 녹음">🎙</button>':'')
    +'<button class="btn sm" data-act="pod-check" data-i="'+i+'" aria-pressed="'+(on?'true':'false')+'" aria-label="연습 완료 체크">'+(on?'✓':'○')+'</button>';
  var vs=(l.v||[]).map(function(w){
-   var sv=!!U[w[0]];
-   return '<button class="vchip'+(sv?' saved':'')+'" data-act="w-save" data-zh="'+esc(w[0])+'" data-py="'+esc(w[1])+'" data-ko="'+esc(w[2])+'"'+(sv?' disabled':'')+'><b>'+esc(w[0])+'</b> <span class="py">'+esc(w[1])+'</span> '+esc(w[2])+(sv?' ✓':'')+'</button>';
+   return vchipHtml({zh:w[0],py:w[1],ko:w[2],showPy:true});
  }).join('');
  return '<div class="line shl'+(on?' done':'')+'" id="shl-'+i+'"><div class="lh"><span class="sp">'+esc(l.sp||'')+'</span><span class="acts">'+acts+'</span></div>'
    +'<div class="z">'+zhHtml(l.zh)+'</div>'
