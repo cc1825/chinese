@@ -1456,9 +1456,9 @@ function renderAnalyze(){
   document.getElementById('barwrap').hidden=true;
   paintTabs('gram');
   document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'
-    +'<div class="card" style="display:grid;gap:10px"><label for="an-in" class="small muted">중국어 (붙여 넣으면 바로 분석해요)</label><textarea id="an-in" maxlength="2000" style="min-height:120px" placeholder="他不仅足球踢得好，性格也不错。">'+esc(AN.text)+'</textarea>'
+    +'<div class="card" style="display:grid;gap:10px"><textarea id="an-in" aria-label="중국어 문장 입력" maxlength="2000" style="min-height:120px" placeholder="他不仅足球踢得好，性格也不错。">'+esc(AN.text)+'</textarea>'
     +'<div class="row"><button class="btn primary" data-act="an-run">분석하기</button><button class="btn sm" data-act="an-clear">입력 지우기</button></div>'
-    +'<div class="small muted">AI 사용량이 조금 쓰여요. 한 번에 20문장까지 분석해요.</div></div><div id="an-ai" style="display:grid;gap:10px"></div></div>';
+    +'<div class="small muted">AI 사용량이 조금 쓰여요. 한 번에 20문장, 2천자까지 분석해요.</div></div><div id="an-ai" style="display:grid;gap:10px"></div></div>';
   renderAI();
 }
 function renderAnalyzeBook(){
@@ -1634,9 +1634,6 @@ document.addEventListener('change',function(e){
   var m=document.getElementById('ai-model');if(m)m.value=v;
   var cfg=lsGet('hsk4a-ai')||{};cfg.model=v;lsSet('hsk4a-ai',cfg);AIFN=null;
   setAIST('모델을 '+v+'로 바꿨어요.');
-});
-document.addEventListener('paste',function(e){
-  if(e.target&&e.target.id==='an-in')setTimeout(function(){if(!AN.busy)anRun()},60);
 });
 
 /* ============ EVENTS ============ */
