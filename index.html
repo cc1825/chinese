@@ -18,6 +18,7 @@
 :root{
   --bg:#F3F5FA; --surface:#FFFFFF; --ink:#161E36; --muted:#586080; --line:#D9E0EE;
   --accent:#1D4ED8; --accent-ink:#FFFFFF; --accent-soft:#E8F0FE;
+  --wline:#DFE5F1; --swdel:#5B6478;
   --ok:#17704D; --ok-bg:#E1F4EB; --bad:#B42318; --bad-bg:#FCE9E7;
   --font-zh:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
   --font-ui:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
@@ -25,10 +26,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0F1524; --surface:#18213A; --ink:#E9EDF9; --muted:#9BA6C4; --line:#2A3350;
   --accent:#60A5FA; --accent-ink:#0B1528; --accent-soft:#1E2E4D;
+  --wline:#3B4560; --swdel:#3A4460;
   --ok:#6BD4A5; --ok-bg:#16332A; --bad:#F4887D; --bad-bg:#3B1E1B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1524; --surface:#18213A; --ink:#E9EDF9; --muted:#9BA6C4; --line:#2A3350;
   --accent:#60A5FA; --accent-ink:#0B1528; --accent-soft:#1E2E4D;
+  --wline:#3B4560; --swdel:#3A4460;
   --ok:#6BD4A5; --ok-bg:#16332A; --bad:#F4887D; --bad-bg:#3B1E1B; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -104,7 +107,7 @@ table.list td.z{font-family:var(--font-zh);font-weight:700;font-size:16px;white-
 .swr{position:relative;overflow:hidden;border-radius:10px}
 .swa{position:absolute;top:0;right:0;bottom:0;display:flex;width:var(--aw,144px)}
 .swa .btn{flex:1;border-radius:0;border:0;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff}
-.swa .ed{background:var(--accent)}.swa .dl{background:#B42318}
+.swa .ed{background:var(--accent)}.swa .dl{background:var(--swdel)}
 .swc{position:relative;background:var(--bg);transition:transform .2s}.swc.sf{background:var(--surface)}
 .swr.open .swc{transform:translateX(calc(-1 * var(--aw,144px)))}
 .grrow>summary{cursor:pointer;list-style:none}.grrow>summary::-webkit-details-marker{display:none}
@@ -115,7 +118,7 @@ table.list td.z{font-family:var(--font-zh);font-weight:700;font-size:16px;white-
 .chl a{color:var(--accent);font-weight:700;text-decoration:none}
 .sp{font-size:12px;color:var(--muted)}
 .line .z{font-family:var(--font-zh);font-size:19px;line-height:2}
-.w{border-bottom:1.5px dotted var(--accent);cursor:pointer;padding:2px 0;border-radius:3px}
+.w{border-bottom:1.5px dotted var(--wline);cursor:pointer;padding:2px 0;border-radius:3px}
 .w.unk{border-bottom:1.5px dashed var(--muted)}
 .w.on{background:var(--accent-soft)}
 .line .k{display:none;color:var(--muted);font-size:14px}
@@ -1483,7 +1486,36 @@ function gramHtml(s,gid){
   return o?'<div style="display:grid;gap:10px;margin-top:6px">'+o+'</div>':'';
 }
 /* ============ 추천 채널 · 문장 분석 · 자동 채우기 ============ */
-var AN={text:'',run:[],total:0,fresh:[],busy:false,msg:'',ctl:null},anT=null,AIFN=null;
+var AN={text:'',run:[],total:0,fresh:[],busy:false,msg:'',ctl:null,carry:false},anT=null,AIFN=null;
+function anSentCount(){
+  var ta=document.getElementById('an-in');
+  var t=String((ta?ta.value:(AN.text||''))||'');
+  var all=splitText(t.trim());
+  return {n:all.length,chars:t.replace(/\s/g,'').length};
+}
+function anBtnLabel(){
+  var c=anSentCount();
+  return ((AN.carry&&c.n)||c.n>20||c.chars>2000)?'이어서 분석하기':'분석하기';
+}
+function anHintText(){
+  var c=anSentCount(),max=(c.n>20||c.chars>2000);
+  if(c.n>20||c.chars>2000)return c.n+'문장 · 한 번에 20문장·2천자까지 분석하고 남은 문장은 입력창에 남겨 둬요.';
+  if(AN.carry&&c.n)return '남은 '+c.n+'문장 · 이어서 분석하기를 누르면 이어서 분석해요.';
+  return 'AI 사용량이 조금 쓰여요. 한 번에 20문장·2천자까지 분석하고, 남은 문장은 입력창에 남겨 둬요.';
+}
+function anSetBtn(){
+  var b=document.getElementById('an-btn'),t=anBtnLabel();
+  if(b&&b.textContent!==t)b.textContent=t;
+  var h=document.getElementById('an-hint');
+  if(h){var x=anHintText();if(h.textContent!==x)h.textContent=x}
+  anFit();
+}
+function anFit(){
+  var ta=document.getElementById('an-in');if(!ta)return;
+  ta.style.height='auto';
+  var h=Math.min(ta.scrollHeight||120,260);
+  ta.style.height=(h<120?120:h)+'px';
+}
 var AIVIA='',GEMINI_DEFAULT='gemini-3.5-flash-lite',AIMD=null,AIMBUSY=false,AIAUTOTRIED=false,AISTMSG='';
 async function readAPIErr(r){
   var t='';try{t=await r.text()}catch(e){}
@@ -1581,10 +1613,11 @@ function renderAnalyze(){
   document.getElementById('barwrap').hidden=true;
   paintTabs('gram');
   document.getElementById('view').innerHTML='<div style="display:grid;gap:14px">'
-    +'<div class="card" style="display:grid;gap:10px"><textarea id="an-in" aria-label="중국어 문장 입력" maxlength="2000" style="min-height:120px" placeholder="他不仅足球踢得好，性格也不错。">'+esc(AN.text)+'</textarea>'
-    +'<div class="row"><button class="btn primary" data-act="an-run">분석하기</button><button class="btn sm" data-act="an-clear">입력 지우기</button></div>'
-    +'<div class="small muted">AI 사용량이 조금 쓰여요. 한 번에 20문장, 2천자까지 분석해요.</div></div><div id="an-ai" style="display:grid;gap:10px"></div></div>';
+    +'<div class="card" style="display:grid;gap:10px"><textarea id="an-in" aria-label="중국어 문장 입력" style="min-height:120px" placeholder="他不仅足球踢得好，性格也不错。">'+esc(AN.text)+'</textarea>'
+    +'<div class="row"><button class="btn primary" id="an-btn" data-act="an-run">'+anBtnLabel()+'</button><button class="btn sm" data-act="an-clear">입력 지우기</button></div>'
+    +'<div class="small muted" id="an-hint">'+esc(anHintText())+'</div></div><div id="an-ai" style="display:grid;gap:10px"></div></div>';
   renderAI();
+  anFit();
 }
 function renderAnalyzeBook(){
   var bar=document.getElementById('an-bookbar');if(!bar)return;
@@ -1621,28 +1654,46 @@ function gramListHtml(key){
   return h;
 }
 async function anRun(){
-  var t=(document.getElementById('an-in').value||'').trim();
+  var ta=document.getElementById('an-in');
+  var t=String((ta?ta.value:(AN.text||''))||'').trim();
   if(!t||AN.busy)return;
   AN.text=t;
-  var zhs=splitText(t),extra=zhs.length>20;
-  zhs=zhs.slice(0,20);
+  /* 한 번에 20문장·2천자까지 → 앞에서부터 그만큼만 분석하고 나머지는 입력창에 남긴다 */
+  var all=splitText(t),zhs=[],len=0,i;
+  for(i=0;i<all.length;i++){
+    var s=all[i]||'';
+    if(zhs.length>=20)break;
+    if(zhs.length&&len+s.length>2000)break;
+    zhs.push(s);len+=s.length;
+  }
   if(!zhs.length){AN.msg='중국어 문장이 보이지 않아요.';renderAI();return}
+  var rest=all.slice(zhs.length);
   var ctl=new AbortController(),base=GR.filter(function(g){return zhs.indexOf(g.zh)<0});
-  AN.ctl=ctl;AN.busy=true;AN.msg=extra?'20문장을 넘는 부분은 제외했어요.':'';AN.run=[];AN.total=zhs.length;AN.fresh=[];renderAI();
+  AN.ctl=ctl;AN.busy=true;AN.run=[];AN.total=zhs.length;AN.fresh=[];
+  AN.msg='';
+  AN.text=rest.join('\n');AN.carry=rest.length>0;
+  if(ta)ta.value=AN.text;
+  anSetBtn();renderAI();
   try{
-    for(var i=0;i<zhs.length;i+=5){
-      var b=zhs.slice(i,i+5),res=await aiLines(b,ctl.signal,'gram');
+    for(var i2=0;i2<zhs.length;i2+=5){
+      var b=zhs.slice(i2,i2+5),res=await aiLines(b,ctl.signal,'gram');
       b.forEach(function(z,k){var r=res[k];if(!(r.py||r.ko))return;var e={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),zh:z,py:pySen(z),ko:r.ko,gr:r.gr,st:r.st,gp:r.gp,words:r.words};AN.run.push(e);AN.fresh.push(e.id)});
-      GR=AN.run.concat(base);saveGR();renderAI();
+      GR=base.concat(AN.run);saveGR();renderAI();
     }
-  }catch(e){if(!ctl.signal.aborted)AN.msg=aiErr(e)}
-  finally{if(AN.ctl===ctl){AN.busy=false;AN.ctl=null}renderAI()}
+  }catch(e){
+    /* 실패·중단된 문장은 입력창으로 되돌려 잃지 않게 한다 */
+    var done={};AN.run.forEach(function(r){done[r.zh]=1});
+    var left=zhs.filter(function(z){return !done[z]}).concat(rest);
+    if(left.length){AN.text=left.join('\n');AN.carry=true;if(ta)ta.value=AN.text}
+    if(!ctl.signal.aborted)AN.msg=aiErr(e);
+  }
+  finally{if(AN.ctl===ctl){AN.busy=false;AN.ctl=null}anSetBtn();renderAI()}
 }
 function anClick(a,el,d){
   if(a==='an-open'){setTab('gram');return}
   if(a==='an-run'){anRun();return}
   if(a==='an-stop'){if(AN.ctl)AN.ctl.abort();return}
-  if(a==='an-clear'){AN.text='';var ta=document.getElementById('an-in');if(ta)ta.value='';return}
+  if(a==='an-clear'){AN.text='';AN.carry=false;var ta=document.getElementById('an-in');if(ta)ta.value='';anSetBtn();return}
 }
 function grClick(a,el,d){
   var g=GR.filter(function(x){return x.id===d('id')})[0];
@@ -1899,6 +1950,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   var n=e.target.getAttribute&&e.target.getAttribute('data-note');
   if(n&&ch){S.notes[n]=e.target.value;save();if(n==='story')updateStruct()}
+  if(e.target&&e.target.id==='an-in'){AN.text=e.target.value;anSetBtn()}
 });
 var PODS=[
 {id:"ep115",ep:"EP115",epZh:"对OpenAI姚顺雨3小时访谈",epKo:"OpenAI 야오순위, 3시간 인터뷰 — 6년 에이전트 연구, 사람과 시스템",guest:"姚顺雨 · Yao Shunyu",tag:"AI 연구 · 에이전트",src:"https://www.xiaoyuzhoufm.com/episode/68c29ca12c82c9dccadba127",note:"인터뷰 전체(2시간 31분)를 문장 단위로 나눴어요. 대본은 공개 음성인식 자료라 이름·전문용어에 오류가 있을 수 있고, 한국어 뜻은 직접 옮겼어요.",count:1438,dur:9092},
