@@ -1,6 +1,6 @@
 {
-  "name": "学习中文",
-  "short_name": "学习中文",
+  "name": "学习汉语",
+  "short_name": "学习汉语",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
