@@ -201,6 +201,13 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 .pp-seek::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
 .pp-seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
 body.podbar-on #view{padding-bottom:104px}
+/* ===== HSK 교재 원음 플레이어 ===== */
+.hskau{display:grid;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 10px}
+.hskrow{display:flex;align-items:center;gap:8px}
+.hskrow .pp-time{min-width:34px}
+.hsk-bigplay{flex:0 0 auto;white-space:nowrap;font-weight:700}
+.hskfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hskna{font-size:13px;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:2px 0 10px}
 .shl .py,.shl .k{display:none}
 .podwrap.show-py .shl .py{display:block}
 .podwrap.show-ko .shl .k{display:block}
@@ -865,6 +872,9 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var touched=false,syncRef=null,syncOn=false,syncBusy=false,syncAgain=false,syncTimer=null,syncMsg='이 기기 브라우저에만 저장돼요.';
 function setSync(m){syncMsg=m;var e=document.getElementById('sync');if(e)e.textContent=m}
 
+/* ============ HSK 교재 원음 매니페스트 (압축 MP3, 40kbps 32kHz mono) ============ */
+var HSKAUD={"4a":{"3":["audio/hsk/hsk4a/03-1.mp3","audio/hsk/hsk4a/03-2.mp3","audio/hsk/hsk4a/03-3.mp3","","audio/hsk/hsk4a/03-5.mp3"],"4":["audio/hsk/hsk4a/04-1.mp3","audio/hsk/hsk4a/04-2.mp3","audio/hsk/hsk4a/04-3.mp3","audio/hsk/hsk4a/04-4.mp3","audio/hsk/hsk4a/04-5.mp3"],"5":["audio/hsk/hsk4a/05-1.mp3","audio/hsk/hsk4a/05-2.mp3","audio/hsk/hsk4a/05-3.mp3","audio/hsk/hsk4a/05-4.mp3","audio/hsk/hsk4a/05-5.mp3"],"6":["audio/hsk/hsk4a/06-1.mp3","audio/hsk/hsk4a/06-2.mp3","audio/hsk/hsk4a/06-3.mp3","audio/hsk/hsk4a/06-4.mp3","audio/hsk/hsk4a/06-5.mp3"],"7":["audio/hsk/hsk4a/07-1.mp3","audio/hsk/hsk4a/07-2.mp3","audio/hsk/hsk4a/07-3.mp3","audio/hsk/hsk4a/07-4.mp3","audio/hsk/hsk4a/07-5.mp3"],"8":["audio/hsk/hsk4a/08-1.mp3","audio/hsk/hsk4a/08-2.mp3","audio/hsk/hsk4a/08-3.mp3","audio/hsk/hsk4a/08-4.mp3","audio/hsk/hsk4a/08-5.mp3"],"9":["audio/hsk/hsk4a/09-1.mp3","audio/hsk/hsk4a/09-2.mp3","audio/hsk/hsk4a/09-3.mp3","audio/hsk/hsk4a/09-4.mp3","audio/hsk/hsk4a/09-5.mp3"],"10":["audio/hsk/hsk4a/10-1.mp3","audio/hsk/hsk4a/10-2.mp3","audio/hsk/hsk4a/10-3.mp3","audio/hsk/hsk4a/10-4.mp3","audio/hsk/hsk4a/10-5.mp3"]},"4b":{"11":["audio/hsk/hsk4b/11-1.mp3","audio/hsk/hsk4b/11-2.mp3","","audio/hsk/hsk4b/11-4.mp3",""],"12":["audio/hsk/hsk4b/12-1.mp3","audio/hsk/hsk4b/12-2.mp3","audio/hsk/hsk4b/12-3.mp3","audio/hsk/hsk4b/12-4.mp3","audio/hsk/hsk4b/12-5.mp3"],"13":["audio/hsk/hsk4b/13-1.mp3","audio/hsk/hsk4b/13-2.mp3","audio/hsk/hsk4b/13-3.mp3","audio/hsk/hsk4b/13-4.mp3","audio/hsk/hsk4b/13-5.mp3"],"14":["audio/hsk/hsk4b/14-1.mp3","audio/hsk/hsk4b/14-2.mp3","audio/hsk/hsk4b/14-3.mp3","audio/hsk/hsk4b/14-4.mp3","audio/hsk/hsk4b/14-5.mp3"],"15":["audio/hsk/hsk4b/15-1.mp3","audio/hsk/hsk4b/15-2.mp3","","audio/hsk/hsk4b/15-4.mp3","audio/hsk/hsk4b/15-5.mp3"],"16":["audio/hsk/hsk4b/16-1.mp3","audio/hsk/hsk4b/16-2.mp3","audio/hsk/hsk4b/16-3.mp3","audio/hsk/hsk4b/16-4.mp3","audio/hsk/hsk4b/16-5.mp3"],"17":["audio/hsk/hsk4b/17-1.mp3","audio/hsk/hsk4b/17-2.mp3","audio/hsk/hsk4b/17-3.mp3","audio/hsk/hsk4b/17-4.mp3","audio/hsk/hsk4b/17-5.mp3"],"18":["audio/hsk/hsk4b/18-1.mp3","audio/hsk/hsk4b/18-2.mp3","audio/hsk/hsk4b/18-3.mp3","audio/hsk/hsk4b/18-4.mp3","audio/hsk/hsk4b/18-5.mp3"],"19":["audio/hsk/hsk4b/19-1.mp3","audio/hsk/hsk4b/19-2.mp3","audio/hsk/hsk4b/19-3.mp3","audio/hsk/hsk4b/19-4.mp3","audio/hsk/hsk4b/19-5.mp3"],"20":["audio/hsk/hsk4b/20-1.mp3","audio/hsk/hsk4b/20-2.mp3","audio/hsk/hsk4b/20-3.mp3","audio/hsk/hsk4b/20-4.mp3","audio/hsk/hsk4b/20-5.mp3"]},"5a":{"1":["audio/hsk/hsk5a/01-1.mp3"],"2":["audio/hsk/hsk5a/02-1.mp3"],"3":["audio/hsk/hsk5a/03-1.mp3"],"4":["audio/hsk/hsk5a/04-1.mp3"],"5":["audio/hsk/hsk5a/05-1.mp3"],"6":["audio/hsk/hsk5a/06-1.mp3"],"7":["audio/hsk/hsk5a/07-1.mp3","audio/hsk/hsk5a/07-3.mp3"],"8":["audio/hsk/hsk5a/08-1.mp3"],"9":["audio/hsk/hsk5a/09-1.mp3"],"10":["audio/hsk/hsk5a/10-1.mp3"],"11":["audio/hsk/hsk5a/11-1.mp3"],"12":["audio/hsk/hsk5a/12-1.mp3"],"13":["audio/hsk/hsk5a/13-1.mp3"],"14":["audio/hsk/hsk5a/14-1.mp3"],"15":["audio/hsk/hsk5a/15-1.mp3"],"16":["audio/hsk/hsk5a/16-1.mp3"],"17":["audio/hsk/hsk5a/17-1.mp3"],"18":["audio/hsk/hsk5a/18-1.mp3"]},"5b":{"19":["audio/hsk/hsk5b/19-1.mp3"],"20":["audio/hsk/hsk5b/20-1.mp3"],"21":["audio/hsk/hsk5b/21-1.mp3"],"22":["audio/hsk/hsk5b/22-1.mp3"],"23":["audio/hsk/hsk5b/23-1.mp3"],"24":["audio/hsk/hsk5b/24-1.mp3"],"25":["audio/hsk/hsk5b/25-1.mp3"],"26":["audio/hsk/hsk5b/26-1.mp3"],"27":["audio/hsk/hsk5b/27-1.mp3"],"28":["audio/hsk/hsk5b/28-1.mp3"],"29":["audio/hsk/hsk5b/29-1.mp3"],"30":[""],"31":["audio/hsk/hsk5b/31-1.mp3"],"32":["audio/hsk/hsk5b/32-1.mp3"],"33":["audio/hsk/hsk5b/33-1.mp3"],"34":["audio/hsk/hsk5b/34-1.mp3"],"35":["audio/hsk/hsk5b/35-1.mp3"],"36":["audio/hsk/hsk5b/36-1.mp3"]},"6a":{"1":["audio/hsk/hsk6a/01-1.mp3"],"2":["audio/hsk/hsk6a/02-1.mp3"],"3":["audio/hsk/hsk6a/03-1.mp3"],"4":["audio/hsk/hsk6a/04-1.mp3"],"5":["audio/hsk/hsk6a/05-1.mp3"],"6":["audio/hsk/hsk6a/06-1.mp3"],"7":["audio/hsk/hsk6a/07-1.mp3"],"8":["audio/hsk/hsk6a/08-1.mp3"],"9":["audio/hsk/hsk6a/09-1.mp3"],"10":["audio/hsk/hsk6a/10-1.mp3"],"11":["audio/hsk/hsk6a/11-1.mp3"],"12":["audio/hsk/hsk6a/12-1.mp3"],"13":["audio/hsk/hsk6a/13-1.mp3"],"14":["audio/hsk/hsk6a/14-1.mp3"],"15":["audio/hsk/hsk6a/15-1.mp3"],"16":["audio/hsk/hsk6a/16-1.mp3"],"17":["audio/hsk/hsk6a/17-1.mp3"],"18":["audio/hsk/hsk6a/18-1.mp3"],"19":["audio/hsk/hsk6a/19-1.mp3"],"20":["audio/hsk/hsk6a/20-1.mp3"]},"6b":{"21":["audio/hsk/hsk6b/21-1.mp3"],"22":["audio/hsk/hsk6b/22-1.mp3"],"23":["audio/hsk/hsk6b/23-1.mp3"],"24":["audio/hsk/hsk6b/24-1.mp3"],"25":["audio/hsk/hsk6b/25-1.mp3"],"26":["audio/hsk/hsk6b/26-1.mp3"],"27":["audio/hsk/hsk6b/27-1.mp3"],"28":["audio/hsk/hsk6b/28-1.mp3"],"29":["audio/hsk/hsk6b/29-1.mp3"],"30":[""],"31":["audio/hsk/hsk6b/31-1.mp3"],"32":["audio/hsk/hsk6b/32-1.mp3"],"33":["audio/hsk/hsk6b/33-1.mp3"],"34":["audio/hsk/hsk6b/34-1.mp3"],"35":["audio/hsk/hsk6b/35-1.mp3"],"36":["audio/hsk/hsk6b/36-1.mp3"],"37":["audio/hsk/hsk6b/37-1.mp3"],"38":["audio/hsk/hsk6b/38-1.mp3"],"39":["audio/hsk/hsk6b/39-1.mp3"],"40":["audio/hsk/hsk6b/40-1.mp3"]}};
+var HSKDUR={"4a":{"3":[77.7,73.8,71.1,0,81.0],"4":[78.9,81.4,67.4,67.0,67.1],"5":[79.2,66.9,75.9,65.5,64.8],"6":[83.6,68.1,70.3,67.1,70.8],"7":[87.8,78.5,82.2,64.8,74.1],"8":[79.8,73.3,88.5,69.1,72.2],"9":[83.5,82.5,90.7,68.3,84.7],"10":[87.4,84.7,109.0,67.6,71.5]},"4b":{"11":[96.1,80.5,0,68.3,0],"12":[86.1,104.5,90.5,69.8,89.1],"13":[81.7,85.5,86.3,68.2,91.6],"14":[85.8,73.7,97.4,67.9,83.7],"15":[92.9,99.3,0,67.7,85.5],"16":[76.8,100.2,86.4,73.4,79.4],"17":[101.3,79.6,106.7,68.5,85.7],"18":[107.5,113.8,125.6,61.5,81.3],"19":[90.0,76.3,100.3,70.3,86.7],"20":[104.2,93.1,113.0,75.0,84.6]},"5a":{"1":[204.5],"2":[173.8],"3":[203.5],"4":[208.3],"5":[193.2],"6":[195.7],"7":[87.6,139.3],"8":[208.6],"9":[194.3],"10":[160.2],"11":[198.8],"12":[157.0],"13":[179.4],"14":[174.0],"15":[185.5],"16":[167.8],"17":[177.3],"18":[172.4]},"5b":{"19":[178.8],"20":[204.0],"21":[207.0],"22":[166.2],"23":[209.9],"24":[193.5],"25":[183.9],"26":[205.9],"27":[211.3],"28":[183.7],"29":[180.9],"30":[0],"31":[212.7],"32":[204.3],"33":[220.8],"34":[190.5],"35":[175.1],"36":[225.5]},"6a":{"1":[186.5],"2":[189.2],"3":[193.2],"4":[239.3],"5":[251.5],"6":[229.3],"7":[223.8],"8":[253.3],"9":[246.1],"10":[208.3],"11":[245.0],"12":[232.4],"13":[251.6],"14":[249.5],"15":[224.5],"16":[274.4],"17":[246.7],"18":[261.8],"19":[236.4],"20":[253.0]},"6b":{"21":[225.3],"22":[326.6],"23":[263.3],"24":[333.2],"25":[307.7],"26":[337.2],"27":[310.7],"28":[369.9],"29":[282.3],"30":[0],"31":[321.5],"32":[413.4],"33":[345.2],"34":[425.7],"35":[382.4],"36":[389.6],"37":[411.1],"38":[490.4],"39":[362.7],"40":[436.5]}};
 /* ============ 책별 지연 로딩 (4상은 index.html 안에, 나머지는 선택할 때 data/*.json) ============ */
 var BOOKS=[
  {key:'4a',label:'4상',name:'HSK 4상',from:'4上',file:'',count:10},
@@ -1022,7 +1032,7 @@ function openChapter(id){
 /* ============ HELPERS ============ */
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function zhVoice(){try{var v=speechSynthesis.getVoices()||[];for(var i=0;i<v.length;i++){if(/^zh/i.test(v[i].lang))return v[i]}}catch(e){}return null}
-function speak(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;var v=zhVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){try{if(window.HSKP&&HSKP.aud&&!HSKP.aud.paused)HSKP.aud.pause()}catch(e){}try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;var v=zhVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
 function lookup(w){return U[w]||BASE[w]||dictGet(w)||(PODBASE&&PODBASE[w])}
 function vchipHtml(o){
   var zh=o.zh||'',py=o.py||wordPy(zh),ko=o.ko||((lookup(zh)||[])[1]||''),sv=!!(zh&&(zh in U)),act=o.act||'w-save';
@@ -1243,6 +1253,7 @@ function sVocab(){
 }
 function sText(){
   var h='<div><h2>본문</h2><p class="lead">한자 밑줄 단어를 탭하면 병음과 한국어 뜻이 나와요. 점선 밑줄(회색)은 사전에 없는 단어예요. 탭해서 직접 뜻을 저장하면 다음부터 나와요.</p></div>';
+  h+=hskTopHtml();
   h+='<div class="row"><button class="chip" id="swPy" aria-pressed="true" data-act="swpy">병음</button><button class="chip" id="swKo" aria-pressed="false" data-act="swko">뜻 전체 보기</button></div>';
   var raw=(S.custom||'').split('\n').filter(function(x){return x.trim()});
   var cl=raw.map(function(x){var p=x.split('|').map(function(s){return s.trim()});return ['',p[0],p[1]||'',p[2]||'']});
@@ -1251,8 +1262,8 @@ function sText(){
     if(editIdx===i)return '<div class="line"><textarea id="cedit" style="min-height:60px">'+esc(raw[i])+'</textarea><div class="row" style="margin-top:6px"><button class="btn primary sm" data-act="csave" data-i="'+i+'">저장</button><button class="btn sm" data-act="ccancel">취소</button><span class="small muted">비우고 저장하면 삭제돼요</span></div></div>';
     return lineHtml(l,'<button class="btn sm" data-act="cedit" data-i="'+i+'">수정</button><button class="btn sm" data-act="cdel" data-i="'+i+'">삭제</button>');
   }).join(''):'<p class="small muted" style="margin:0">아래 “교재 본문 입력”에 책 문장을 적으면 여기에 나타나요.</p>')+'</div>';
-  TEXTS.forEach(function(t){
-    h+='<div class="card"><h2>'+t.t+'</h2>'+t.lines.map(function(l){return lineHtml(l)}).join('')+'<div class="chips-v">'+t.v.map(function(i){var w=V[i-1];return vchipHtml({zh:w[0],py:w[1],ko:w[2].split(',')[0].split(';')[0]})}).join('')+'</div></div>';
+  TEXTS.forEach(function(t,ti){
+    h+='<div class="card"><h2>'+t.t+'</h2>'+hskStripHtml(ti)+t.lines.map(function(l){return lineHtml(l)}).join('')+'<div class="chips-v">'+t.v.map(function(i){var w=V[i-1];return vchipHtml({zh:w[0],py:w[1],ko:w[2].split(',')[0].split(';')[0]})}).join('')+'</div></div>';
   });
   h+='</div>';
   h+='<details class="card"'+(cl.length?'':' open')+'><summary style="cursor:pointer;font-weight:700">교재 본문 입력</summary><p class="small muted">책을 보면서 한 줄에 한 문장씩 적어요. 병음과 한국어는 “中文 | 병음 | 한국어” 형식으로 덧붙이면 되고, 비워도 돼요. 이 기기 브라우저에만 저장돼요.</p><textarea id="custom" style="min-height:140px" placeholder="한 줄에 한 문장">'+esc(S.custom||'')+'</textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="saveCustom">저장하고 보기</button></div></details>';
@@ -1315,6 +1326,7 @@ function renderSec(n){
   var el=document.getElementById('sec-'+n);if(!el)return;
   el.innerHTML=SEC[n]();
   if(n==='spk')updateStruct();
+  if(n==='text')try{hskPaint()}catch(e){}
   progress();
 }
 
@@ -1883,6 +1895,7 @@ document.addEventListener('click',function(e){
   if(a.indexOf('an-')===0)return anClick(a,el,d);
   if(a.indexOf('gr-')===0)return grClick(a,el,d);
   if(a.indexOf('ai-')===0)return aiClick(a,el,d);
+  if(a.indexOf('hsk-')===0)return hskClick(a,el,d);
   if(a.indexOf('pod')===0||a==='ep-open')return podClick(a,el,d);
   if(a==='jump'){var t=document.getElementById('sec-'+d('s'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(a==='word'){
@@ -1951,6 +1964,15 @@ document.addEventListener('input',function(e){
   var n=e.target.getAttribute&&e.target.getAttribute('data-note');
   if(n&&ch){S.notes[n]=e.target.value;save();if(n==='story')updateStruct()}
   if(e.target&&e.target.id==='an-in'){AN.text=e.target.value;anSetBtn()}
+  if(e.target&&e.target.classList&&e.target.classList.contains('hsk-seek')){
+    var hi=+e.target.getAttribute('data-hsk-seek');
+    if(HSKP.aud&&HSKP.idx===hi&&HSKP.key===hskCurKey()){
+      HSKP.drag=hi;var hv=(+e.target.value)/10;
+      try{HSKP.aud.currentTime=hv}catch(x){}
+      var hel=e.target.closest('[data-hsk-i]'),hcur=hel&&hel.querySelector('[data-hsk-cur]');
+      if(hcur)hcur.textContent=podFmt(hv);
+    }
+  }
 });
 var PODS=[
 {id:"ep115",ep:"EP115",epZh:"对OpenAI姚顺雨3小时访谈",epKo:"OpenAI 야오순위, 3시간 인터뷰 — 6년 에이전트 연구, 사람과 시스템",guest:"姚顺雨 · Yao Shunyu",tag:"AI 연구 · 에이전트",src:"https://www.xiaoyuzhoufm.com/episode/68c29ca12c82c9dccadba127",note:"인터뷰 전체(2시간 31분)를 문장 단위로 나눴어요. 대본은 공개 음성인식 자료라 이름·전문용어에 오류가 있을 수 있고, 한국어 뜻은 직접 옮겼어요.",count:1438,dur:9092},
@@ -2052,6 +2074,7 @@ function podAudStop(){
 }
 function podQuit(){
  podAudStop();podShowPlayer(false);
+ try{hskStop()}catch(e){}
  try{if(recStream)recStream.getTracks().forEach(function(t){t.stop()})}catch(e){}
  recMR=null;recStream=null;recLine=-1;
 }
@@ -2198,8 +2221,9 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
  if(e.target&&e.target.id==='pp-seek'){podDragging=false;podPlayerPaint();podSavePos()}
+ if(e.target&&e.target.classList&&e.target.classList.contains('hsk-seek')){HSKP.drag=-1;hskPaint()}
 });
-document.addEventListener('pointerup',function(){if(podDragging){podDragging=false;podPlayerPaint()}});
+document.addEventListener('pointerup',function(){if(podDragging){podDragging=false;podPlayerPaint()}if(HSKP.drag>=0){HSKP.drag=-1;hskPaint()}});
 
 /* 녹음 (MediaRecorder) */
 var recOK=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
@@ -2378,6 +2402,186 @@ function podClick(a,el,d){
 }
 /* 참고: 체크 초기화 버튼은 화면에서 뺐다(2026-12-09 요청). 위 분기는 옛 화면 호환용. */
 podBuildBase();
+
+/* ============ HSK 교재 원음 재생 (본문 MP3) ============ */
+var HSKP={aud:null,key:'',idx:-1,loop:false,queue:false,err:'',drag:-1};
+function hskMap(){
+ if(!ch)return null;
+ var k=bookKeyOf(ch),no=chapNo(ch);
+ return (HSKAUD[k]&&HSKAUD[k][no])||null;
+}
+function hskPathAt(i){var m=hskMap();return (m&&m[i])||''}
+function hskDurAt(i){
+ if(!ch)return 0;
+ var k=bookKeyOf(ch),no=chapNo(ch),d=HSKDUR[k]&&HSKDUR[k][no];
+ return (d&&d[i])||0;
+}
+function hskAudible(){
+ var m=hskMap(),out=[];
+ if(!m)return out;
+ for(var i=0;i<m.length;i++)if(m[i])out.push(i);
+ return out;
+}
+function hskCurKey(){return ch?(bookKeyOf(ch)+':'+chapNo(ch)):''}
+function hskAudEl(){
+ if(!HSKP.aud){
+   var a=new Audio();a.preload='metadata';HSKP.aud=a;
+   a.addEventListener('loadedmetadata',hskPaint);
+   a.addEventListener('durationchange',hskPaint);
+   a.addEventListener('timeupdate',hskTick);
+   a.addEventListener('play',hskPaint);
+   a.addEventListener('pause',hskPaint);
+   a.addEventListener('ended',hskEnded);
+   a.addEventListener('error',function(){if(HSKP.aud&&HSKP.aud.getAttribute('data-src'))HSKP.err='원음을 불러오지 못했어요.';hskPaint()});
+ }
+ return HSKP.aud;
+}
+function hskStop(){
+ if(HSKP.aud){try{HSKP.aud.pause()}catch(e){};try{HSKP.aud.currentTime=0}catch(e){};HSKP.aud.removeAttribute('data-src')}
+ HSKP.key='';HSKP.idx=-1;HSKP.queue=false;HSKP.err='';HSKP.drag=-1;
+}
+function hskLoad(i,play){
+ var url=hskPathAt(i);if(!url)return null;
+ var a=hskAudEl(),ck=hskCurKey();
+ if(HSKP.key!==ck||HSKP.idx!==i||a.getAttribute('data-src')!==url){
+   HSKP.key=ck;HSKP.idx=i;HSKP.err='';
+   a.setAttribute('data-src',url);
+   a.src=url;a.load();
+ }
+ try{a.playbackRate=PS.rate}catch(e){}
+ if(play){
+   try{speechSynthesis.cancel()}catch(e){}
+   var pr=a.play();if(pr&&pr.catch)pr.catch(function(){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()});
+ }
+ hskPaint();
+ return a;
+}
+function hskPlayOrPause(i){
+ var a=hskAudEl(),ck=hskCurKey();
+ var active=(HSKP.key===ck&&HSKP.idx===i&&a.getAttribute('data-src'));
+ HSKP.queue=false;
+ if(active&&!a.paused){a.pause();hskPaint();return}
+ if(active){
+   if(a.ended||(isFinite(a.duration)&&a.duration>0&&a.currentTime>=a.duration-0.05)){try{a.currentTime=0}catch(e){}}
+   try{a.playbackRate=PS.rate}catch(e){}
+   try{speechSynthesis.cancel()}catch(e){}
+   var pr=a.play();if(pr&&pr.catch)pr.catch(function(){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()});
+   hskPaint();return;
+ }
+ hskLoad(i,true);
+}
+function hskPlayAll(){
+ var list=hskAudible();if(!list.length)return;
+ var a=hskAudEl();
+ if(HSKP.key===hskCurKey()&&HSKP.queue&&HSKP.idx>=0&&a.getAttribute('data-src')){
+   if(!a.paused){a.pause();hskPaint();return}
+   if(a.ended){try{a.currentTime=0}catch(e){}}
+   try{a.playbackRate=PS.rate}catch(e){}
+   try{speechSynthesis.cancel()}catch(e){}
+   var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});hskPaint();return;
+ }
+ HSKP.queue=true;
+ hskLoad(list[0],true);
+}
+function hskTick(){
+ var a=HSKP.aud;if(!a)return;
+ if(HSKP.drag>=0)return;
+ var el=document.querySelector('[data-hsk-i="'+HSKP.idx+'"]');
+ if(!el)return;
+ var cur=el.querySelector('[data-hsk-cur]');if(cur)cur.textContent=podFmt(a.currentTime||0);
+ var sk=el.querySelector('.hsk-seek');
+ if(sk&&isFinite(a.duration)&&a.duration>0){
+   var mx=Math.max(1,Math.round(a.duration*10));
+   if(sk.max!==String(mx))sk.max=String(mx);
+   sk.value=String(Math.min(mx,Math.round((a.currentTime||0)*10)));
+ }
+}
+function hskEnded(){
+ var a=HSKP.aud;if(!a)return;
+ if(HSKP.loop){try{a.currentTime=0}catch(e){};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});hskPaint();return}
+ if(HSKP.queue){
+   var list=hskAudible(),n=list.indexOf(HSKP.idx);
+   if(n>-1&&n+1<list.length){hskLoad(list[n+1],true);return}
+   HSKP.queue=false;
+ }
+ hskPaint();
+}
+function hskPaint(){
+ if(!ch)return;
+ var a=HSKP.aud,ck=hskCurKey();
+ var active=!!a&&HSKP.key===ck&&HSKP.idx>=0&&a.getAttribute('data-src');
+ var playing=active&&!a.paused&&!a.ended;
+ document.querySelectorAll('[data-hsk-i]').forEach(function(el){
+   var i=+el.getAttribute('data-hsk-i');
+   var on=active&&HSKP.idx===i;
+   var b=el.querySelector('[data-act="hsk-play"]');
+   if(b){b.textContent=(on&&playing)?'❚❚ 일시정지':'▶ 전체 듣기';b.setAttribute('aria-label',(on&&playing)?'일시정지':'원음 전체 듣기')}
+   var d=on&&isFinite(a.duration)&&a.duration>0?a.duration:(hskDurAt(i)||0);
+   var c=on?(a.currentTime||0):0;
+   var cur=el.querySelector('[data-hsk-cur]'),dur=el.querySelector('[data-hsk-dur]');
+   if(cur)cur.textContent=podFmt(c);
+   if(dur)dur.textContent=d?podFmt(d):'--:--';
+   var sk=el.querySelector('.hsk-seek');
+   if(sk){
+     sk.disabled=!on;
+     if(on&&HSKP.drag!==i&&isFinite(d)&&d>0){
+       var mx=Math.max(1,Math.round(d*10));
+       if(sk.max!==String(mx))sk.max=String(mx);
+       sk.value=String(Math.min(mx,Math.round(c*10)));
+     }
+   }
+   var cap=el.querySelector('[data-hsk-cap]');
+   if(cap)cap.textContent=(on&&HSKP.err)?HSKP.err:'교재 원어민 녹음 · HSK 标准教程';
+ });
+ var ab=document.querySelector('[data-act="hsk-all"]');
+ if(ab){
+   var qon=HSKP.queue&&active;
+   ab.textContent=qon?(playing?'❚❚ 전체 듣기 일시정지':'▶ 전체 듣기 이어서'):'▶ 이 과 전체 듣기';
+   ab.setAttribute('aria-pressed',qon?'true':'false');
+ }
+ document.querySelectorAll('[data-act="hsk-rate"]').forEach(function(b){b.textContent=(PS.rate===1?'1.0':String(PS.rate))+'x'});
+ document.querySelectorAll('[data-act="hsk-loop"]').forEach(function(b){
+   b.setAttribute('aria-pressed',HSKP.loop?'true':'false');
+   b.textContent=HSKP.loop?'↻ 반복 켜짐':'↻ 반복';
+ });
+}
+function hskClick(a,el,d){
+ var i=+d('i');
+ if(a==='hsk-play'){hskPlayOrPause(i);return}
+ if(a==='hsk-all'){hskPlayAll();return}
+ if(a==='hsk-rate'){
+   var arr=[0.7,0.85,1],x=arr.indexOf(PS.rate);if(x<0)x=1;
+   PS.rate=arr[(x+1)%arr.length];podCfgSave();
+   if(HSKP.aud){try{HSKP.aud.playbackRate=PS.rate}catch(e){}}
+   hskPaint();return;
+ }
+ if(a==='hsk-loop'){HSKP.loop=!HSKP.loop;hskPaint();return}
+}
+function hskStripHtml(i){
+ var url=hskPathAt(i);
+ if(!url)return '<div class="hskna">이 본문은 교재 원음이 없어 문장 ▶ 가 기기 음성(TTS)으로 읽어요.</div>';
+ return '<div class="hskau" data-hsk-i="'+i+'">'
+  +'<div class="hskrow">'
+  +'<button class="btn sm hsk-bigplay" data-act="hsk-play" data-i="'+i+'" aria-label="원음 전체 듣기">▶ 전체 듣기</button>'
+  +'<span class="pp-time" data-hsk-cur>0:00</span>'
+  +'<input class="pp-seek hsk-seek" data-hsk-seek="'+i+'" type="range" min="0" max="100" value="0" step="1" aria-label="원음 재생 위치" disabled>'
+  +'<span class="pp-time" data-hsk-dur>'+podFmt(hskDurAt(i))+'</span>'
+  +'</div>'
+  +'<div class="hskfoot"><span class="small muted" data-hsk-cap>교재 원어민 녹음 · HSK 标准教程</span>'
+  +'<span class="row" style="gap:6px"><button class="btn sm" data-act="hsk-rate" aria-label="재생 속도 바꾸기">'+(PS.rate===1?'1.0':String(PS.rate))+'x</button>'
+  +'<button class="btn sm" data-act="hsk-loop" aria-pressed="false" aria-label="구간 반복">↻ 반복</button></span></div>'
+  +'</div>';
+}
+function hskTopHtml(){
+ var list=hskAudible();
+ if(!list.length)return '<div class="hskna">이 과는 교재 원음이 없어 문장 ▶ 가 기기 음성(TTS)으로 읽어요.</div>';
+ var tot=0;list.forEach(function(i){tot+=hskDurAt(i)||0});
+ var mins=Math.max(1,Math.round(tot/60));
+ return '<div class="card" style="display:grid;gap:8px">'
+  +'<div class="row" style="justify-content:space-between"><h2 style="margin:0">교재 원음 듣기</h2><span class="small muted">'+list.length+'개 · 약 '+mins+'분</span></div>'
+  +'<div class="row"><button class="btn primary" data-act="hsk-all">▶ 이 과 전체 듣기</button><span class="small muted">본문 원음(课文)을 순서대로 이어서 들려드려요.</span></div>'
+  +'</div>';
+}
 
 renderHome();
 initSync();
