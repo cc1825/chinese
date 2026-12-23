@@ -106,7 +106,7 @@ def run():
             check("재생 버튼 '일시정지'로 전환 (%s)" % label, "일시정지" in (st["btext"] or ""), st["btext"])
             check("진행 슬라이더 활성·이동 (%s)" % label, st["seekDis"] is False and int(st["seek"]) > 0, st["seek"])
             mp3 = [x for x in resps if "03-1.mp3" in x[2]]
-            check("MP3 응답 200/206 audio/mpeg (%s)" % label, len(mp3) > 0 and mp3[-1][0] in (200, 206) and "audio/mpeg" in mp3[-1][1], mp3[-1] if mp3 else None)
+            check("MP3 응답 200/206 audio/mpeg|mp3 (%s)" % label, len(mp3) > 0 and mp3[-1][0] in (200, 206) and ("audio/mpeg" in mp3[-1][1] or "audio/mp3" in mp3[-1][1]), mp3[-1] if mp3 else None)
             # pause
             btn.click(); page.wait_for_timeout(250)
             p2 = page.evaluate("()=>{var a=HSKP.aud;return {paused:a.paused, btext:document.querySelector('#sec-text .hskau [data-act=\"hsk-play\"]').textContent}}")
@@ -147,6 +147,13 @@ def run():
             page.wait_for_timeout(200)
             st2 = page.evaluate("()=>({paused:HSKP.aud?HSKP.aud.paused:true, idx:HSKP.idx, q:HSKP.queue})")
             check("목록으로 나가면 정지 (%s)" % label, st2["paused"] is True and st2["idx"] == -1, st2)
+            # 4상3과 단어 섹션에는 별도 생단어 트랙 없음 (4급은 본문 파일 끝에 포함)
+            page.evaluate("gotoChapter('3')")
+            page.wait_for_timeout(400)
+            v3 = page.evaluate("()=>({n:document.querySelectorAll('#sec-vocab .hskau').length})")
+            check("4상3과: 별도 생단어 트랙 없음 (%s)" % label, v3["n"] == 0, v3)
+            page.evaluate("renderHsk4()")
+            page.wait_for_timeout(200)
             # 4상 1과: 원음 없음 + TTS 폴백 라인 버튼 있음
             page.evaluate("gotoChapter('1')")
             page.wait_for_timeout(400)
@@ -166,6 +173,17 @@ def run():
             page.evaluate("document.getElementById('sec-text').scrollIntoView()")
             page.wait_for_timeout(200)
             page.screenshot(path=os.path.join(OUT, f"{MODE}_{label}_5a1_player.png"))
+            # 5상1과 단어 섹션: 생단어 원음 트랙
+            vh = page.evaluate("()=>({n:document.querySelectorAll('#sec-vocab .hskau').length, cap:(document.querySelector('#sec-vocab [data-hsk-cap]')||{}).textContent||''})")
+            check("5상1과 단어 섹션: 생단어 원음 플레이어 (%s)" % label, vh["n"] == 1, vh)
+            if vh["n"] == 1:
+                page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+                page.wait_for_timeout(1200)
+                av = page.evaluate("()=>{var a=HSKP.aud;return {src:a.getAttribute('data-src'), paused:a.paused, ct:a.currentTime, idx:HSKP.idx}}")
+                check("5상1과 생단어 원음 재생 (%s)" % label, "hsk5a/01-2.mp3" in (av["src"] or "") and av["paused"] is False and av["idx"] == -1, av)
+                page.evaluate("document.getElementById('sec-vocab').scrollIntoView()")
+                page.wait_for_timeout(150)
+                page.screenshot(path=os.path.join(OUT, f"{MODE}_{label}_5a1_vocab.png"))
             # 5상 7과 (2 texts)
             page.evaluate("gotoChapter('5-7')")
             page.wait_for_timeout(500)
