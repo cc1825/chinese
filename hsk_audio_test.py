@@ -147,18 +147,18 @@ def run():
             page.wait_for_timeout(200)
             st2 = page.evaluate("()=>({paused:HSKP.aud?HSKP.aud.paused:true, idx:HSKP.idx, q:HSKP.queue})")
             check("목록으로 나가면 정지 (%s)" % label, st2["paused"] is True and st2["idx"] == -1, st2)
-            # 4상3과 단어 섹션에는 별도 생단어 트랙 없음 (4급은 본문 파일 끝에 포함)
+            # 4상3과 단어 섹션: 새 단어 원음 트랙 (03-voc.mp3)
             page.evaluate("gotoChapter('3')")
             page.wait_for_timeout(400)
-            v3 = page.evaluate("()=>({n:document.querySelectorAll('#sec-vocab .hskau').length})")
-            check("4상3과: 별도 생단어 트랙 없음 (%s)" % label, v3["n"] == 0, v3)
+            v3 = page.evaluate("()=>({n:document.querySelectorAll('#sec-vocab .hskau').length, dur:(document.querySelector('#sec-vocab [data-hsk-dur]')||{}).textContent})")
+            check("4상3과: 새 단어 원음 플레이어 1개 (%s)" % label, v3["n"] == 1 and v3["dur"] == "1:09", v3)
             page.evaluate("renderHsk4()")
             page.wait_for_timeout(200)
-            # 4상 1과: 원음 없음 + TTS 폴백 라인 버튼 있음
+            # 4상 1과: 교재 원음 5개 + 문장 TTS 버튼 유지
             page.evaluate("gotoChapter('1')")
             page.wait_for_timeout(400)
             f1 = page.evaluate("()=>({au:document.querySelectorAll('#sec-text .hskau').length, na:document.querySelectorAll('#sec-text .hskna').length, all:!!document.querySelector('[data-act=\"hsk-all\"]'), say:document.querySelectorAll('#sec-text [data-act=\"say\"]').length, sw:document.documentElement.scrollWidth, iw:innerWidth})")
-            check("4상1과: 원음 없음 + 문장 TTS 버튼 유지 (%s)" % label, f1["au"] == 0 and f1["na"] >= 1 and not f1["all"] and f1["say"] > 0, f1)
+            check("4상1과: 원음 5개 + 문장 TTS 버튼 유지 (%s)" % label, f1["au"] == 5 and f1["all"] and f1["say"] > 0, f1)
             # 5상 1과
             page.evaluate("selectBook('5a')")
             page.wait_for_timeout(900)
