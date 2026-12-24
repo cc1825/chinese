@@ -2931,10 +2931,10 @@ function shadBarHtml(){
   if(!n)return '';
   var gs=[1,1.5,2],rs=[0.85,1,1.2],h='';
   h+='<div class="shadbar'+(SHAD.on?' on':'')+'" id="shadbar">';
-  h+='<div class="shadrow"><button class="btn sm primary" data-act="shad-go" id="shadGo"'+(SHAD.on?' hidden':'')+'>▶ 쉐도잉</button>';
+  h+='<div class="shadrow"><button class="btn sm primary" data-act="shad-go" id="shadGo"'+(SHAD.on?' hidden':'')+'>▶ 연속 따라 말하기</button>';
   h+='<button class="btn sm" data-act="shad-stop" id="shadStop"'+(SHAD.on?'':' hidden')+'>■ 중지</button>';
   h+='<button class="btn sm" data-act="shad-loop" id="shadLoop" aria-pressed="'+(SHAD.loop?'true':'false')+'">↻ 1문장 반복</button>';
-  h+='<span class="shadstat" id="shadStat">'+(SHAD.on?'쉐도잉 중 · '+(SHAD.cur+1)+' / '+n:n+'문장')+'</span></div>';
+  h+='<span class="shadstat" id="shadStat">'+(SHAD.on?'연속 따라 말하기 중 · '+(SHAD.cur+1)+' / '+n:n+'문장')+'</span></div>';
   h+='<div class="shadrow"><span class="shadlbl">텀</span>';
   gs.forEach(function(g){h+='<button class="btn sm sbtn" data-act="shad-gap" data-g="'+g+'" aria-pressed="'+(SHAD.gap===g?'true':'false')+'">'+g+'×</button>'});
   h+='<span class="shadlbl">속도</span>';
@@ -2981,7 +2981,7 @@ function shadStop(done){
   shadMark(-1);
   shadPaint();
   var n=SHAD.list?SHAD.list.length:0;
-  if(done)shadStatus('쉐도잉 끝 · '+n+'문장');
+  if(done)shadStatus('연속 따라 말하기 끝 · '+n+'문장');
   else shadStatus(hskSentList().length+'문장');
   SHAD.cur=-1;SHAD.phase='';
 }
@@ -2991,7 +2991,7 @@ function shadStep(tok,i){
   if(!list||i>=list.length){shadStop(true);return}
   SHAD.cur=i;SHAD.phase='play';
   shadMark(i,'play',true);
-  shadStatus('쉐도잉 중 · '+(i+1)+' / '+list.length);
+  shadStatus('연속 따라 말하기 중 · '+(i+1)+' / '+list.length);
   var it=list[i],seg=hskSentSeg(it.ti,it.si);
   if(!seg){shadTTS(tok,i,it.z);return}
   segPlay(seg.url,seg.start,seg.end,SHAD.rate,function(){

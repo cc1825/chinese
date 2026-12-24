@@ -112,10 +112,12 @@ def run_label(b, label, vp, shots):
       var b=document.getElementById('shadbar');
       return {lines:document.querySelectorAll('#sec-text .line').length, sbtns:document.querySelectorAll('#sec-text [data-ss]').length,
               bar:!!b, barW:b?b.getBoundingClientRect().width:0, stat:document.getElementById('shadStat').textContent,
+              goText:document.getElementById('shadGo').textContent, barText:b?b.textContent:'',
               sw:document.documentElement.scrollWidth, iw:innerWidth,
               go:document.getElementById('shadGo').hidden, stop:document.getElementById('shadStop').hidden};
     }""")
     check("4상1과: 쉐도잉 바 + 문장 ▶ 36개 (%s)" % label, info["bar"] and info["sbtns"] == 36 and info["stat"] == "36문장" and info["go"] is False and info["stop"] is True, info)
+    check("4상1과: 따라 말하기 바 문구 '연속 따라 말하기' (%s)" % label, info["goText"] == "▶ 연속 따라 말하기" and "쉐도잉" not in info["barText"], (info["goText"], info["barText"]))
     ov = overflow(pg)
     check("4상1과 가로 넘침 0 (%s)" % label, ov[0] <= ov[1], ov)
 
@@ -155,7 +157,7 @@ def run_label(b, label, vp, shots):
     pg.locator("#shadGo").click()
     st = wait(pg, "()=>(SHAD.on&&SEG.on&&SEG.kind==='shadow'&&SEG.playing&&SEG.aud.currentTime>SEG.start+0.1)?%s:null" % STATE, 6000)
     in_view = pg.evaluate("()=>{var e=document.querySelector('.shcur');if(!e)return false;var r=e.getBoundingClientRect();return r.top>=-2&&r.bottom<=innerHeight+2}")
-    check("쉐도잉 시작: 1번 문장 원음 재생 + 상태 표시 (%s)" % label, bool(st) and "쉐도잉 중 · 1 / 36" in st["stat"] and st["cur"] == 0 and st["shcur"] == 1 and st["shgap"] == 0, st)
+    check("쉐도잉 시작: 1번 문장 원음 재생 + 상태 표시 (%s)" % label, bool(st) and "연속 따라 말하기 중 · 1 / 36" in st["stat"] and st["cur"] == 0 and st["shcur"] == 1 and st["shgap"] == 0, st)
     check("쉐도잉: 진행 문장 화면 안으로 스크롤 (%s)" % label, in_view is True, in_view)
     check("쉐도잉 중 버튼 전환(▶숨김·■중지 표시) (%s)" % label, pg.evaluate("()=>document.getElementById('shadGo').hidden===true&&document.getElementById('shadStop').hidden===false"))
     # 문장 끝으로 이동시켜 따라 말하기 텀 진입
@@ -175,7 +177,7 @@ def run_label(b, label, vp, shots):
     check("쉐도잉: 1문장 반복 토글 (%s)" % label, lp["loop"] is True and lp["ap"] == "true", lp)
     # 텀(6.55s) 후 같은 문장 다시 재생
     st = wait(pg, "()=>(SHAD.on&&SHAD.phase==='play'&&SHAD.cur===0&&SEG.kind==='shadow'&&SEG.playing&&SEG.aud.currentTime>SEG.start+0.05)?%s:null" % STATE, 11000)
-    check("쉐도잉: 텀 뒤 1문장 반복 재생 (%s)" % label, bool(st) and "쉐도잉 중 · 1 / 36" in st["stat"], st)
+    check("쉐도잉: 텀 뒤 1문장 반복 재생 (%s)" % label, bool(st) and "연속 따라 말하기 중 · 1 / 36" in st["stat"], st)
     pg.locator("#shadLoop").click()   # 반복 끔
     # 다시 텀 진입 → 스크린샷 (모바일)
     pg.evaluate("()=>{SEG.aud.currentTime=SEG.end-0.2}")
@@ -292,7 +294,7 @@ def run_label(b, label, vp, shots):
     # 5하 30과 쉐도잉은 TTS로도 동작
     pg.locator("#shadGo").click()
     st = wait(pg, "()=>(SHAD.on&&SHAD.phase==='play')?%s:null" % STATE, 5000)
-    check("원음 없는 과 쉐도잉 시작(상태 표시) (%s)" % label, bool(st) and "쉐도잉 중 · 1 /" in st["stat"], st)
+    check("원음 없는 과 쉐도잉 시작(상태 표시) (%s)" % label, bool(st) and "연속 따라 말하기 중 · 1 /" in st["stat"], st)
     pg.locator("#shadStop").click()
     pg.wait_for_timeout(200)
 
