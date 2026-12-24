@@ -120,7 +120,7 @@ def run():
             page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click(); page.wait_for_timeout(1200)
             s3 = page.evaluate("()=>{var a=HSKP.aud;return {src:a.getAttribute('data-src'), paused:a.paused, ct:a.currentTime, dur:a.duration}}")
             check("4상3과 새 단어 원음 (03-voc.mp3) (%s)" % label,
-                  v3["au"] == 1 and v3["dur"] == "1:09" and "hsk4a/03-voc.mp3" in (s3["src"] or "") and s3["paused"] is False and s3["dur"] > 60, (v3, s3))
+                  v3["au"] == 1 and v3["dur"] == "1:23" and "hsk4a/03-voc.mp3" in (s3["src"] or "") and s3["paused"] is False and s3["dur"] > 60, (v3, s3))
             page.evaluate("HSKP.aud.pause()")
 
             # ---- 4하 11과
@@ -132,7 +132,7 @@ def run():
             v11 = vocab_info(page)
             print("4b11", v11)
             check("4하11과 단어 탭 '새 단어 원음' 카드 (%s)" % label,
-                  v11["ch"] == "11" and v11["au"] == 1 and v11["title"] == "새 단어 원음" and v11["cap"] == "새 단어 원어민 녹음 · HSK 标准教程" and v11["dur"] == "0:43", v11)
+                  v11["ch"] == "11" and v11["au"] == 1 and v11["title"] == "새 단어 원음" and v11["cap"] == "새 단어 원어민 녹음 · HSK 标准教程" and v11["dur"] == "1:08", v11)
             check("가로 넘침 없음 4하11과 (%s)" % label, v11["sw"] <= v11["iw"], (v11["sw"], v11["iw"]))
             s11 = play_vocab(page)
             print("play", s11)
@@ -149,7 +149,7 @@ def run():
 
             # ---- 4하 20과 + 855ec19 문장 분리 회귀 (4하 11·20과 본문 .sent)
             sent11 = page.evaluate("()=>({sent:document.querySelectorAll('#sec-text .sent').length, lines:document.querySelectorAll('#sec-text .line').length, au:document.querySelectorAll('#sec-text .hskau').length})")
-            check("855ec19 문장 분리 회귀: 4하11과 본문 .sent (%s)" % label, sent11["sent"] >= 1 and sent11["lines"] >= 10 and sent11["au"] == 3, sent11)
+            check("855ec19 문장 분리 회귀: 4하11과 본문 .sent (%s)" % label, sent11["sent"] >= 1 and sent11["lines"] >= 10 and sent11["au"] == 5, sent11)
             page.evaluate("gotoChapter('20')")
             page.wait_for_timeout(700)
             v20 = vocab_info(page)

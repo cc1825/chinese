@@ -81,7 +81,7 @@ def run():
                       sw: document.documentElement.scrollWidth, iw: window.innerWidth};
             }""")
             print(info)
-            check("4상3과: 원음 플레이어 4개 + 원음없음 1개 (%s)" % label, info["au"] == 4 and info["na"] == 1 and info["all"], info)
+            check("4상3과: 원음 플레이어 5개 + 원음없음 0개 (%s)" % label, info["au"] == 5 and info["na"] == 0 and info["all"], info)
             check("가로 넘침 없음 (4상3과, %s)" % label, info["sw"] <= info["iw"], (info["sw"], info["iw"]))
             page.screenshot(path=os.path.join(OUT, f"{MODE}_{label}_4a3_text.png"), full_page=False)
             # scroll to text section top for screenshot
@@ -151,7 +151,7 @@ def run():
             page.evaluate("gotoChapter('3')")
             page.wait_for_timeout(400)
             v3 = page.evaluate("()=>({n:document.querySelectorAll('#sec-vocab .hskau').length, dur:(document.querySelector('#sec-vocab [data-hsk-dur]')||{}).textContent})")
-            check("4상3과: 새 단어 원음 플레이어 1개 (%s)" % label, v3["n"] == 1 and v3["dur"] == "1:09", v3)
+            check("4상3과: 새 단어 원음 플레이어 1개 (%s)" % label, v3["n"] == 1 and v3["dur"] == "1:23", v3)
             page.evaluate("renderHsk4()")
             page.wait_for_timeout(200)
             # 4상 1과: 교재 원음 5개 + 문장 TTS 버튼 유지
