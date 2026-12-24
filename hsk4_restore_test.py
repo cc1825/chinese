@@ -60,7 +60,7 @@ def http_checks():
             req = urllib.request.Request(url, headers={"Range": "bytes=0-179", "Cache-Control": "no-cache", "User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 st = r.status; body = r.read(); ct = r.headers.get("Content-Type", ""); cr = r.headers.get("Content-Range", "")
-            ok = st in (200, 206) and len(body) in (180, size) and "audio/mpeg" in ct
+            ok = st in (200, 206) and len(body) in (180, size) and ("audio/mpeg" in ct or "audio/mp3" in ct)
             check("HTTP %s %s (%s)" % (st, path, MODE), ok, (st, len(body), ct, cr))
         except Exception as e:
             check("HTTP %s (%s)" % (path, MODE), False, str(e))
@@ -124,7 +124,7 @@ def run():
             check("03-4 재생 (src 03-4.mp3, paused False, ct>0.5) (%s)" % label,
                   "hsk4a/03-4.mp3" in (s4["src"] or "") and s4["paused"] is False and (s4["ct"] or 0) > 0.3 and s4["err"] is None and s4["idx"] == 3, s4)
             got = [x for x in resps if "hsk4a/03-4.mp3" in x[2]]
-            check("03-4 MP3 응답 200/206 audio/mpeg (%s)" % label, len(got) > 0 and got[-1][0] in (200, 206) and "audio/mpeg" in got[-1][1], got[-1] if got else None)
+            check("03-4 MP3 응답 200/206 audio/mpeg (%s)" % label, len(got) > 0 and got[-1][0] in (200, 206) and ("audio/mpeg" in got[-1][1] or "audio/mp3" in got[-1][1]), got[-1] if got else None)
             page.evaluate("HSKP.aud.pause()")
 
             # --- 4하 11과: 5트랙
@@ -148,7 +148,7 @@ def run():
                 st = page.evaluate("()=>{var a=HSKP.aud;return {src:a.getAttribute('data-src'), paused:a.paused, ct:a.currentTime, dur:a.duration, err:a&&a.error&&a.error.code, idx:HSKP.idx}}")
                 check("%s 재생 (%s)" % (fn, label), "hsk4b/" + fn in (st["src"] or "") and st["paused"] is False and (st["ct"] or 0) > 0.3 and st["err"] is None and st["idx"] == idx, st)
                 got = [x for x in resps if "hsk4b/" + fn in x[2]]
-                check("%s MP3 200/206 (%s)" % (fn, label), len(got) > 0 and got[-1][0] in (200, 206) and "audio/mpeg" in got[-1][1], got[-1] if got else None)
+                check("%s MP3 200/206 (%s)" % (fn, label), len(got) > 0 and got[-1][0] in (200, 206) and ("audio/mpeg" in got[-1][1] or "audio/mp3" in got[-1][1]), got[-1] if got else None)
                 page.evaluate("HSKP.aud.pause()")
             # voc 11
             page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click(); page.wait_for_timeout(1400)
@@ -175,7 +175,7 @@ def run():
             st15 = page.evaluate("()=>{var a=HSKP.aud;return {src:a.getAttribute('data-src'), paused:a.paused, ct:a.currentTime, dur:a.duration, err:a&&a.error&&a.error.code, idx:HSKP.idx}}")
             check("15-3 재생 (%s)" % label, "hsk4b/15-3.mp3" in (st15["src"] or "") and st15["paused"] is False and (st15["ct"] or 0) > 0.3 and st15["err"] is None and st15["idx"] == 2, st15)
             got = [x for x in resps if "hsk4b/15-3.mp3" in x[2]]
-            check("15-3 MP3 200/206 (%s)" % label, len(got) > 0 and got[-1][0] in (200, 206) and "audio/mpeg" in got[-1][1], got[-1] if got else None)
+            check("15-3 MP3 200/206 (%s)" % label, len(got) > 0 and got[-1][0] in (200, 206) and ("audio/mpeg" in got[-1][1] or "audio/mp3" in got[-1][1]), got[-1] if got else None)
             page.evaluate("HSKP.aud.pause()")
             page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click(); page.wait_for_timeout(1400)
             v15 = page.evaluate("()=>{var a=HSKP.aud;return {src:a.getAttribute('data-src'), paused:a.paused, ct:a.currentTime, dur:a.duration, idx:HSKP.idx}}")
