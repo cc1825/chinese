@@ -109,13 +109,14 @@ table.list td.z{font-family:var(--font-zh);font-weight:700;font-size:16px;white-
 .lmain{display:flex;align-items:flex-start;gap:8px}
 .ltxt{flex:1 1 auto;min-width:0}
 .lsp{display:flex;align-items:center;min-height:32px}
-.lacts{flex:0 0 auto;display:flex;align-items:flex-start;gap:6px;margin-top:3px}
+.lacts{flex:0 0 auto;display:flex;align-items:center;gap:4px;margin-top:0;align-self:flex-start}
 .line:not(.cont) .lacts{margin-top:0}
-.line.grp .sent{display:flex;gap:8px;align-items:flex-start;padding-top:8px}
+.line.grp .sent{display:flex;gap:6px;align-items:flex-start;padding-top:8px}
 .line.grp .sent .sc{flex:1 1 auto;min-width:0}
-.line.grp .sent .btn{flex:0 0 auto;margin-top:3px}
-.sact{flex:0 0 auto;display:flex;flex-direction:column;gap:4px}
-.sact .btn{width:48px;min-width:48px;padding:4px 0;line-height:1.2;justify-content:center;margin-top:0}
+.line.grp .sent .btn{flex:0 0 auto;margin-top:0}
+.sact{flex:0 0 auto;display:flex;flex-direction:row;align-items:center;gap:4px}
+.sact .btn{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-top:0;font-size:13px}
+.lacts>.btn[data-act="peek"]{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;line-height:1;display:inline-flex;align-items:center;justify-content:center;margin-top:0;font-size:13px}
 .line.grp .sent .sact .btn{margin-top:0}
 .sact .btn.sloop[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
 .line.grp .k{padding-top:6px}
@@ -237,7 +238,16 @@ body.podbar-on #view{padding-bottom:104px}
 .hskrow{display:flex;align-items:center;gap:8px}
 .hskrow .pp-time{min-width:34px}
 .hsk-bigplay{flex:0 0 auto;white-space:nowrap;font-weight:700}
+.hsk-strip .hsk-bigplay,.hsktcard .hsk-bigplay{min-height:32px;padding:4px 8px;font-size:12.5px}
+.hskau .btn[aria-pressed="true"],.hsktcard .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
 .hskfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hsktcard{display:grid;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:2px}
+.hsktcard .hskrow{gap:6px}
+.hsktcard #audTime{min-width:0;flex:0 0 auto;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
+.hsktcard .shadstat{flex:0 0 auto;text-align:left;max-width:100%;font-size:12px}
+.hsktcard .hskctl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hsktcard .hskctl .btn{min-height:30px;padding:3px 8px;font-size:12.5px;line-height:1.2;white-space:nowrap}
+.hsk-seek,.aud-seek{min-width:0;width:0;flex:1 1 0}
 .hskna{font-size:13px;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin:2px 0 10px}
 /* ===== 문장·단어 구간 원음 + 쉐도잉 모드 ===== */
 .line.snd,.line.grp .sent.snd{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent);border-radius:8px}
@@ -2097,15 +2107,8 @@ document.addEventListener('input',function(e){
   var n=e.target.getAttribute&&e.target.getAttribute('data-note');
   if(n&&ch){S.notes[n]=e.target.value;save();if(n==='story')updateStruct()}
   if(e.target&&e.target.id==='an-in'){AN.text=e.target.value;anSetBtn()}
-  if(e.target&&e.target.classList&&e.target.classList.contains('hsk-seek')){
-    var hi=+e.target.getAttribute('data-hsk-seek');
-    if(HSKP.aud&&HSKP.idx===hi&&HSKP.key===hskCurKey()){
-      HSKP.drag=hi;var hv=(+e.target.value)/10;
-      try{HSKP.aud.currentTime=hv}catch(x){}
-      var hel=e.target.closest('[data-hsk-i]'),hcur=hel&&hel.querySelector('[data-hsk-cur]');
-      if(hcur)hcur.textContent=podFmt(hv);
-    }
-  }
+  if(e.target&&e.target.classList&&e.target.classList.contains('hsk-seek')){hskSeekPreview(e.target)}
+  if(e.target&&e.target.id==='audSeek'){audSeekPreview(e.target)}
 });
 var PODS=[
 {id:"ep115",ep:"EP115",epZh:"对OpenAI姚顺雨3小时访谈",epKo:"OpenAI 야오순위, 3시간 인터뷰 — 6년 에이전트 연구, 사람과 시스템",guest:"姚顺雨 · Yao Shunyu",tag:"AI 연구 · 에이전트",src:"https://www.xiaoyuzhoufm.com/episode/68c29ca12c82c9dccadba127",note:"인터뷰 전체(2시간 31분)를 문장 단위로 나눴어요. 대본은 공개 음성인식 자료라 이름·전문용어에 오류가 있을 수 있고, 한국어 뜻은 직접 옮겼어요.",count:1438,dur:9092},
@@ -2354,9 +2357,29 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
  if(e.target&&e.target.id==='pp-seek'){podDragging=false;podPlayerPaint();podSavePos()}
- if(e.target&&e.target.classList&&e.target.classList.contains('hsk-seek')){HSKP.drag=-1;hskPaint()}
+ if(e.target&&e.target.classList&&e.target.classList.contains('hsk-seek')){hskSeekCommit(e.target)}
+ if(e.target&&e.target.id==='audSeek'){if(AUDSEEK.skipChange){AUDSEEK.skipChange=false}else audSeekCommit(e.target)}
 });
-document.addEventListener('pointerup',function(){if(podDragging){podDragging=false;podPlayerPaint()}if(HSKP.drag>=0){HSKP.drag=-1;hskPaint()}});
+document.addEventListener('pointerdown',function(e){
+ var t=e.target;if(!t||!t.classList)return;
+ if(t.classList.contains('hsk-seek')){
+   var hi=+t.getAttribute('data-hsk-seek');HSKP.drag=hi;
+   var a=HSKP.aud,ck=hskCurKey();
+   if(a&&HSKP.key===ck&&HSKP.idx===hi&&a.getAttribute('data-src')&&!a.paused){try{a.pause()}catch(x){}}
+ } else if(t.id==='audSeek'){audSeekPointerDown(t)}
+});
+document.addEventListener('pointerup',function(e){
+ if(podDragging){podDragging=false;podPlayerPaint()}
+ if(HSKP.drag!==-2){
+   var t=e.target;var el=(t&&t.classList&&t.classList.contains('hsk-seek'))?t:document.querySelector('.hsk-seek[data-hsk-seek="'+HSKP.drag+'"]');
+   if(el)hskSeekCommit(el);else HSKP.drag=-2;
+ }
+ if(AUDSEEK.drag){var t2=e.target;var el2=(t2&&t2.id==='audSeek')?t2:document.getElementById('audSeek');audSeekCommit(el2,true)}
+});
+document.addEventListener('pointercancel',function(){
+ if(HSKP.drag!==-2){var el=document.querySelector('.hsk-seek[data-hsk-seek="'+HSKP.drag+'"]');if(el)hskSeekCommit(el);else HSKP.drag=-2}
+ if(AUDSEEK.drag){var el2=document.getElementById('audSeek');audSeekCommit(el2,true)}
+});
 
 /* 녹음 (MediaRecorder) */
 var recOK=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
@@ -2537,7 +2560,7 @@ function podClick(a,el,d){
 podBuildBase();
 
 /* ============ HSK 교재 원음 재생 (본문 MP3) ============ */
-var HSKP={aud:null,key:'',idx:-1,loop:false,queue:false,err:'',drag:-1};
+var HSKP={aud:null,key:'',idx:-1,loop:false,queue:false,err:'',drag:-2,seekTok:0};
 function hskMap(){
  if(!ch)return null;
  var k=bookKeyOf(ch),no=chapNo(ch);
@@ -2579,11 +2602,13 @@ function hskStop(){
  if(window.SEG&&SEG.on)try{segStop()}catch(e){}
  if(window.SLOOP&&SLOOP.on)try{sloopStop()}catch(e){}
  if(window.SHAD&&SHAD.on)try{shadStop()}catch(e){}
+ HSKP.seekTok++;
  if(HSKP.aud){try{HSKP.aud.pause()}catch(e){};try{HSKP.aud.currentTime=0}catch(e){};HSKP.aud.removeAttribute('data-src')}
- HSKP.key='';HSKP.idx=-1;HSKP.queue=false;HSKP.err='';HSKP.drag=-1;
+ HSKP.key='';HSKP.idx=-1;HSKP.queue=false;HSKP.err='';HSKP.drag=-2;
 }
 function hskLoad(i,play){
  var url=hskPathAt(i);if(!url)return null;
+ HSKP.seekTok++;
  if(play){try{if(window.SHAD&&SHAD.on)shadStop()}catch(e){};try{if(window.SEG&&SEG.on)segStop()}catch(e){};try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}}
  var a=hskAudEl(),ck=hskCurKey();
  if(HSKP.key!==ck||HSKP.idx!==i||a.getAttribute('data-src')!==url){
@@ -2601,52 +2626,119 @@ function hskLoad(i,play){
 }
 function hskPlayOrPause(i){
  var a=hskAudEl(),ck=hskCurKey();
- try{if(window.SHAD&&SHAD.on)shadStop()}catch(e){};try{if(window.SEG&&SEG.on)segStop()}catch(e){};try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}
  var active=(HSKP.key===ck&&HSKP.idx===i&&a.getAttribute('data-src'));
- HSKP.queue=false;
- if(active&&!a.paused){a.pause();hskPaint();return}
  if(active){
+   if(window.SHAD&&SHAD.on)shadStop();
+   if(window.SEG&&SEG.on)segStop();
+   if(window.SLOOP&&SLOOP.on)sloopStop();
+   if(!a.paused&&!a.ended){a.pause();hskPaint();return}
    if(a.ended||(isFinite(a.duration)&&a.duration>0&&a.currentTime>=a.duration-0.05)){try{a.currentTime=0}catch(e){}}
    try{a.playbackRate=SHAD.rate}catch(e){}
    try{speechSynthesis.cancel()}catch(e){}
    var pr=a.play();if(pr&&pr.catch)pr.catch(function(){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()});
    hskPaint();return;
  }
+ if(window.SHAD&&SHAD.on)shadStop();
+ if(window.SEG&&SEG.on)segStop();
+ if(window.SLOOP&&SLOOP.on)sloopStop();
+ HSKP.queue=false;
  hskLoad(i,true);
 }
 function hskPlayAll(){
- var list=hskAudible();if(!list.length)return;
- try{if(window.SHAD&&SHAD.on)shadStop()}catch(e){};try{if(window.SEG&&SEG.on)segStop()}catch(e){};try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}
- var a=hskAudEl();
- if(HSKP.key===hskCurKey()&&HSKP.queue&&HSKP.idx>=0&&a.getAttribute('data-src')){
-   if(!a.paused){a.pause();hskPaint();return}
-   if(a.ended){try{a.currentTime=0}catch(e){}}
+ var list=hskAudible();
+ if(!list.length){if(window.shadStart)shadStart(true);return}
+ if(window.SHAD&&SHAD.on)shadStop();
+ if(window.SEG&&SEG.on)segStop();
+ if(window.SLOOP&&SLOOP.on)sloopStop();
+ var a=hskAudEl(),ck=hskCurKey();
+ var active=(HSKP.key===ck&&HSKP.queue&&HSKP.idx>=0&&a.getAttribute('data-src'));
+ if(active){
+   if(!a.paused&&!a.ended){a.pause();hskPaint();return}
+   if(a.ended||(isFinite(a.duration)&&a.duration>0&&a.currentTime>=a.duration-0.05)){
+     HSKP.queue=true;HSKP.seekTok++;
+     try{a.currentTime=0}catch(e){}
+     try{a.playbackRate=SHAD.rate}catch(e){}
+     try{speechSynthesis.cancel()}catch(e){}
+     var pr=a.play();if(pr&&pr.catch)pr.catch(function(){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()});
+     hskPaint();return;
+   }
    try{a.playbackRate=SHAD.rate}catch(e){}
    try{speechSynthesis.cancel()}catch(e){}
-   var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});hskPaint();return;
+   var pr2=a.play();if(pr2&&pr2.catch)pr2.catch(function(){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()});
+   hskPaint();return;
  }
- HSKP.queue=true;
+ HSKP.queue=true;HSKP.seekTok++;
+ if(HSKP.key===ck&&HSKP.idx===list[0]&&a.getAttribute('data-src')===hskPathAt(list[0])){try{a.currentTime=0}catch(e){}}
  hskLoad(list[0],true);
+}
+/* iOS Safari 시크 패턴(일시정지→시크→seeked 확인→재생)으로 특정 트랙·시점부터 재생 */
+function hskSeekPlay(i,t,queue){
+ var url=hskPathAt(i);if(!url)return;
+ if(window.SHAD&&SHAD.on)shadStop();
+ if(window.SEG&&SEG.on)segStop();
+ if(window.SLOOP&&SLOOP.on)sloopStop();
+ var a=hskAudEl(),ck=hskCurKey();
+ var same=(HSKP.key===ck&&HSKP.idx===i&&a.getAttribute('data-src')===url);
+ var tok=++HSKP.seekTok;
+ HSKP.key=ck;HSKP.idx=i;HSKP.queue=!!queue;HSKP.err='';HSKP.drag=-2;
+ var dur=hskDurAt(i)||0;
+ t=Math.max(0,+t||0);
+ if(dur>0&&t>dur-0.15)t=Math.max(0,dur-0.15);
+ try{a.pause()}catch(e){}
+ if(!same){a.setAttribute('data-src',url);a.src=url;try{a.load()}catch(e){}}
+ var started=false,tries=0;
+ function go(){
+   if(tok!==HSKP.seekTok||started)return;started=true;
+   try{a.playbackRate=SHAD.rate}catch(e){}
+   try{speechSynthesis.cancel()}catch(e){}
+   var pr;try{pr=a.play()}catch(e){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint();return}
+   if(pr&&pr.catch)pr.catch(function(){if(tok===HSKP.seekTok){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()}});
+   hskPaint();
+ }
+ function seekNow(){
+   if(tok!==HSKP.seekTok||started)return;
+   if(a.readyState<1){if(tries++<60){setTimeout(seekNow,50);return}hskPaint();return}
+   var target=t;
+   if(Math.abs((a.currentTime||0)-target)<=0.12)return go();
+   var done=false,deadline=Date.now()+1200;
+   function onSeeked(){
+     if(done)return;done=true;a.removeEventListener('seeked',onSeeked);
+     if(tok!==HSKP.seekTok)return;
+     if(Math.abs((a.currentTime||0)-target)>0.8&&tries<2){tries++;return seekNow()}
+     go();
+   }
+   a.addEventListener('seeked',onSeeked);
+   try{a.currentTime=target}catch(e){}
+   (function poll(){
+     if(done||started||tok!==HSKP.seekTok)return;
+     if(Date.now()>deadline){done=true;a.removeEventListener('seeked',onSeeked);if(tok===HSKP.seekTok)go();return}
+     setTimeout(poll,30);
+   })();
+ }
+ seekNow();
+ hskPaint();
 }
 function hskTick(){
  var a=HSKP.aud;if(!a)return;
- if(HSKP.drag>=0)return;
+ if(HSKP.drag!==-2){audTimePaint();return}
  var el=document.querySelector('[data-hsk-i="'+HSKP.idx+'"]');
- if(!el)return;
- var cur=el.querySelector('[data-hsk-cur]');if(cur)cur.textContent=podFmt(a.currentTime||0);
- var sk=el.querySelector('.hsk-seek');
- if(sk&&isFinite(a.duration)&&a.duration>0){
-   var mx=Math.max(1,Math.round(a.duration*10));
-   if(sk.max!==String(mx))sk.max=String(mx);
-   sk.value=String(Math.min(mx,Math.round((a.currentTime||0)*10)));
+ if(el){
+   var cur=el.querySelector('[data-hsk-cur]');if(cur)cur.textContent=podFmt(a.currentTime||0);
+   var sk=el.querySelector('.hsk-seek');
+   if(sk){
+     var d=isFinite(a.duration)&&a.duration>0?a.duration:(hskDurAt(HSKP.idx)||0);
+     if(d>0){var mx=Math.max(1,Math.round(d*10));if(sk.max!==String(mx))sk.max=String(mx);sk.value=String(Math.min(mx,Math.round((a.currentTime||0)*10)))}
+   }
  }
+ audTimePaint();
 }
 function hskEnded(){
  var a=HSKP.aud;if(!a)return;
- if(HSKP.loop){try{a.currentTime=0}catch(e){};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});hskPaint();return}
+ if(HSKP.loop){try{a.currentTime=0}catch(e){};try{a.playbackRate=SHAD.rate}catch(e){};var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});hskPaint();return}
  if(HSKP.queue){
    var list=hskAudible(),n=list.indexOf(HSKP.idx);
    if(n>-1&&n+1<list.length){hskLoad(list[n+1],true);return}
+   if(SHAD.rep&&list.length){HSKP.queue=true;hskLoad(list[0],true);return}
    HSKP.queue=false;
  }
  hskPaint();
@@ -2654,22 +2746,22 @@ function hskEnded(){
 function hskPaint(){
  if(!ch)return;
  var a=HSKP.aud,ck=hskCurKey();
- var active=!!a&&HSKP.key===ck&&HSKP.idx>=0&&a.getAttribute('data-src');
+ var active=!!a&&HSKP.key===ck&&HSKP.idx>=-1&&a.getAttribute('data-src');
  var playing=active&&!a.paused&&!a.ended;
  document.querySelectorAll('[data-hsk-i]').forEach(function(el){
    var i=+el.getAttribute('data-hsk-i');
    var on=active&&HSKP.idx===i;
    var b=el.querySelector('[data-act="hsk-play"]');
-   if(b){b.textContent=(on&&playing)?'❚❚ 일시정지':'▶ 전체 듣기';b.setAttribute('aria-label',(on&&playing)?'일시정지':'원음 전체 듣기')}
-   var d=on&&isFinite(a.duration)&&a.duration>0?a.duration:(hskDurAt(i)||0);
+   if(b){b.textContent=(on&&playing)?'⏸ 일시정지':'▶ 전체 듣기';b.setAttribute('aria-label',(on&&playing)?'일시정지':'원음 전체 듣기');b.setAttribute('aria-pressed',(on&&playing)?'true':'false')}
+   var d=(on&&isFinite(a.duration)&&a.duration>0)?a.duration:(hskDurAt(i)||0);
    var c=on?(a.currentTime||0):0;
    var cur=el.querySelector('[data-hsk-cur]'),dur=el.querySelector('[data-hsk-dur]');
-   if(cur)cur.textContent=podFmt(c);
-   if(dur)dur.textContent=d?podFmt(d):'--:--';
+   if(cur&&HSKP.drag!==i)cur.textContent=podFmt(c);
+   if(dur)dur.textContent=d?podFmt(d):(hskDurAt(i)?podFmt(hskDurAt(i)):'--:--');
    var sk=el.querySelector('.hsk-seek');
    if(sk){
-     sk.disabled=!on;
-     if(on&&HSKP.drag!==i&&isFinite(d)&&d>0){
+     sk.disabled=false;
+     if(HSKP.drag!==i&&d>0){
        var mx=Math.max(1,Math.round(d*10));
        if(sk.max!==String(mx))sk.max=String(mx);
        sk.value=String(Math.min(mx,Math.round(c*10)));
@@ -2691,42 +2783,136 @@ function hskClick(a,el,d){
  if(a==='hsk-play'){hskPlayOrPause(i);return}
  if(a==='hsk-all'){audToggle();return}
  if(a==='hsk-rate'){
-   var arr=[0.85,1,1.2],x=arr.indexOf(SHAD.rate);if(x<0)x=1;
-   SHAD.rate=arr[(x+1)%arr.length];audSave();applyAudRate();hskPaint();return;
+   var arr=[1,1.2,0.85],x=arr.indexOf(SHAD.rate);if(x<0)x=0;
+   SHAD.rate=arr[(x+1)%arr.length];audSave();applyAudRate();hskPaint();audPaint();return;
  }
  if(a==='hsk-loop'){HSKP.loop=!HSKP.loop;hskPaint();return}
+}
+function hskSeekPreview(el){
+ var hi=+el.getAttribute('data-hsk-seek');
+ var v=(+el.value)/10;
+ HSKP.drag=hi;
+ var box=el.closest('[data-hsk-i]');
+ if(box){var cur=box.querySelector('[data-hsk-cur]');if(cur)cur.textContent=podFmt(v)}
+ var a=HSKP.aud,ck=hskCurKey();
+ if(a&&HSKP.key===ck&&HSKP.idx===hi&&a.getAttribute('data-src')){try{a.currentTime=v}catch(e){}}
+ return v;
+}
+function hskSeekCommit(el){
+ if(HSKP.drag===-2)return;
+ var hi=+el.getAttribute('data-hsk-seek');
+ var v=(+el.value)/10;
+ HSKP.drag=-2;
+ var a=HSKP.aud,ck=hskCurKey();
+ var active=!!(a&&HSKP.key===ck&&HSKP.idx===hi&&a.getAttribute('data-src'));
+ if(active){
+   try{a.currentTime=v}catch(e){}
+   try{a.playbackRate=SHAD.rate}catch(e){}
+   try{speechSynthesis.cancel()}catch(e){}
+   var pr;try{pr=a.play()}catch(e){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint();return}
+   if(pr&&pr.catch)pr.catch(function(){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()});
+   hskPaint();
+ } else {
+   hskSeekPlay(hi,v,false);
+ }
 }
 function hskStripHtml(i,cap){
  var url=hskPathAt(i);
  if(!url)return '<div class="hskna">이 본문은 교재 원음이 없어 문장 ▶ 가 기기 음성(TTS)으로 읽어요.</div>';
  cap=cap||'교재 원어민 녹음 · HSK 标准教程';
- return '<div class="hskau" data-hsk-i="'+i+'" data-hsk-capdef="'+esc(cap)+'">'
+ var d0=hskDurAt(i)||0,mx0=Math.max(1,Math.round(d0*10));
+ return '<div class="hskau hsk-strip" data-hsk-i="'+i+'" data-hsk-capdef="'+esc(cap)+'">'
   +'<div class="hskrow">'
   +'<button class="btn sm hsk-bigplay" data-act="hsk-play" data-i="'+i+'" aria-label="원음 전체 듣기">▶ 전체 듣기</button>'
   +'<span class="pp-time" data-hsk-cur>0:00</span>'
-  +'<input class="pp-seek hsk-seek" data-hsk-seek="'+i+'" type="range" min="0" max="100" value="0" step="1" aria-label="원음 재생 위치" disabled>'
-  +'<span class="pp-time" data-hsk-dur>'+podFmt(hskDurAt(i))+'</span>'
+  +'<input class="pp-seek hsk-seek" data-hsk-seek="'+i+'" type="range" min="0" max="'+mx0+'" value="0" step="1" aria-label="원음 재생 위치">'
+  +'<span class="pp-time" data-hsk-dur>'+podFmt(d0)+'</span>'
   +'</div>'
   +'<div class="hskfoot"><span class="small muted" data-hsk-cap>'+cap+'</span>'
   +'<span class="row" style="gap:6px"><button class="btn sm" data-act="hsk-rate" aria-label="재생 속도 바꾸기">'+SHAD.rate+'x</button>'
   +'<button class="btn sm" data-act="hsk-loop" aria-pressed="false" aria-label="구간 반복">↻ 반복</button></span></div>'
   +'</div>';
 }
+function audTotalDur(){
+ var t=0,list=hskAudible();list.forEach(function(i){t+=hskDurAt(i)||0});
+ return t;
+}
+function audTimeMode(){return SHAD.gap===0 && hskAudible().length>0 && audTotalDur()>0;}
+function audGapLabel(){
+ var g=SHAD.gap;
+ return g===0?'텀 없음':(g===1?'텀 1×':(g===1.5?'텀 1.5×':(g===2?'텀 2×':'텀 없음')));
+}
+function audRateLabel(){return '속도 '+String(SHAD.rate)+'x';}
+function audCum(list){
+ var starts=[],s=0;
+ list.forEach(function(i){starts.push(s);s+=(hskDurAt(i)||0)});
+ return {starts:starts,total:s};
+}
+function audCurTime(){
+ var a=HSKP.aud,ck=hskCurKey();
+ if(!a||HSKP.key!==ck||HSKP.idx<0||!a.getAttribute('data-src'))return 0;
+ var list=hskAudible(),c=audCum(list),j=list.indexOf(HSKP.idx);
+ if(j<0)return 0;
+ return c.starts[j]+(a.currentTime||0);
+}
+function audCurSentIdx(){
+ var n=hskSentList().length;
+ if(SHAD.on&&SHAD.cur>=0)return Math.min(n-1,SHAD.cur);
+ if(window.SLOOP&&SLOOP.on&&SLOOP.idx>=0)return Math.min(n-1,SLOOP.idx);
+ if(HSKP.idx>=0){
+   var list=hskSentList();
+   for(var i=0;i<list.length;i++)if(list[i].ti===HSKP.idx)return i;
+ }
+ return -1;
+}
+var AUDSEEK={drag:false,val:0,sent:0,lastRaw:-1,lastT:0,skipChange:false};
+function audTimePaint(){
+ var tm=document.getElementById('audTime'),sk=document.getElementById('audSeek');
+ if(!tm&&!sk)return;
+ if(audTimeMode()){
+   var c=audCum(hskAudible()),total=c.total,cur=AUDSEEK.drag?AUDSEEK.val:audCurTime();
+   if(tm)tm.textContent=podFmt(cur)+' / '+podFmt(total);
+   if(sk){
+     sk.min='0';var mx=Math.max(1,Math.round(total*10));
+     if(sk.max!==String(mx))sk.max=String(mx);
+     if(!AUDSEEK.drag)sk.value=String(Math.min(mx,Math.round(cur*10)));
+   }
+ }else{
+   var n=hskSentList().length;
+   var idx=AUDSEEK.drag?AUDSEEK.sent:audCurSentIdx();
+   var show=idx>=0?idx+1:0;
+   if(n&&idx>n-1)show=n;
+   if(tm)tm.textContent=(n?show+' / '+n:'0 / 0');
+   if(sk){
+     sk.min='0';var mx2=Math.max(0,n-1);
+     if(sk.max!==String(mx2))sk.max=String(mx2);
+     if(!AUDSEEK.drag)sk.value=String(idx>=0?idx:0);
+   }
+ }
+}
 function hskTopHtml(){
  var list=hskAudible(),n=hskSentList().length;
- var tot=0;list.forEach(function(i){tot+=hskDurAt(i)||0});
+ var tot=audTotalDur();
  var mins=Math.max(1,Math.round(tot/60));
  var meta=list.length?(list.length+'개 · 약 '+mins+'분'):'기기 음성(TTS)';
- var cap=list.length?'텀 ‘없음’은 본문 원음(课文)을 끊김 없이 이어 듣고, 텀이 있는 항목은 문장마다 따라 말하기로 진행해요.':'이 과는 교재 원음이 없어 문장을 기기 음성(TTS)으로 읽어요.';
- var gs=[[0,'없음'],[1,'1×'],[1.5,'1.5×'],[2,'2×']],rs=[0.85,1,1.2],h='';
+ var tm=audTimeMode();
+ var max=tm?Math.max(1,Math.round(tot*10)):Math.max(0,n-1);
+ var h='';
  h+='<div class="card hsktop" id="hskTop">';
  h+='<div class="row" style="justify-content:space-between"><h2 style="margin:0">교재 원음 듣기</h2><span class="small muted">'+meta+'</span></div>';
- h+='<div class="shadrow"><button class="btn primary" data-act="hsk-all">▶ 이 과 전체 듣기</button><span class="shadstat" id="audStat">'+n+'문장</span></div>';
- h+='<div class="shadrow"><span class="shadlbl">텀</span>';
- gs.forEach(function(g){h+='<button class="btn sm sbtn" data-act="aud-gap" data-g="'+g[0]+'" aria-pressed="'+(SHAD.gap===g[0]?'true':'false')+'">'+g[1]+'</button>'});
- h+='</div><div class="shadrow"><span class="shadlbl">속도</span>';
- rs.forEach(function(r){h+='<button class="btn sm sbtn" data-act="aud-rate" data-r="'+r+'" aria-pressed="'+(SHAD.rate===r?'true':'false')+'">'+r+'x</button>'});
- h+='</div><div class="small muted" style="font-size:12px;line-height:1.5">'+cap+'</div></div>';
+ h+='<div class="hsktcard" id="hskTopCard">';
+ h+='<div class="hskrow">'
+  +'<button class="btn sm primary hsk-bigplay" data-act="hsk-all">▶ 이 과 전체 듣기</button>'
+  +'<span class="pp-time" id="audTime">'+(tm?(podFmt(0)+' / '+podFmt(tot)):('0 / '+n))+'</span>'
+  +'<input class="pp-seek aud-seek" id="audSeek" type="range" min="0" max="'+max+'" value="0" step="1" aria-label="이 과 전체 듣기 재생 위치">'
+  +'</div>';
+ h+='<div class="shadstat" id="audStat">'+n+'문장</div>';
+ h+='<div class="hskctl">'
+  +'<button class="btn sm" data-act="aud-gap" aria-label="텀 바꾸기">'+audGapLabel()+'</button>'
+  +'<button class="btn sm" data-act="aud-rate" aria-label="재생 속도 바꾸기">'+audRateLabel()+'</button>'
+  +'<button class="btn sm" data-act="aud-loop" aria-pressed="'+(SHAD.rep?'true':'false')+'" aria-label="전체 반복">↻ 전체 반복</button>'
+  +'</div>';
+ h+='</div></div>';
  return h;
 }
 
@@ -2942,10 +3128,11 @@ function hskVocSay(el,d){
 
 /* ===== 전체 듣기 · 따라 말하기(텀) · 문장 반복 통합 엔진 ===== */
 var AUDCFG=lsGet('hsk4a-audiov2')||{};
-var SHAD={on:false,tok:0,cd:0,cur:-1,phase:'',gap:0,rate:1,list:null,cont:false,stat:''};
+var SHAD={on:false,tok:0,cd:0,cur:-1,phase:'',gap:0,rate:1,list:null,cont:false,stat:'',paused:false,pausePhase:'',pauseCt:0,pauseRemain:0,until:0,rep:false};
 if(AUDCFG.gap!==undefined&&[0,1,1.5,2].indexOf(+AUDCFG.gap)>-1)SHAD.gap=+AUDCFG.gap;
 if(AUDCFG.rate&&[0.85,1,1.2].indexOf(+AUDCFG.rate)>-1)SHAD.rate=+AUDCFG.rate;
-function audSave(){lsSet('hsk4a-audiov2',{gap:SHAD.gap,rate:SHAD.rate})}
+if(AUDCFG.rep)SHAD.rep=true;
+function audSave(){lsSet('hsk4a-audiov2',{gap:SHAD.gap,rate:SHAD.rate,rep:SHAD.rep})}
 function hskSentList(){
   var out=[];
   if(typeof TEXTS==='undefined'||!TEXTS)return out;
@@ -2966,14 +3153,19 @@ function audPaint(){
   var qplay=qon&&!a.paused&&!a.ended;
   var n=hskSentList().length;
   var ab=document.querySelector('[data-act="hsk-all"]');
-  var playing=SHAD.on||qplay||(window.SLOOP&&SLOOP.on);
-  if(ab){ab.textContent=playing?'■ 중지':'▶ 이 과 전체 듣기';ab.setAttribute('aria-pressed',playing?'true':'false')}
-  document.querySelectorAll('[data-act="aud-gap"]').forEach(function(b){b.setAttribute('aria-pressed',(+b.getAttribute('data-g')===SHAD.gap)?'true':'false')});
-  document.querySelectorAll('[data-act="aud-rate"]').forEach(function(b){b.setAttribute('aria-pressed',(+b.getAttribute('data-r')===SHAD.rate)?'true':'false')});
+  var playing=SHAD.on? !SHAD.paused : qplay;
+  if(ab){
+    ab.textContent=playing?'⏸ 일시정지':'▶ 이 과 전체 듣기';
+    ab.setAttribute('aria-pressed',playing?'true':'false');
+    ab.setAttribute('aria-label',playing?'일시정지':'이 과 전체 듣기');
+  }
+  document.querySelectorAll('[data-act="aud-gap"]').forEach(function(b){b.textContent=audGapLabel();b.setAttribute('aria-pressed',SHAD.gap>0?'true':'false')});
+  document.querySelectorAll('[data-act="aud-rate"]').forEach(function(b){b.textContent=audRateLabel();b.setAttribute('aria-pressed',SHAD.rate!==1?'true':'false')});
+  document.querySelectorAll('[data-act="aud-loop"]').forEach(function(b){b.setAttribute('aria-pressed',SHAD.rep?'true':'false')});
   var st=document.getElementById('audStat');
   if(st){
     var txt=n+'문장',hi=false,list=hskAudible();
-    if(SHAD.on){txt=SHAD.stat||('1 / '+n+' · 재생 중');hi=true}
+    if(SHAD.on){txt=SHAD.stat||('1 / '+n+' · 재생 중');hi=!SHAD.paused}
     else if(window.SLOOP&&SLOOP.on){txt=SLOOP.stat||('↻ 문장 반복 중 · '+((SLOOP.idx||0)+1)+' / '+n);hi=true}
     else if(qon){
       if(qplay){var li=list.indexOf(HSKP.idx);txt='재생 중'+(li>-1&&list.length>1?' · '+(li+1)+' / '+list.length:'');hi=true}
@@ -2981,6 +3173,7 @@ function audPaint(){
     }
     st.textContent=txt;st.classList.toggle('on',hi);
   }
+  audTimePaint();
 }
 function applyAudRate(){
   if(HSKP.aud){try{HSKP.aud.playbackRate=SHAD.rate}catch(e){}}
@@ -2988,14 +3181,10 @@ function applyAudRate(){
 }
 function audToggle(){
   if(!ch)return;
-  if(SHAD.on){shadStop();return}
-  if(window.SLOOP&&SLOOP.on){sloopStop();return}
+  if(SHAD.on){if(SHAD.paused)shadResume();else shadPause();return}
   var a=HSKP.aud,ck=hskCurKey();
-  if(a&&HSKP.key===ck&&HSKP.queue&&HSKP.idx>=0&&a.getAttribute('data-src')){
-    if(!a.paused){hskStop();hskPaint();return}
-    hskPlayAll();return;
-  }
-  if(a&&!a.paused){hskStop();hskPaint();return}
+  var activeQueue=!!(a&&HSKP.key===ck&&HSKP.queue&&HSKP.idx>=0&&a.getAttribute('data-src'));
+  if(activeQueue){hskPlayAll();return}
   audStart();
 }
 function audStart(){
@@ -3005,8 +3194,18 @@ function audStart(){
   shadStart(true);
 }
 function audClick(a,el,d){
-  if(a==='aud-gap'){var g=+d('g');if([0,1,1.5,2].indexOf(g)<0)g=0;SHAD.gap=g;audSave();audPaint();return}
-  if(a==='aud-rate'){var r=+d('r')||1;if([0.85,1,1.2].indexOf(r)<0)r=1;SHAD.rate=r;audSave();applyAudRate();hskPaint();return}
+  if(a==='aud-gap'){
+    var gs=[0,1,1.5,2],ix=gs.indexOf(SHAD.gap);if(ix<0)ix=0;
+    SHAD.gap=gs[(ix+1)%gs.length];audSave();
+    if(SHAD.on)shadStop();
+    if(HSKP.aud&&HSKP.queue)hskStop();
+    audPaint();hskPaint();return;
+  }
+  if(a==='aud-rate'){
+    var rs=[1,1.2,0.85],x=rs.indexOf(SHAD.rate);if(x<0)x=0;
+    SHAD.rate=rs[(x+1)%rs.length];audSave();applyAudRate();audPaint();hskPaint();return;
+  }
+  if(a==='aud-loop'){SHAD.rep=!SHAD.rep;audSave();audPaint();return}
 }
 
 /* ── 전체 이어 듣기 / 따라 말하기 ── */
@@ -3022,19 +3221,21 @@ function shadMark(i,phase,scroll){
   if(phase==='gap')el.classList.add('shgap');
   if(scroll&&el.scrollIntoView){try{el.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){try{el.scrollIntoView()}catch(x){}}}
 }
-function shadStart(cont){
+function shadStart(cont,startIdx){
   if(!ch||typeof TEXTS==='undefined'||!TEXTS)return;
   var list=hskSentList();if(!list.length)return;
   if(SHAD.on)shadStop();
   if(window.SLOOP&&SLOOP.on)sloopStop();
+  if(window.SEG&&SEG.on)segStop();
   if(HSKP.aud){try{HSKP.aud.pause()}catch(e){}}
-  HSKP.queue=false;
+  HSKP.queue=false;HSKP.seekTok++;
   try{if(window.podAud&&!podAud.paused)podAud.pause()}catch(e){}
-  SHAD.list=list;SHAD.on=true;SHAD.tok++;SHAD.cur=0;SHAD.phase='play';SHAD.cont=!!cont;
-  SHAD.stat='1 / '+list.length+' · 재생 중';
+  var st=Math.max(0,Math.min(list.length-1,+startIdx||0));
+  SHAD.list=list;SHAD.on=true;SHAD.tok++;SHAD.cur=st;SHAD.phase='play';SHAD.cont=!!cont;SHAD.paused=false;SHAD.pausePhase='';
+  SHAD.stat=(st+1)+' / '+list.length+' · 재생 중';
   hskPaint();
   var tok=SHAD.tok;
-  var go=function(){if(tok===SHAD.tok&&SHAD.on)shadStep(tok,0)};
+  var go=function(){if(tok===SHAD.tok&&SHAD.on)shadStep(tok,st)};
   if(TSMEM.sent||TSST.sent===3)go();else loadTS('sent',function(d){go()});
 }
 function shadStop(done){
@@ -3042,31 +3243,37 @@ function shadStop(done){
   if(SEG.on&&SEG.kind==='shadow')segStop();
   try{speechSynthesis.cancel()}catch(e){}
   shadMark(-1);
-  SHAD.cont=false;SHAD.stat='';SHAD.cur=-1;SHAD.phase='';
-  shadPaint();
+  SHAD.cont=false;SHAD.stat='';SHAD.cur=-1;SHAD.phase='';SHAD.paused=false;SHAD.pausePhase='';SHAD.pauseRemain=0;
+  try{hskPaint()}catch(e){}
 }
 function shadStep(tok,i){
   if(tok!==SHAD.tok||!SHAD.on)return;
   var list=SHAD.list;
-  if(!list||i>=list.length){shadStop(true);return}
+  if(!list||i>=list.length){shadLessonEnd(tok);return}
+  SHAD.paused=false;
   SHAD.cur=i;SHAD.phase='play';
   shadMark(i,'play',true);
   SHAD.stat=(i+1)+' / '+list.length+' · 재생 중';audPaint();
   var it=list[i],seg=SHAD.cont?null:hskSentSeg(it.ti,it.si);
   if(!seg){shadTTS(tok,i,it.z);return}
   segPlay(seg.url,seg.start,seg.end,SHAD.rate,function(){
-    if(tok!==SHAD.tok||!SHAD.on)return;
+    if(tok!==SHAD.tok||!SHAD.on||SHAD.paused)return;
     shadGap(tok,i,Math.max(0.6,seg.end-seg.start));
   },function(){
-    if(tok!==SHAD.tok||!SHAD.on)return;
+    if(tok!==SHAD.tok||!SHAD.on||SHAD.paused)return;
     shadTTS(tok,i,it.z);
   },'shadow','');
+}
+function shadLessonEnd(tok){
+  if(tok!==SHAD.tok||!SHAD.on)return;
+  if(SHAD.rep){shadStep(tok,0);return}
+  shadStop(true);
 }
 function shadTTS(tok,i,z){
   try{speechSynthesis.cancel()}catch(e){}
   var est=Math.max(1.2,((z||'').length)*0.24/(SHAD.rate||1));
   var done=false;
-  var fin=function(){if(done)return;done=true;if(tok!==SHAD.tok||!SHAD.on)return;shadGap(tok,i,est)};
+  var fin=function(){if(done)return;done=true;if(tok!==SHAD.tok||!SHAD.on||SHAD.paused)return;shadGap(tok,i,est)};
   try{
     var u=new SpeechSynthesisUtterance(z||'');u.lang='zh-CN';u.rate=SHAD.rate;var v=zhVoice();if(v)u.voice=v;
     u.onend=fin;u.onerror=fin;speechSynthesis.speak(u);
@@ -3075,23 +3282,150 @@ function shadTTS(tok,i,z){
 }
 function shadGap(tok,i,dur){
   if(tok!==SHAD.tok||!SHAD.on)return;
+  var ms=SHAD.cont?350:Math.max(700,Math.round(dur*1000*SHAD.gap));
+  shadGapRun(tok,i,ms);
+}
+function shadGapRun(tok,i,ms){
+  if(tok!==SHAD.tok||!SHAD.on)return;
   SHAD.phase='gap';
   shadMark(i,SHAD.cont?'play':'gap');
   var total=SHAD.list.length;
-  var ms=SHAD.cont?350:Math.max(700,Math.round(dur*1000*SHAD.gap));
-  var until=Date.now()+ms;
+  var until=Date.now()+Math.max(0,ms);SHAD.until=until;
   var tick=function(){
-    if(tok!==SHAD.tok||!SHAD.on)return;
+    if(tok!==SHAD.tok||!SHAD.on||SHAD.paused)return;
     if(SHAD.cont){SHAD.stat=(i+1)+' / '+total+' · 재생 중'}
     else{var left=Math.max(0,Math.ceil((until-Date.now())/1000));SHAD.stat='따라 말하기… '+(i+1)+' / '+total+' · '+left+'초'}
     audPaint();
     if(Date.now()<until){SHAD.cd=setTimeout(tick,200);return}
     SHAD.cd=0;
     var next=i+1;
-    if(next>=total){shadStop(true);return}
+    if(next>=total){shadLessonEnd(tok);return}
     shadStep(tok,next);
   };
   tick();
+}
+function shadPause(){
+  if(!SHAD.on||SHAD.paused)return;
+  SHAD.paused=true;
+  if(SHAD.cd){clearTimeout(SHAD.cd);SHAD.cd=0}
+  if(SHAD.phase==='gap'){
+    SHAD.pausePhase='gap';
+    SHAD.pauseRemain=Math.max(0,(SHAD.until||0)-Date.now());
+  } else if(SEG.on&&SEG.kind==='shadow'){
+    SHAD.pausePhase='play';
+    SHAD.pauseCt=(SEG.aud&&SEG.aud.currentTime)||0;
+    segStop();
+  } else {
+    SHAD.pausePhase='tts';
+    try{speechSynthesis.pause()}catch(e){}
+  }
+  SHAD.stat='일시정지 · '+((SHAD.cur>=0?SHAD.cur+1:1)+' / '+(SHAD.list?SHAD.list.length:0));
+  audPaint();
+}
+function shadResume(){
+  if(!SHAD.on||!SHAD.paused)return;
+  var tok=SHAD.tok,i=SHAD.cur,ph=SHAD.pausePhase;
+  SHAD.paused=false;SHAD.pausePhase='';
+  if(ph==='gap'){
+    shadGapRun(tok,i,Math.max(0,SHAD.pauseRemain||0));
+  } else if(ph==='tts'){
+    try{speechSynthesis.resume()}catch(e){}
+    shadStep(tok,i);
+  } else {
+    shadResumeAt(tok,i,SHAD.pauseCt||0);
+  }
+}
+function shadResumeAt(tok,i,ct){
+  if(tok!==SHAD.tok||!SHAD.on)return;
+  var list=SHAD.list||[];if(!list[i])return;
+  SHAD.cur=i;SHAD.phase='play';
+  shadMark(i,'play',false);
+  SHAD.stat=(i+1)+' / '+list.length+' · 재생 중';audPaint();
+  var it=list[i],seg=SHAD.cont?null:hskSentSeg(it.ti,it.si);
+  if(!seg){shadTTS(tok,i,it.z);return}
+  var full=Math.max(0.6,seg.end-seg.start);
+  if(ct>=seg.end-0.05){shadGap(tok,i,full);return}
+  var from=Math.max(seg.start,ct);
+  segPlay(seg.url,from,seg.end,SHAD.rate,function(){
+    if(tok!==SHAD.tok||!SHAD.on||SHAD.paused)return;
+    shadGap(tok,i,full);
+  },function(){
+    if(tok!==SHAD.tok||!SHAD.on||SHAD.paused)return;
+    shadTTS(tok,i,it.z);
+  },'shadow','');
+}
+function shadJumpTo(k){
+  if(!SHAD.on||!SHAD.list)return;
+  var list=SHAD.list;
+  k=Math.max(0,Math.min(list.length-1,k));
+  if(SHAD.cd){clearTimeout(SHAD.cd);SHAD.cd=0}
+  if(SEG.on&&SEG.kind==='shadow')segStop();
+  try{speechSynthesis.cancel()}catch(e){}
+  SHAD.paused=false;SHAD.pausePhase='';
+  var tok=++SHAD.tok;
+  shadStep(tok,k);
+}
+/* ── 상단 통합 카드 슬라이더 (시간 시크 / 문장 점프) ── */
+function audSeekToTime(t){
+  var list=hskAudible();if(!list.length)return;
+  var c=audCum(list),total=c.total;
+  t=Math.max(0,Math.min(t,Math.max(0,total-0.1)));
+  for(var j=0;j<list.length;j++){
+    var i=list[j],dur=hskDurAt(i)||0;
+    if(t<c.starts[j]+dur||j===list.length-1){
+      hskSeekPlay(i,Math.max(0,t-c.starts[j]),true);return;
+    }
+  }
+}
+function audJumpSent(k){
+  var list=hskSentList();if(!list.length)return;
+  k=Math.max(0,Math.min(list.length-1,Math.round(k)));
+  if(SHAD.on){shadJumpTo(k);return}
+  if(SHAD.gap>0)shadStart(false,k);
+  else shadStart(true,k);
+}
+function audSeekPointerDown(el){
+  if(!el)return;
+  AUDSEEK.drag=true;
+  if(audTimeMode()){
+    AUDSEEK.val=(+el.value)/10;
+    var a=HSKP.aud,ck=hskCurKey();
+    if(a&&HSKP.key===ck&&HSKP.idx>=0&&a.getAttribute('data-src')&&!a.paused){try{a.pause()}catch(e){};hskPaint()}
+  } else {
+    AUDSEEK.sent=Math.round(+el.value);
+    if(SHAD.on&&!SHAD.paused)shadPause();
+  }
+  audSeekPreview(el);
+}
+function audSeekPreview(el){
+  if(!el)return;
+  if(audTimeMode()){
+    var v=(+el.value)/10;if(v<0)v=0;
+    AUDSEEK.val=v;
+    var tm=document.getElementById('audTime');
+    if(tm)tm.textContent=podFmt(v)+' / '+podFmt(audTotalDur());
+  } else {
+    var n=hskSentList().length;
+    var k=Math.round(+el.value);if(k<0)k=0;if(n&&k>n-1)k=n-1;
+    AUDSEEK.sent=k;
+    var tm2=document.getElementById('audTime');
+    if(tm2)tm2.textContent=(n?(k+1)+' / '+n:'0 / 0');
+  }
+}
+function audSeekCommit(el,fromPointer){
+  if(!el)return;
+  if(fromPointer){AUDSEEK.skipChange=true;setTimeout(function(){AUDSEEK.skipChange=false},80)}
+  var raw=+el.value;
+  if(!AUDSEEK.drag && AUDSEEK.lastRaw===raw && (Date.now()-AUDSEEK.lastT)<500)return;
+  var hadDrag=AUDSEEK.drag;
+  AUDSEEK.drag=false;AUDSEEK.lastRaw=raw;AUDSEEK.lastT=Date.now();
+  if(!hadDrag)audSeekPreview(el);
+  if(audTimeMode()){
+    if(hskAudible().length)audSeekToTime(raw/10);
+  } else {
+    audJumpSent(Math.round(raw));
+  }
+  try{hskPaint()}catch(e){}
 }
 
 /* ── 문장 하나만 반복(↻) ── */

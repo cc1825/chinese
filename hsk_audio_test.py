@@ -75,13 +75,18 @@ def run():
               var au=[].slice.call(document.querySelectorAll('#sec-text .hskau'));
               var na=[].slice.call(document.querySelectorAll('#sec-text .hskna'));
               var all=document.querySelector('[data-act="hsk-all"]');
+              var sk0=au[0]?au[0].querySelector('.hsk-seek'):null;
               return {ch: ch&&ch.id, au: au.length, na: na.length, all: !!all,
                       srcs: au.map(function(e){return e.querySelector('[data-hsk-i]')?e.getAttribute('data-hsk-i'):null}),
                       dur: au.map(function(e){return e.querySelector('[data-hsk-dur]').textContent}),
+                      skDis: sk0?sk0.disabled:null, skMax: sk0?sk0.max:'',
+                      b0: au[0]?au[0].querySelector('[data-act=\"hsk-play\"]').textContent:'',
                       sw: document.documentElement.scrollWidth, iw: window.innerWidth};
             }""")
             print(info)
             check("4상3과: 원음 플레이어 5개 + 원음없음 0개 (%s)" % label, info["au"] == 5 and info["na"] == 0 and info["all"], info)
+            check("4상3과 课文 플레이어 초기: '▶ 전체 듣기' + 슬라이더 활성(max 777) (%s)" % label,
+                  info["b0"] == "▶ 전체 듣기" and info["skDis"] is False and info["skMax"] == "777", info)
             check("가로 넘침 없음 (4상3과, %s)" % label, info["sw"] <= info["iw"], (info["sw"], info["iw"]))
             page.screenshot(path=os.path.join(OUT, f"{MODE}_{label}_4a3_text.png"), full_page=False)
             # scroll to text section top for screenshot
@@ -107,10 +112,18 @@ def run():
             check("진행 슬라이더 활성·이동 (%s)" % label, st["seekDis"] is False and int(st["seek"]) > 0, st["seek"])
             mp3 = [x for x in resps if "03-1.mp3" in x[2]]
             check("MP3 응답 200/206 audio/mpeg|mp3 (%s)" % label, len(mp3) > 0 and mp3[-1][0] in (200, 206) and ("audio/mpeg" in mp3[-1][1] or "audio/mp3" in mp3[-1][1]), mp3[-1] if mp3 else None)
-            # pause
+            # pause → 위치 고정 → 이어서 재생
             btn.click(); page.wait_for_timeout(250)
-            p2 = page.evaluate("()=>{var a=HSKP.aud;return {paused:a.paused, btext:document.querySelector('#sec-text .hskau [data-act=\"hsk-play\"]').textContent}}")
-            check("일시정지 동작 (%s)" % label, p2["paused"] is True and "전체 듣기" in p2["btext"], p2)
+            p2 = page.evaluate("()=>{var a=HSKP.aud;return {paused:a.paused, ct:a.currentTime, btext:document.querySelector('#sec-text .hskau [data-act=\"hsk-play\"]').textContent}}")
+            check("일시정지 동작 (%s)" % label, p2["paused"] is True and "전체 듣기" in p2["btext"] and p2["btext"].startswith("▶"), p2)
+            page.wait_for_timeout(350)
+            p2b = page.evaluate("()=>{var a=HSKP.aud;return {paused:a.paused, ct:a.currentTime}}")
+            check("일시정지 중 재생 위치 고정 (%s)" % label, p2b["paused"] is True and abs(p2b["ct"] - p2["ct"]) < 0.05, (p2["ct"], p2b["ct"]))
+            btn.click(); page.wait_for_timeout(450)
+            p2r = page.evaluate("()=>{var a=HSKP.aud;return {paused:a.paused, ct:a.currentTime, btext:document.querySelector('#sec-text .hskau [data-act=\"hsk-play\"]').textContent}}")
+            check("다시 누르면 일시정지 지점부터 이어 재생 (%s)" % label,
+                  p2r["paused"] is False and p2r["ct"] > p2["ct"] + 0.1 and p2r["btext"].startswith("⏸ 일시정지"), (p2["ct"], p2r))
+            btn.click(); page.wait_for_timeout(200)   # 다시 일시정지 (아래 배속·반복·시크 검사용)
             # rate cycle
             rb = page.locator('#sec-text .hskau [data-act="hsk-rate"]').first
             r0 = rb.text_content()
@@ -129,7 +142,18 @@ def run():
             page.evaluate("""()=>{var sk=document.querySelector('#sec-text .hskau .hsk-seek'); sk.value='200'; sk.dispatchEvent(new Event('input',{bubbles:true})); sk.dispatchEvent(new Event('change',{bubbles:true}));}""")
             page.wait_for_timeout(200)
             ct = page.evaluate("()=>HSKP.aud.currentTime")
-            check("진행 바 시크 (20초) (%s)" % label, abs(ct - 20.0) < 1.0, ct)
+            seekst = page.evaluate("()=>({paused:HSKP.aud.paused, btn:document.querySelector('#sec-text .hskau [data-act=\"hsk-play\"]').textContent})")
+            check("진행 바 시크 (20초) + 시크 뒤 재생 (%s)" % label, abs(ct - 20.0) < 1.0 and seekst["paused"] is False and seekst["btn"].startswith("⏸ 일시정지"), (ct, seekst))
+            # 슬라이더 실제 포인터 탭 (약 15% → 4~12초)
+            sbox = page.locator('#sec-text .hskau .hsk-seek').first.bounding_box()
+            if sbox:
+                page.mouse.click(sbox["x"] + sbox["width"] * 0.15, sbox["y"] + sbox["height"] / 2)
+                page.wait_for_timeout(450)
+                ptap = page.evaluate("()=>({ct:HSKP.aud.currentTime, paused:HSKP.aud.paused, btn:document.querySelector('#sec-text .hskau [data-act=\"hsk-play\"]').textContent, idx:HSKP.idx})")
+            else:
+                ptap = None
+            check("课文 슬라이더 포인터 탭 시크 (%s)" % label,
+                  bool(sbox) and bool(ptap) and ptap["idx"] == 0 and ptap["paused"] is False and 4 < ptap["ct"] < 14 and ptap["btn"].startswith("⏸ 일시정지"), (sbox, ptap))
             # queue: play all, then jump near end of track 1 -> should advance to idx 1
             page.locator('[data-act="hsk-all"]').click()
             page.wait_for_timeout(700)

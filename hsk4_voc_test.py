@@ -59,9 +59,22 @@ def vocab_info(page):
               dur:e?(e.querySelector('[data-hsk-dur]')||{}).textContent:'',
               i:e?e.getAttribute('data-hsk-i'):null,
               src:e?e.querySelector('[data-act="hsk-play"]')?e.querySelector('[data-act="hsk-play"]').getAttribute('data-i'):null:null,
+              btn:e?e.querySelector('[data-act="hsk-play"]').textContent:'',
+              skMax:e?e.querySelector('.hsk-seek').max:'',
+              skDis:e?e.querySelector('.hsk-seek').disabled:null,
               old:(v?v.textContent.indexOf('생단어'):-1),
               sw:document.documentElement.scrollWidth, iw:window.innerWidth};
     }""")
+
+def wait(page, js, timeout=5000, step=100):
+    end = time.time() + timeout / 1000.0
+    last = None
+    while time.time() < end:
+        last = page.evaluate(js)
+        if last:
+            return last
+        page.wait_for_timeout(step)
+    return last
 
 def play_vocab(page):
     page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
@@ -98,6 +111,8 @@ def run():
                   v1["au"] == 1 and v1["title"] == "새 단어 원음" and v1["cap"] == "새 단어 원어민 녹음 · HSK 标准教程" and v1["i"] == "-1" and v1["src"] == "-1", v1)
             check("4상1과 길이 표시 1:39 (%s)" % label, v1["dur"] == "1:39", v1["dur"])
             check("4상1과 '생단어' 표기 없음 (%s)" % label, v1["old"] == -1)
+            check("4상1과 새 단어 원음 초기: '▶ 전체 듣기' + 슬라이더 활성(max 985) (%s)" % label,
+                  v1["btn"] == "▶ 전체 듣기" and v1["skDis"] is False and v1["skMax"] == "985", v1)
             check("가로 넘침 없음 4상1과 (%s)" % label, v1["sw"] <= v1["iw"], (v1["sw"], v1["iw"]))
             s1 = play_vocab(page)
             print("play", s1)
@@ -111,7 +126,30 @@ def run():
             page.screenshot(path=sp)
             if label == "mobile":
                 page.screenshot(path=os.path.join(DL, "chinese_hsk4_voc_4a1.png"))
-            page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click(); page.wait_for_timeout(200)
+            # ---- 새 단어 원음: ⏸ 일시정지 → ▶ 이어 재생 + 슬라이더 포인터 시크 ----
+            btxt = page.locator('#sec-vocab .hskau [data-act="hsk-play"]').text_content()
+            check("새 단어 원음 재생 중 버튼 '⏸ 일시정지' (%s)" % label, btxt == "⏸ 일시정지", btxt)
+            page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click(); page.wait_for_timeout(250)
+            p1 = page.evaluate("()=>({paused:HSKP.aud.paused, ct:HSKP.aud.currentTime, btn:document.querySelector('#sec-vocab .hskau [data-act=\"hsk-play\"]').textContent})")
+            check("새 단어 원음 일시정지: 버튼 '▶ 전체 듣기' (%s)" % label, p1["paused"] is True and p1["btn"] == "▶ 전체 듣기", p1)
+            page.wait_for_timeout(350)
+            p1b = page.evaluate("()=>({paused:HSKP.aud.paused, ct:HSKP.aud.currentTime})")
+            check("새 단어 원음 일시정지 위치 고정 (%s)" % label, p1b["paused"] is True and abs(p1b["ct"] - p1["ct"]) < 0.05, (p1["ct"], p1b["ct"]))
+            page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+            p2 = wait(page, "()=>{var a=HSKP.aud;return (a&&!a.paused&&a.currentTime>%.3f)?{paused:a.paused,ct:a.currentTime,btn:document.querySelector('#sec-vocab .hskau [data-act=\"hsk-play\"]').textContent}:null}" % (p1["ct"] + 0.12), 4000)
+            check("새 단어 원음 다시 누르면 일시정지 지점부터 이어 재생 (%s)" % label,
+                  bool(p2) and p2["paused"] is False and p2["ct"] > p1["ct"] + 0.1 and p2["btn"] == "⏸ 일시정지", (p1["ct"], p2))
+            # 슬라이더 포인터 탭 (약 20% 지점 → 15~25초)
+            vsk = page.locator('#sec-vocab .hskau .hsk-seek').first
+            vbox = vsk.bounding_box()
+            if vbox:
+                page.mouse.click(vbox["x"] + vbox["width"] * 0.2, vbox["y"] + vbox["height"] / 2)
+                p3 = wait(page, "()=>{var a=HSKP.aud;return (a&&!a.paused&&a.currentTime>12&&a.currentTime<30)?{ct:a.currentTime,btn:document.querySelector('#sec-vocab .hskau [data-act=\"hsk-play\"]').textContent,idx:HSKP.idx}:null}", 4000)
+            else:
+                p3 = None
+            check("새 단어 원음 슬라이더 포인터 탭 시크 (%s)" % label,
+                  bool(vbox) and bool(p3) and p3["idx"] == -1 and p3["btn"] == "⏸ 일시정지" and 12 < p3["ct"] < 30, (vbox, p3))
+            page.evaluate("()=>hskStop()"); page.wait_for_timeout(150)
 
             # ---- 4상 3과 (11과처럼 일부 트랙만 합본)
             page.evaluate("gotoChapter('3')")
