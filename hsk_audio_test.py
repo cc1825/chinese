@@ -130,7 +130,7 @@ def run():
             rb.click(); page.wait_for_timeout(150)
             r1 = rb.text_content()
             rate = page.evaluate("()=>HSKP.aud.playbackRate")
-            check("배속 변경 (%s)" % label, r0 != r1 and abs(rate - float(r1.replace("x", ""))) < 0.01, (r0, r1, rate))
+            check("배속 변경 (%s)" % label, r0 != r1 and abs(rate - float(r1.replace("속도 ", "").replace("x", ""))) < 0.01, (r0, r1, rate))
             rb.click(); page.wait_for_timeout(100)
             # loop toggle
             lb = page.locator('#sec-text .hskau [data-act="hsk-loop"]').first

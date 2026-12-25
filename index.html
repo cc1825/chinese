@@ -2822,7 +2822,7 @@ function hskPaint(){
  var ab=document.querySelector('[data-act="hsk-all"]');
  if(ab)audPaint();
  document.querySelectorAll('[data-act="hsk-gap"]').forEach(function(b){b.textContent=audGapLabel();b.setAttribute('aria-pressed',SHAD.gap>0?'true':'false')});
- document.querySelectorAll('[data-act="hsk-rate"]').forEach(function(b){b.textContent=String(SHAD.rate)+'x'});
+ document.querySelectorAll('[data-act="hsk-rate"]').forEach(function(b){b.textContent=audRateLabel()});
  document.querySelectorAll('[data-act="hsk-loop"]').forEach(function(b){
    b.setAttribute('aria-pressed',HSKP.loop?'true':'false');
    b.textContent=HSKP.loop?'↻ 반복 켜짐':'↻ 반복';
@@ -2896,7 +2896,7 @@ function hskStripHtml(i){
   +'<span class="pp-time" data-hsk-dur>'+podFmt(d0)+'</span>'
   +'</div>'
   +'<div class="hskfoot"><span class="hskerr small" data-hsk-cap hidden></span>'
-  +'<span class="hskctl2"><button class="btn sm" data-act="hsk-gap" aria-pressed="'+(SHAD.gap>0?'true':'false')+'" aria-label="'+(i>=0?'문장 간 텀 바꾸기':'단어 간 텀 바꾸기')+'">'+audGapLabel()+'</button><button class="btn sm" data-act="hsk-rate" aria-label="재생 속도 바꾸기">'+SHAD.rate+'x</button>'
+  +'<span class="hskctl2"><button class="btn sm" data-act="hsk-gap" aria-pressed="'+(SHAD.gap>0?'true':'false')+'" aria-label="'+(i>=0?'문장 간 텀 바꾸기':'단어 간 텀 바꾸기')+'">'+audGapLabel()+'</button><button class="btn sm" data-act="hsk-rate" aria-label="재생 속도 바꾸기">'+audRateLabel()+'</button>'
   +'<button class="btn sm" data-act="hsk-loop" aria-pressed="false" aria-label="구간 반복">↻ 반복</button></span></div>'
   +'</div>';
 }
@@ -3012,11 +3012,37 @@ function hskSentSeg(ti,si){
   var se=t[1]&&t[1][si];if(!se)return null;
   return {url:t[0],start:se[0],end:se[1]};
 }
+/* 단어 구간 앞뒤 여유 패딩(PRE/POST): 타임스탬프 시작점에 바짝 붙어 앞 자음이 잘리지 않게.
+   이웃 단어 끝/시작 경계(VOCPAD.gate)는 절대 침범하지 않게 클램핑한다. */
+var VOCPAD={pre:0.15,post:0.12,gate:0.02,map:{}};
+function hskVocPadMap(bk,no){
+  var k=bk+'-'+no;
+  if(VOCPAD.map[k])return VOCPAD.map[k];
+  var m=TSMEM.vocab&&TSMEM.vocab[bk]&&TSMEM.vocab[bk][no];
+  if(!m||!m[1])return null;
+  var arr=[],w,t;
+  for(w in m[1]){t=m[1][w];if(t&&t.length>=2&&+t[1]>+t[0])arr.push({w:w,s:+t[0],e:+t[1]})}
+  arr.sort(function(a,b){return a.s-b.s});
+  var out={},prevEnd=0,i,a,next,ps,pe;
+  for(i=0;i<arr.length;i++){
+    a=arr[i];next=arr[i+1];
+    ps=Math.max(0,a.s-VOCPAD.pre,prevEnd>0?prevEnd+VOCPAD.gate:0);
+    pe=a.e+VOCPAD.post;
+    if(next)pe=Math.min(pe,next.s-VOCPAD.gate);
+    if(pe<ps+0.1)pe=ps+0.1;
+    out[a.w]=[Math.round(ps*1000)/1000,Math.round(pe*1000)/1000];
+    prevEnd=Math.max(prevEnd,a.e);
+  }
+  VOCPAD.map[k]=out;
+  return out;
+}
 function hskVocSeg(w){
   if(!ch)return null;
   var bk=bookKeyOf(ch),no=chapNo(ch),m=TSMEM.vocab&&TSMEM.vocab[bk]&&TSMEM.vocab[bk][no];
   if(!m||!m[0])return null;
   var t=m[1]&&m[1][w];if(!t)return null;
+  var pd=hskVocPadMap(bk,no),p=pd&&pd[w];
+  if(p)return {url:m[0],start:p[0],end:p[1]};
   return {url:m[0],start:t[0],end:t[1]};
 }
 
@@ -3108,12 +3134,12 @@ function segBegin(tok){
   }
   function doSeek(){
     if(started||tok!==SEG.tok||!SEG.on)return;
-    if(Math.abs((a.currentTime||0)-target)<=0.15)return playNow();
+    if(Math.abs((a.currentTime||0)-target)<=0.03)return playNow();
     var done=false,deadline=Date.now()+1500;
     function onSeeked(){
       if(done)return;done=true;a.removeEventListener('seeked',onSeeked);
       if(started||tok!==SEG.tok||!SEG.on)return;
-      if(Math.abs((a.currentTime||0)-target)>0.8)return retry();
+      if(Math.abs((a.currentTime||0)-target)>0.25)return retry();
       playNow();
     }
     function retry(){
@@ -3127,7 +3153,7 @@ function segBegin(tok){
       if(done||started||tok!==SEG.tok||!SEG.on)return;
       if(Date.now()>deadline){
         done=true;a.removeEventListener('seeked',onSeeked);
-        if(Math.abs((a.currentTime||0)-target)<=0.6)return playNow();
+        if(Math.abs((a.currentTime||0)-target)<=0.12)return playNow();
         return retry();
       }
       setTimeout(poll,30);
@@ -3201,14 +3227,14 @@ function hskVocList(){
   if(!ch)return [];
   var bk=bookKeyOf(ch),no=chapNo(ch),m=TSMEM.vocab&&TSMEM.vocab[bk]&&TSMEM.vocab[bk][no];
   if(!m||!m[0]||!m[1])return [];
-  var out=[],V0=(typeof V!=='undefined'&&V)?V:[],i,w,t;
+  var out=[],V0=(typeof V!=='undefined'&&V)?V:[],pd=hskVocPadMap(bk,no)||{},i,w,t,p;
   for(i=0;i<V0.length;i++){
     w=V0[i]&&V0[i][0];t=w?m[1][w]:null;
-    if(t&&t.length>=2&&+t[1]>+t[0])out.push({w:w,url:m[0],start:+t[0],end:+t[1]});
+    if(t&&t.length>=2&&+t[1]>+t[0]){p=pd[w]||t;out.push({w:w,url:m[0],start:+p[0],end:+p[1]})}
   }
   if(!out.length){
     var ks=Object.keys(m[1]).sort(function(a,b){return m[1][a][0]-m[1][b][0]});
-    for(i=0;i<ks.length;i++){t=m[1][ks[i]];if(t&&t.length>=2&&+t[1]>+t[0])out.push({w:ks[i],url:m[0],start:+t[0],end:+t[1]})}
+    for(i=0;i<ks.length;i++){t=m[1][ks[i]];if(t&&t.length>=2&&+t[1]>+t[0]){p=pd[ks[i]]||t;out.push({w:ks[i],url:m[0],start:+p[0],end:+p[1]})}}
   }
   return out;
 }

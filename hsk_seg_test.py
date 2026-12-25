@@ -360,7 +360,7 @@ def run_label(b, label, vp, shots):
     st = pg.evaluate(STATE)
     rl = pg.evaluate("()=>({strip:[].slice.call(document.querySelectorAll('#sec-text .hskau [data-act=\\\"hsk-rate\\\"]')).map(function(b){return b.textContent}).join(',')})")
     check("속도 토글 1x→1.2x: 버튼 '속도 1.2x' + 재생 playbackRate + 课文 버튼 동기화 (%s)" % label,
-          st["shRate"] == 1.2 and st["hskRate"] == 1.2 and st["rateBtn"] == "속도 1.2x" and rl["strip"] == "1.2x,1.2x,1.2x,1.2x,1.2x", (st, rl))
+          st["shRate"] == 1.2 and st["hskRate"] == 1.2 and st["rateBtn"] == "속도 1.2x" and rl["strip"] == "속도 1.2x,속도 1.2x,속도 1.2x,속도 1.2x,속도 1.2x", (st, rl))
     pg.locator('#sec-text .hskau [data-act="hsk-rate"]').first.click()  # 1.2x -> 0.85x
     pg.wait_for_timeout(200)
     st = pg.evaluate(STATE)
@@ -626,7 +626,7 @@ def run_label(b, label, vp, shots):
     saved = pg.evaluate("()=>({gap:SHAD.gap, rate:SHAD.rate, rep:SHAD.rep, gapT:document.querySelector('#hskTop [data-act=\"aud-gap\"]').textContent, rateT:document.querySelector('#hskTop [data-act=\"aud-rate\"]').textContent, loopP:document.querySelector('#hskTop [data-act=\"aud-loop\"]').getAttribute('aria-pressed'), strip:document.querySelector('#sec-text .hskau [data-act=\"hsk-rate\"]').textContent, stat:(function(){var e=document.getElementById('audStat');return e&&!e.hidden?e.textContent:''})(), statHid:(document.getElementById('audStat')||{}).hidden, tm:(document.getElementById('audTime')||{}).textContent, skMax:(document.getElementById('audSeek')||{}).max})")
     check("텀·속도·전체 반복 설정 새로고침 후 유지 (%s)" % label,
           saved["gap"] == 1 and saved["rate"] == 0.85 and saved["rep"] is True and saved["gapT"] == "텀 1×" and saved["rateT"] == "속도 0.85x"
-          and saved["loopP"] == "true" and saved["strip"] == "0.85x" and saved["stat"] == "" and saved["statHid"] is True and saved["tm"] == "0 / 36" and saved["skMax"] == "35", saved)
+          and saved["loopP"] == "true" and saved["strip"] == "속도 0.85x" and saved["stat"] == "" and saved["statHid"] is True and saved["tm"] == "0 / 36" and saved["skMax"] == "35", saved)
     pg.locator('#hskTop [data-act="aud-loop"]').click(); pg.wait_for_timeout(100)  # rep off
     ensure_gap(pg, 0); ensure_rate(pg, 1)
     wait(pg, "()=>!!(TSMEM.sent&&TSMEM.vocab)", 5000)
@@ -643,6 +643,17 @@ def run_label(b, label, vp, shots):
     w0 = pg.locator("#sec-vocab .row [data-voc]").first
     word0 = w0.get_attribute("data-t")
     vseg = pg.evaluate("(w)=>hskVocSeg(w)", word0)
+    padinfo = pg.evaluate("""()=>{
+      var m=TSMEM.vocab['4a']['1'][1];
+      var its=Object.keys(m).map(function(k){return {w:k,start:m[k][0],end:m[k][1]}}).filter(function(x){return x.end>x.start}).sort(function(a,b){return a.start-b.start});
+      var a=its[0], b=its[1], sa=hskVocSeg(a.w), sb=hskVocSeg(b.w);
+      var l0=hskVocList().filter(function(x){return x.w===a.w})[0]||{};
+      return {wa:a.w, wb:b.w, rawA:a.start, rawAe:a.end, sa:sa.start, sae:sa.end, rawB:b.start, sb:sb.start, l0s:l0.start, l0e:l0.end};
+    }""")
+    check("단어 구간 앞뒤 여유 패딩: 法律 start -0.15·end +0.12, 다음 단어 start -0.15(+이전 끝+0.02 침범 없음), VSH 목록도 동일 (%s)" % label,
+          abs(padinfo["sa"] - (padinfo["rawA"] - 0.15)) < 0.011 and abs(padinfo["sae"] - (padinfo["rawAe"] + 0.12)) < 0.011
+          and abs(padinfo["sb"] - (padinfo["rawB"] - 0.15)) < 0.011 and padinfo["sb"] >= padinfo["rawAe"] + 0.02 - 1e-6
+          and abs(padinfo["l0s"] - padinfo["sa"]) < 0.001 and abs(padinfo["l0e"] - padinfo["sae"]) < 0.001, padinfo)
     w0.click()
     st = wait(pg, "()=>(SEG.on&&SEG.playing&&SEG.kind==='vocab'&&SEG.aud.currentTime>=SEG.start+0.05)?%s:null" % STATE, 4000)
     if shots and st:
@@ -745,7 +756,7 @@ def run_label(b, label, vp, shots):
               sw:document.documentElement.scrollWidth, iw:innerWidth};
     }""")
     check("단어 탭 새 단어 원음: 캡션·서브 안내 줄 제거 + 텀·속도·반복 3버튼 오른쪽 정렬 한 줄 (%s)" % label,
-          vcard["n"] == 3 and vcard["labels"] == ["텀 없음", "1x", "↻ 반복"] and len(set(vcard["ts"])) == 1
+          vcard["n"] == 3 and vcard["labels"] == ["텀 없음", "속도 1x", "↻ 반복"] and len(set(vcard["ts"])) == 1
           and abs(vcard["lastR"] - vcard["ctlR"]) <= 1 and vcard["cap"] == "" and vcard["capHid"] is True
           and vcard["oldSub"] == -1 and vcard["oldCap"] == -1 and vcard["sw"] <= vcard["iw"], vcard)
 
@@ -818,7 +829,7 @@ def run_label(b, label, vp, shots):
     pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').click(); pg.wait_for_timeout(200)
     st = pg.evaluate(STATE)
     check("새 단어 원음 따라 말하기 중 속도 1x→1.2x 반영 (%s)" % label,
-          abs(st["rate"] - 1.2) < 0.01 and abs(st["shRate"] - 1.2) < 0.01 and pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').text_content() == "1.2x", st)
+          abs(st["rate"] - 1.2) < 0.01 and abs(st["shRate"] - 1.2) < 0.01 and pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').text_content() == "속도 1.2x", st)
     pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').click(); pg.wait_for_timeout(100)  # 1.2 -> 0.85
     pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').click(); pg.wait_for_timeout(150)  # 0.85 -> 1
     st = pg.evaluate(STATE)
