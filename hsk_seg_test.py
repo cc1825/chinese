@@ -463,8 +463,11 @@ def run_label(b, label, vp, shots):
     check("문장 진행률 슬라이더 점프(11번째): 그 문장부터 이어 진행 (%s)" % label,
           bool(st) and st["stat"] == "11 / 36 · 재생 중" and st["audTime"] == "11 / 36" and st["audVal"] == "10" and st["shcur"] == 1 and st["btn"] == "⏸ 일시정지", st)
     # 문장 슬라이더 실제 포인터 탭 (가운데 → 15~21번째 문장으로 점프해 이어 진행)
+    pg.wait_for_timeout(900)  # 앞선 문장 따라 말하기 smooth scroll이 끝날 때까지 대기 (라이브 지연 대비)
     pg.evaluate("()=>{var c=document.getElementById('hskTop');window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-100))}")
-    pg.wait_for_timeout(200)
+    pg.wait_for_timeout(300)
+    pg.evaluate("()=>{var c=document.getElementById('hskTop');window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-100))}")
+    pg.wait_for_timeout(250)
     sbox2 = pg.locator('#audSeek').bounding_box()
     if sbox2:
         pg.mouse.click(sbox2["x"] + sbox2["width"] * 0.5, sbox2["y"] + sbox2["height"] / 2)
