@@ -186,16 +186,16 @@ def run():
             page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click(); page.wait_for_timeout(200)
 
             # ---- 4하 20과 + 855ec19 문장 분리 회귀 (4하 11·20과 본문 .sent)
-            sent11 = page.evaluate("()=>({sent:document.querySelectorAll('#sec-text .sent').length, lines:document.querySelectorAll('#sec-text .line').length, au:document.querySelectorAll('#sec-text .hskau').length})")
-            check("855ec19 문장 분리 회귀: 4하11과 본문 .sent (%s)" % label, sent11["sent"] >= 1 and sent11["lines"] >= 10 and sent11["au"] == 5, sent11)
+            sent11 = page.evaluate("()=>({sent:document.querySelectorAll('#sec-text .sent').length, grp:document.querySelectorAll('#sec-text .line.grp').length, lines:document.querySelectorAll('#sec-text .line').length, one:document.querySelectorAll('#sec-text .line .lacts [data-act=\"peek\"]').length, say:document.querySelectorAll('#sec-text .line .lacts [data-act=\"say\"][data-ss]').length, au:document.querySelectorAll('#sec-text .hskau').length})")
+            check("855ec19 문장 분리 회귀: 4하11과 1:1 문장 줄(묶음 0) (%s)" % label, sent11["sent"] == 0 and sent11["grp"] == 0 and sent11["lines"] >= 20 and sent11["one"] == sent11["lines"] and sent11["say"] == sent11["lines"] and sent11["au"] == 5, sent11)
             page.evaluate("gotoChapter('20')")
             page.wait_for_timeout(700)
             v20 = vocab_info(page)
-            sent20 = page.evaluate("()=>({sent:document.querySelectorAll('#sec-text .sent').length})")
+            sent20 = page.evaluate("()=>({sent:document.querySelectorAll('#sec-text .sent').length, grp:document.querySelectorAll('#sec-text .line.grp').length, lines:document.querySelectorAll('#sec-text .line').length})")
             page.locator('#sec-vocab .hskau [data-act="hsk-play"]').click(); page.wait_for_timeout(1300)
             s20 = page.evaluate("()=>{var a=HSKP.aud;return {src:a.getAttribute('data-src'), paused:a.paused, ct:a.currentTime, dur:a.duration}}")
             check("4하20과 새 단어 원음 (20-voc.mp3) + 문장 분리 (%s)" % label,
-                  v20["au"] == 1 and v20["dur"] == "1:09" and "hsk4b/20-voc.mp3" in (s20["src"] or "") and s20["paused"] is False and s20["dur"] > 60 and sent20["sent"] >= 5, (v20, s20, sent20))
+                  v20["au"] == 1 and v20["dur"] == "1:09" and "hsk4b/20-voc.mp3" in (s20["src"] or "") and s20["paused"] is False and s20["dur"] > 60 and sent20["sent"] == 0 and sent20["grp"] == 0 and sent20["lines"] >= 20, (v20, s20, sent20))
             page.evaluate("HSKP.aud.pause()")
             page.evaluate("renderHsk4()"); page.wait_for_timeout(200)
 

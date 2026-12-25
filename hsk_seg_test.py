@@ -195,36 +195,132 @@ def run_label(b, label, vp, shots):
     ov = overflow(pg)
     check("4상1과 가로 넘침 0 (%s)" % label, ov[0] <= ov[1], ov)
 
-    # ---- 한 줄 슬림 [뜻][▶][↻] 배치·동일 크기·우측 끝 일직선 ----
+    # ---- B안 문장 레이아웃: 중국어·병음 전폭 + 문장 아래 좌우 분리 버튼 줄([뜻] 왼쪽 · [▶][↻] 오른쪽) ----
     align = pg.evaluate("""()=>{
       var sels=[].slice.call(document.querySelectorAll('#sec-text .tlines [data-sel]'));
-      var say={}, lp={}, peek={}, sizes={}, sameRow=0, contN=0, contOk=0;
-      function rr(el){var r=el.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,w:r.width,h:r.height}}
+      var say={}, lp={}, peekL={}, sizes={}, sameRow=0, contN=0, contCol=0;
+      function rr(el){var r=el.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,w:r.width,h:r.height}}
+      var zl={}, aL={};
       sels.forEach(function(el){
         var a=el.querySelector('[data-act="say"][data-ss]'), l=el.querySelector('[data-act="sloop"]'), p=el.querySelector('.lacts [data-act="peek"]');
-        var ar=rr(a), lr=rr(l), pr=p?rr(p):null;
+        var z=el.querySelector('.z'), py=el.querySelector('.py'), acts=el.querySelector('.lacts');
+        var ar=rr(a), lr=rr(l), pr=p?rr(p):null, zr=rr(z), pyr=rr(py), acr=rr(acts);
         say[Math.round(ar.r)]=1; lp[Math.round(lr.r)]=1;
-        if(pr)peek[Math.round(pr.r)]=1;
+        if(pr)peekL[Math.round(pr.l)]=1;
         [ar,lr].concat(pr?[pr]:[]).forEach(function(r){sizes[Math.round(r.w)+'x'+Math.round(r.h)]=1});
         var topMin=Math.min(ar.t,lr.t,pr?pr.t:ar.t), topMax=Math.max(ar.t,lr.t,pr?pr.t:ar.t);
         if(topMax-topMin<=1 && Math.abs(ar.t-lr.t)<=1 && (!pr||Math.abs(pr.t-ar.t)<=1))sameRow++;
-        if(el.classList.contains('cont')){contN++; if(Math.round(lr.r)===Math.round(ar.r)+34||Math.round(lr.r)===Math.round(lr.r))contOk++;}
+        zl[Math.round(zr.l)]=1; aL[Math.round(acr.l)+'-'+Math.round(acr.r)]=1;
+        if(el.classList.contains('cont')){
+          contN++;
+          if(!el.querySelector('.lsp') && !el.querySelector('.sp')) contCol++;
+        }
       });
       var zs=sels.map(function(el){return Math.round(el.querySelector('.z').getBoundingClientRect().width)});
       var lr=[].slice.call(document.querySelectorAll('#sec-text .tlines [data-sel] [data-act="sloop"]')).map(function(x){return Math.round(x.getBoundingClientRect().right)});
-      return {n:sels.length, say:Object.keys(say), lp:Object.keys(lp), peek:Object.keys(peek), sizes:Object.keys(sizes), sameRow:sameRow,
-              contN:contN, contOk:contOk, zmin:Math.min.apply(null,zs), zmax:Math.max.apply(null,zs), lpMin:Math.min.apply(null,lr), lpMax:Math.max.apply(null,lr)};
+      var contL=[].slice.call(document.querySelectorAll('#sec-text .tlines .line.cont .z')).map(function(x){return Math.round(x.getBoundingClientRect().left)});
+      var nonCont=[].slice.call(document.querySelectorAll('#sec-text .tlines .line:not(.cont)'));
+      var spkOk=0;
+      nonCont.forEach(function(el){var s=el.querySelector('.lsp .sp'), z=el.querySelector('.z'); if(s && s.getBoundingClientRect().bottom-0.5<=z.getBoundingClientRect().top && Math.round(s.getBoundingClientRect().left)===Math.round(z.getBoundingClientRect().left))spkOk++;});
+      var acTopOk=0; sels.forEach(function(el){var ac=el.querySelector('.lacts').getBoundingClientRect(), py=el.querySelector('.py').getBoundingClientRect(); if(ac.top>=py.bottom-0.5)acTopOk++});
+      var pk = sels[0]?sels[0].querySelector('.lacts [data-act="peek"]').getBoundingClientRect():null;
+      var ar0 = sels[0]?sels[0].querySelector('[data-act="say"]').getBoundingClientRect():null;
+      var z0 = sels[0]?sels[0].querySelector('.z').getBoundingClientRect():null;
+      var py0 = sels[0]?sels[0].querySelector('.py').getBoundingClientRect():null;
+      var zR = z0?Math.round(z0.right):null, pyR = py0?Math.round(py0.right):null;
+      return {n:sels.length, say:Object.keys(say), lp:Object.keys(lp), peekL:Object.keys(peekL), sizes:Object.keys(sizes), sameRow:sameRow,
+              contN:contN, contCol:contCol, zmin:Math.min.apply(null,zs), zmax:Math.max.apply(null,zs), lpMin:Math.min.apply(null,lr), lpMax:Math.max.apply(null,lr),
+              zLs:Object.keys(zl), pyR:pyR, zR:zR, acts:Object.keys(aL), spkOk:spkOk, nonCont:nonCont.length, acTopOk:acTopOk,
+              peekLeft: pk?Math.round(pk.left):null, peekRight: pk?Math.round(pk.right):null, sayLeft: ar0?Math.round(ar0.left):null,
+              contLeftMin:Math.min.apply(null,contL), contLeftMax:Math.max.apply(null,contL)};
     }""")
     check("문장 [뜻][▶][↻] 같은 크기(30×30)·한 줄 배치 + 우측 끝(↻) 전 줄 일직선 (%s)" % label,
           align["n"] == 36 and align["sizes"] == ["30x30"] and align["sameRow"] == align["n"]
-          and len(align["say"]) == 1 and len(align["lp"]) == 1 and len(align["peek"]) == 1
-          and align["contN"] > 0 and align["contOk"] == align["contN"] and align["lpMax"] - align["lpMin"] <= 1, align)
-    check("390 모바일 중국어 텍스트 폭 확보 (z>=200px) (%s)" % label, align["zmin"] >= (200 if vp["width"] < 500 else 500), align)
+          and len(align["say"]) == 1 and len(align["lp"]) == 1 and len(align["peekL"]) == 1
+          and align["contN"] > 0 and align["lpMax"] - align["lpMin"] <= 1, align)
+    check("B안 좌우 분리 버튼 줄: [뜻] 왼쪽 끝(중국어 왼쪽선 일치) + [▶][↻] 오른쪽 끝 · 병음 바로 아래 (%s)" % label,
+          align["peekLeft"] == int(align["zLs"][0]) and len(align["zLs"]) == 1 and align["peekRight"] < align["sayLeft"]
+          and align["lpMax"] == align["zR"] and align["acts"] == ["%d-%d" % (align["peekLeft"], align["zR"])]
+          and align["acTopOk"] == align["n"], align)
+    check("B안 중국어·병음 전폭(390: 324±8px / 데스크톱: 600px↑), 좌우 끝 일치 (%s)" % label,
+          align["zmin"] >= (316 if vp["width"] < 500 else 600) and align["zmin"] == align["zmax"]
+          and align["pyR"] == align["zR"], align)
+    check("화자 있는 줄만 위에 .sp 표시 + .line.cont는 빈 화자 없이 문장부터 왼쪽 일직선 (%s)" % label,
+          align["spkOk"] == align["nonCont"] and align["contCol"] == align["contN"]
+          and align["contLeftMin"] == align["contLeftMax"] == int(align["zLs"][0]), align)
 
     if shots:
         pg.evaluate("()=>{var c=document.getElementById('hskTop');window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-100));}")
         pg.wait_for_timeout(300)
         pg.screenshot(path=os.path.join(DL, "chinese_slim_btns_4a1.png"))
+
+    # ---- 상단 카드 하단 옵션 버튼 오른쪽 정렬 ----
+    topalign = pg.evaluate("""()=>{
+      var ctl=document.querySelector('#hskTop .hskctl');
+      var r=ctl.getBoundingClientRect(), btns=[].slice.call(ctl.querySelectorAll('.btn'));
+      var card=document.getElementById('hskTopCard').getBoundingClientRect();
+      var bs=btns.map(function(b){var q=b.getBoundingClientRect();return {l:Math.round(q.left),r:Math.round(q.right),t:Math.round(q.top)}});
+      var cs=getComputedStyle(ctl);
+      return {jc:cs.justifyContent, r:Math.round(r.right), l:Math.round(r.left), bs:bs, cardR:Math.round(card.right), cardL:Math.round(card.left), n:btns.length};
+    }""")
+    check("상단 교재 원음 듣기 카드: 하단 옵션 버튼 3개 오른쪽 정렬(justify-content:flex-end) + 한 줄 + 오른쪽 끝 일치 (%s)" % label,
+          topalign["jc"] == "flex-end" and topalign["n"] == 3
+          and abs(topalign["bs"][-1]["r"] - topalign["r"]) <= 1
+          and topalign["bs"][0]["t"] == topalign["bs"][1]["t"] == topalign["bs"][2]["t"]
+          and topalign["bs"][2]["r"] - topalign["bs"][0]["l"] < topalign["r"] - topalign["l"], topalign)
+
+    # ---- 각 课文 카드: 텀 토글 버튼 + 오른쪽 정렬 한 줄 ----
+    strip = pg.evaluate("""()=>{
+      var cs=[].slice.call(document.querySelectorAll('#sec-text .hskau[data-hsk-i]'));
+      return cs.map(function(c){
+        var g=c.querySelector('[data-act="hsk-gap"]'), btns=[].slice.call(c.querySelectorAll('.hskfoot .hskctl2 .btn'));
+        var ctl=c.querySelector('.hskfoot .hskctl2'), cr=ctl?ctl.getBoundingClientRect():null;
+        return {i:c.getAttribute('data-hsk-i'), gap:g?g.textContent:null, n:btns.length,
+                bs:btns.map(function(b){return {t:Math.round(b.getBoundingClientRect().top), r:Math.round(b.getBoundingClientRect().right), l:Math.round(b.getBoundingClientRect().left)}}),
+                ctlR:cr?Math.round(cr.right):null};
+      });
+    }""")
+    check("각 课文 카드에 텀 토글(텀 없음) + 속도 + ↻ 반복 3버튼, 오른쪽 정렬 한 줄 (%s)" % label,
+          len(strip) == 5 and all(x["gap"] == "텀 없음" and x["n"] == 3 for x in strip)
+          and all(len(set(b["t"] for b in x["bs"])) == 1 and abs(x["bs"][-1]["r"] - x["ctlR"]) <= 1 for x in strip), strip)
+    gseq = []
+    for _ in range(4):
+        pg.locator('#sec-text .hskau[data-hsk-i] [data-act="hsk-gap"]').first.click(); pg.wait_for_timeout(120)
+        gseq.append(pg.evaluate("()=>({g:SHAD.gap, s:document.querySelector('#sec-text .hskau [data-act=\\\"hsk-gap\\\"]').textContent, t:document.querySelector('#hskTop [data-act=\\\"aud-gap\\\"]').textContent, p:document.querySelector('#sec-text .hskau [data-act=\\\"hsk-gap\\\"]').getAttribute('aria-pressed')})"))
+    check("课文 텀 토글 순환: 없음→1×→1.5×→2×→없음 + 상단 텀 버튼 동기화 (%s)" % label,
+          [x["g"] for x in gseq] == [1, 1.5, 2, 0] and [x["s"] for x in gseq] == ["텀 1×", "텀 1.5×", "텀 2×", "텀 없음"]
+          and [x["t"] for x in gseq] == ["텀 1×", "텀 1.5×", "텀 2×", "텀 없음"]
+          and [x["p"] for x in gseq] == ["true", "true", "true", "false"], gseq)
+
+    # ---- 课文 텀 1× + 그 课文 ▶ 전체 듣기 → 그 课文 문장만 따라 말하기 / 텀 없음 → 연속 원음 ----
+    pg.locator('#sec-text .hskau[data-hsk-i] [data-act="hsk-gap"]').first.click(); pg.wait_for_timeout(120)  # 0 -> 1
+    n_ti0 = pg.evaluate("()=>hskSentListTi(0).length")
+    pg.locator('#sec-text .hskau[data-hsk-i="0"] [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(SHAD.on&&SEG.on&&SEG.kind==='shadow'&&SEG.playing&&SEG.aud.currentTime>=SEG.start+0.05)?%s:null" % STATE, 6000)
+    sti = pg.evaluate("()=>({ti:SHAD.ti, len:SHAD.list?SHAD.list.length:0, allLen:hskSentList().length, btn:document.querySelector('#sec-text .hskau[data-hsk-i=\\\"0\\\"] [data-act=\\\"hsk-play\\\"]').textContent, ti1btn:document.querySelector('#sec-text .hskau[data-hsk-i=\\\"1\\\"] [data-act=\\\"hsk-play\\\"]').textContent, shcur:document.querySelectorAll('.shcur').length, shsel:(document.querySelector('.shcur')||{getAttribute:function(){return ''}}).getAttribute('data-sel')})")
+    check("课文 카드 텀 1× ▶ 전체 듣기: 그 课文 문장만(0-1..) 따라 말하기 시작 (%s)" % label,
+          bool(st) and sti["ti"] == 0 and sti["len"] == n_ti0 and sti["len"] < sti["allLen"] and sti["shcur"] == 1 and sti["shsel"].startswith("0-")
+          and st["stat"] == "1 / %d · 재생 중" % n_ti0 and sti["btn"] == "⏸ 일시정지" and sti["ti1btn"] == "▶ 전체 듣기"
+          and "hsk4a/01-1.mp3" in (st["src"] or ""), (st, sti, n_ti0))
+    pg.locator('#sec-text .hskau[data-hsk-i="0"] [data-act="hsk-play"]').click()
+    stp = wait(pg, "()=>SHAD.paused?%s:null" % STATE, 3000)
+    check("课文 텀 따라 말하기 일시정지: 상단 버튼 '▶ 이 과 전체 듣기' + 상태 '일시정지 · 1 / %d' (%s)" % (n_ti0, label),
+          bool(stp) and stp["shadOn"] and stp["btn"] == "▶ 이 과 전체 듣기" and ("일시정지" in stp["stat"])
+          and pg.locator('#sec-text .hskau[data-hsk-i="0"] [data-act="hsk-play"]').text_content() == "▶ 전체 듣기", stp)
+    pg.locator('#sec-text .hskau[data-hsk-i="0"] [data-act="hsk-play"]').click()
+    str_ = wait(pg, "()=>(SHAD.on&&!SHAD.paused&&SEG.on&&SEG.kind==='shadow'&&SEG.playing)?%s:null" % STATE, 5000)
+    check("课文 텀 따라 말하기 다시 누르면 이어 재생 (%s)" % label,
+          bool(str_) and str_["shadOn"] and str_["stat"].endswith("/ %d · 재생 중" % n_ti0)
+          and pg.locator('#sec-text .hskau[data-hsk-i="0"] [data-act="hsk-play"]').text_content() == "⏸ 일시정지", str_)
+    reset_audio(pg)
+    pg.locator('#sec-text .hskau[data-hsk-i] [data-act="hsk-gap"]').first.click(); pg.wait_for_timeout(120)  # 1 -> 1.5
+    pg.locator('#sec-text .hskau[data-hsk-i] [data-act="hsk-gap"]').first.click(); pg.wait_for_timeout(120)  # 1.5 -> 2
+    pg.locator('#sec-text .hskau[data-hsk-i] [data-act="hsk-gap"]').first.click(); pg.wait_for_timeout(120)  # 2 -> 0
+    pg.locator('#sec-text .hskau[data-hsk-i="0"] [data-act="hsk-play"]').click()
+    stc = wait(pg, "()=>(HSKP.aud&&!HSKP.aud.paused&&HSKP.idx===0&&HSKP.aud.currentTime>0.2)?%s:null" % STATE, 5000)
+    check("텀 없음 + 课文 ▶ 전체 듣기: 기존 연속 원음 재생(쉘도잉 아님) (%s)" % label,
+          bool(stc) and stc["hskQ"] is False and stc["shadOn"] is False and "hsk4a/01-1.mp3" in (stc["hskSrc"] or ""), stc)
+    reset_audio(pg); ensure_gap(pg, 0); ensure_rate(pg, 1); ensure_loop(pg, False)
 
     # ---- 텀 없음: 전체 듣기 → 일시정지 → 이어 재생 + 속도 순환·동기화 ----
     pg.locator('[data-act="hsk-all"]').click()
