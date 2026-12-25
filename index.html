@@ -18,7 +18,7 @@
 :root{
   --bg:#F3F5FA; --surface:#FFFFFF; --ink:#161E36; --muted:#586080; --line:#D9E0EE;
   --accent:#1D4ED8; --accent-ink:#FFFFFF; --accent-soft:#E8F0FE;
-  --wline:#DFE5F1; --swdel:#5B6478;
+  --wline:#DFE5F1; --wblue:#2563EB; --wgray:#9AA3B5; --swdel:#5B6478;
   --ok:#17704D; --ok-bg:#E1F4EB; --bad:#B42318; --bad-bg:#FCE9E7;
   --font-zh:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
   --font-ui:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
@@ -26,12 +26,12 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0F1524; --surface:#18213A; --ink:#E9EDF9; --muted:#9BA6C4; --line:#2A3350;
   --accent:#60A5FA; --accent-ink:#0B1528; --accent-soft:#1E2E4D;
-  --wline:#3B4560; --swdel:#3A4460;
+  --wline:#3B4560; --wblue:#60A5FA; --wgray:#64748B; --swdel:#3A4460;
   --ok:#6BD4A5; --ok-bg:#16332A; --bad:#F4887D; --bad-bg:#3B1E1B; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0F1524; --surface:#18213A; --ink:#E9EDF9; --muted:#9BA6C4; --line:#2A3350;
   --accent:#60A5FA; --accent-ink:#0B1528; --accent-soft:#1E2E4D;
-  --wline:#3B4560; --swdel:#3A4460;
+  --wline:#3B4560; --wblue:#60A5FA; --wgray:#64748B; --swdel:#3A4460;
   --ok:#6BD4A5; --ok-bg:#16332A; --bad:#F4887D; --bad-bg:#3B1E1B; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -132,8 +132,8 @@ table.list td.z{font-family:var(--font-zh);font-weight:700;font-size:16px;white-
 .chl a{color:var(--accent);font-weight:700;text-decoration:none}
 .sp{font-size:12px;color:var(--muted)}
 .line .z{font-family:var(--font-zh);font-size:19px;line-height:2}
-.w{border-bottom:1.5px dotted var(--wline);cursor:pointer;padding:2px 0;border-radius:3px}
-.w.unk{border-bottom:1.5px dashed var(--muted)}
+.w{border-bottom:1.5px dotted var(--wblue);cursor:pointer;padding:2px 0;border-radius:3px}
+.w.unk{border-bottom:1.5px dashed var(--wgray)}
 .w.on{background:var(--accent-soft)}
 .line .k{display:none;color:var(--muted);font-size:14px;padding-top:6px}
 .show-ko .line .k,.line.peek .k{display:block}
@@ -193,7 +193,8 @@ table.cmp th{background:var(--bg)}
 /* quiz pinyin · meaning toggles */
 .qtog{margin:0}
 .qpy{font-family:var(--font-ui);color:var(--muted);font-size:13px;line-height:1.55;margin-top:-5px;overflow-wrap:anywhere}
-.q .qt .w{border-bottom:1.5px dotted var(--wline)}
+.q .qt .w{border-bottom:1.5px dotted var(--wblue)}
+.q .qt .w.unk{border-bottom:1.5px dashed var(--wgray)}
 .q .qt.ko .w{font-family:var(--font-zh)}
 .qgloss{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:-4px;overflow-wrap:anywhere}
 .qgloss .gi{white-space:normal}
@@ -232,19 +233,24 @@ details.sample .z{font-family:var(--font-zh);margin-top:4px}
 .pp-seek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--accent)}
 body.podbar-on #view{padding-bottom:104px}
 /* ===== HSK 교재 원음 플레이어 ===== */
-.hskau{display:grid;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 10px}
+.hskau{display:grid;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:2px 0 10px}
 .hskrow{display:flex;align-items:center;gap:8px}
 .hskrow .pp-time{min-width:34px}
 .hsk-bigplay{flex:0 0 auto;white-space:nowrap;font-weight:700}
 .hsk-strip .hsk-bigplay,.hsktcard .hsk-bigplay{min-height:32px;padding:4px 8px;font-size:12.5px}
 .hskau .btn[aria-pressed="true"],.hsktcard .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
-.hskfoot{display:flex;flex-direction:column;align-items:stretch;gap:6px}
-.hskfoot .hskctl2{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap}
+.hskfoot{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.hskfoot .hskerr{flex:1 1 auto;min-width:0;text-align:left;color:var(--bad);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hskfoot .hskctl2{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:nowrap;min-width:0}
 .hskfoot .hskctl2 .btn{min-height:30px;padding:3px 8px;font-size:12.5px;line-height:1.2;white-space:nowrap}
-.hsktcard{display:grid;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:2px}
+.hsktcard{display:grid;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:2px}
 .hsktcard .hskrow{gap:6px}
 .hsktcard #audTime{min-width:0;flex:0 0 auto;white-space:nowrap;font-size:12px;font-variant-numeric:tabular-nums}
-.hsktcard .shadstat{flex:0 0 auto;text-align:left;max-width:100%;font-size:12px}
+.hsktop{padding:12px 14px}
+.hsktop .hsktitle{justify-content:space-between;flex-wrap:nowrap;gap:8px}
+.hsktop .hsktitle h2{margin:0;flex:0 0 auto}
+.hsktop .hsktitle .hsktmeta{flex:1 1 auto;min-width:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.hsktop .hsktitle .shadstat{flex:1 1 40px;font-size:12.5px}
 .hsktcard .hskctl{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
 .hsktcard .hskctl .btn{min-height:30px;padding:3px 8px;font-size:12.5px;line-height:1.2;white-space:nowrap}
 .hsk-seek,.aud-seek{min-width:0;width:0;flex:1 1 0}
@@ -1363,7 +1369,7 @@ function sVocab(){
   var ids=[];V.forEach(function(_,i){if(deckMode==='all'||S.known[i+1]!==1)ids.push(i+1)});
   var unsure=V.filter(function(_,i){return S.known[i+1]!==1}).length;
   var h='<div><h2>단어 '+V.length+'개</h2><p class="lead">카드를 탭하면 뒤집혀요. 알면 “알아요”, 헷갈리면 “다시 볼래요”.</p></div>';
-  if(hskVocUrl())h+='<div class="card" style="display:grid;gap:8px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">새 단어 원음</h2><span class="small muted">교재 生词 낭독</span></div>'+hskStripHtml(-1,'새 단어 원어민 녹음 · HSK 标准教程')+'</div>';
+  if(hskVocUrl())h+='<div class="card hsktop" style="display:grid;gap:8px"><div class="row hsktitle"><h2>새 단어 원음</h2><span class="small muted shadstat" id="vocStat" hidden></span></div>'+hskStripHtml(-1)+'</div>';
   h+='<div class="row"><button class="chip" aria-pressed="'+(deckMode==='unsure')+'" data-act="deck" data-m="unsure">아직 모르는 것 ('+unsure+')</button><button class="chip" aria-pressed="'+(deckMode==='all')+'" data-act="deck" data-m="all">전체 ('+V.length+')</button></div>';
   if(!ids.length){h+='<div class="card empty">모든 단어를 알아요로 표시했어요 🎉<br>“전체”로 바꿔서 복습할 수 있어요.</div>'}
   else{
@@ -1450,7 +1456,7 @@ function sRev(){
 var SEC={vocab:sVocab,text:sText,gram:sGram,ex:sEx,spk:sSpk,cul:sCul,rev:sRev};
 function renderSec(n){
   var el=document.getElementById('sec-'+n);if(!el)return;
-  if(n==='text'||n==='vocab'){try{if(SHAD.on)shadStop()}catch(e){}try{if(SEG.on)segStop()}catch(e){}try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}}
+  if(n==='text'||n==='vocab'){try{if(window.VSH&&VSH.on)vshStop()}catch(e){}try{if(SHAD.on)shadStop()}catch(e){}try{if(SEG.on)segStop()}catch(e){}try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}}
   el.innerHTML=SEC[n]();
   if(n==='spk')updateStruct();
   if(n==='text'||n==='vocab')try{hskPaint()}catch(e){}
@@ -1477,6 +1483,7 @@ function paintTabs(active){
  var s=document.getElementById('secnav');if(s){s.hidden=true;s.innerHTML=''}
 }
 function setTab(t){
+ try{if(window.VSH&&VSH.on)vshStop()}catch(e){}
  try{if(SHAD.on)shadStop()}catch(e){}
  try{if(SEG.on)segStop()}catch(e){}
  try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}
@@ -2599,17 +2606,19 @@ function hskAudEl(){
  return HSKP.aud;
 }
 function hskStop(){
+ if(window.VSH&&VSH.on)try{vshStop()}catch(e){}
  if(window.SEG&&SEG.on)try{segStop()}catch(e){}
  if(window.SLOOP&&SLOOP.on)try{sloopStop()}catch(e){}
  if(window.SHAD&&SHAD.on)try{shadStop()}catch(e){}
  HSKP.seekTok++;
  if(HSKP.aud){try{HSKP.aud.pause()}catch(e){};try{HSKP.aud.currentTime=0}catch(e){};HSKP.aud.removeAttribute('data-src')}
  HSKP.key='';HSKP.idx=-1;HSKP.queue=false;HSKP.err='';HSKP.drag=-2;
+ try{hskPaint()}catch(e){}
 }
 function hskLoad(i,play){
  var url=hskPathAt(i);if(!url)return null;
  HSKP.seekTok++;
- if(play){try{if(window.SHAD&&SHAD.on)shadStop()}catch(e){};try{if(window.SEG&&SEG.on)segStop()}catch(e){};try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}}
+ if(play){try{if(window.VSH&&VSH.on)vshStop()}catch(e){};try{if(window.SHAD&&SHAD.on)shadStop()}catch(e){};try{if(window.SEG&&SEG.on)segStop()}catch(e){};try{if(window.SLOOP&&SLOOP.on)sloopStop()}catch(e){}}
  var a=hskAudEl(),ck=hskCurKey();
  if(HSKP.key!==ck||HSKP.idx!==i||a.getAttribute('data-src')!==url){
    HSKP.key=ck;HSKP.idx=i;HSKP.err='';
@@ -2639,8 +2648,26 @@ function hskPlayOrPause(i){
    shadStart(false,0,i);
    hskPaint();audPaint();return;
  }
+ if(i<0&&SHAD.gap>0){
+   /* 새 단어 원음 카드 텀 선택 시: 이 과의 새 단어들을 타임스탬프 순서대로 따라 말하기 */
+   if(window.VSH&&VSH.on&&VSH.key===ck){
+     if(VSH.paused)vshResume();else vshPause();
+     hskPaint();return;
+   }
+   if(hskVocList().length){
+     if(window.SEG&&SEG.on)segStop();
+     if(window.SLOOP&&SLOOP.on)sloopStop();
+     if(window.SHAD&&SHAD.on)shadStop();
+     if(a&&a.getAttribute('data-src')&&!a.paused){try{a.pause()}catch(e){}}
+     HSKP.queue=false;
+     vshStart(0);
+     hskPaint();return;
+   }
+   /* 단어 타임스탬프가 없으면 기존 연속 재생으로 폴백 */
+ }
  var active=(HSKP.key===ck&&HSKP.idx===i&&a.getAttribute('data-src'));
  if(active){
+   if(window.VSH&&VSH.on)vshStop();
    if(window.SHAD&&SHAD.on)shadStop();
    if(window.SEG&&SEG.on)segStop();
    if(window.SLOOP&&SLOOP.on)sloopStop();
@@ -2651,6 +2678,7 @@ function hskPlayOrPause(i){
    var pr=a.play();if(pr&&pr.catch)pr.catch(function(){HSKP.err='재생을 시작하지 못했어요. 버튼을 한 번 더 눌러 주세요.';hskPaint()});
    hskPaint();return;
  }
+ if(window.VSH&&VSH.on)vshStop();
  if(window.SHAD&&SHAD.on)shadStop();
  if(window.SEG&&SEG.on)segStop();
  if(window.SLOOP&&SLOOP.on)sloopStop();
@@ -2660,12 +2688,14 @@ function hskPlayOrPause(i){
 function hskPlayAll(){
  var list=hskAudible();
  if(!list.length){if(window.shadStart)shadStart(true);return}
+ if(window.VSH&&VSH.on)vshStop();
  if(window.SHAD&&SHAD.on)shadStop();
  if(window.SEG&&SEG.on)segStop();
  if(window.SLOOP&&SLOOP.on)sloopStop();
  var a=hskAudEl(),ck=hskCurKey();
  var active=(HSKP.key===ck&&HSKP.queue&&HSKP.idx>=0&&a.getAttribute('data-src'));
  if(active){
+   if(window.VSH&&VSH.on)vshStop();
    if(!a.paused&&!a.ended){a.pause();hskPaint();return}
    if(a.ended||(isFinite(a.duration)&&a.duration>0&&a.currentTime>=a.duration-0.05)){
      HSKP.queue=true;HSKP.seekTok++;
@@ -2687,6 +2717,7 @@ function hskPlayAll(){
 /* iOS Safari 시크 패턴(일시정지→시크→seeked 확인→재생)으로 특정 트랙·시점부터 재생 */
 function hskSeekPlay(i,t,queue){
  var url=hskPathAt(i);if(!url)return;
+ if(window.VSH&&VSH.on)vshStop();
  if(window.SHAD&&SHAD.on)shadStop();
  if(window.SEG&&SEG.on)segStop();
  if(window.SLOOP&&SLOOP.on)sloopStop();
@@ -2761,14 +2792,16 @@ function hskPaint(){
  var a=HSKP.aud,ck=hskCurKey();
  var active=!!a&&HSKP.key===ck&&HSKP.idx>=-1&&a.getAttribute('data-src');
  var playing=active&&!a.paused&&!a.ended;
+ var vshOn=!!(typeof VSH!=='undefined'&&VSH.on&&VSH.key===ck);
  document.querySelectorAll('[data-hsk-i]').forEach(function(el){
    var i=+el.getAttribute('data-hsk-i');
-   var on=active&&HSKP.idx===i;
+   var vOn=vshOn&&i===-1;
+   var on=!vOn&&active&&HSKP.idx===i;
    var shOn=SHAD.on&&SHAD.ti!==null&&SHAD.ti===i;
    var b=el.querySelector('[data-act="hsk-play"]');
-   if(b){var bp=(on&&playing)||(shOn&&!SHAD.paused);b.textContent=bp?'⏸ 일시정지':'▶ 전체 듣기';b.setAttribute('aria-label',bp?'일시정지':'원음 전체 듣기');b.setAttribute('aria-pressed',bp?'true':'false')}
-   var d=(on&&isFinite(a.duration)&&a.duration>0)?a.duration:(hskDurAt(i)||0);
-   var c=on?(a.currentTime||0):0;
+   if(b){var bp=(on&&playing)||(vOn&&!VSH.paused)||(shOn&&!SHAD.paused);b.textContent=bp?'⏸ 일시정지':'▶ 전체 듣기';b.setAttribute('aria-label',bp?'일시정지':'원음 전체 듣기');b.setAttribute('aria-pressed',bp?'true':'false')}
+   var d=vOn?(hskDurAt(i)||0):((on&&isFinite(a.duration)&&a.duration>0)?a.duration:(hskDurAt(i)||0));
+   var c=vOn?vshCurTime():(on?(a.currentTime||0):0);
    var cur=el.querySelector('[data-hsk-cur]'),dur=el.querySelector('[data-hsk-dur]');
    if(cur&&HSKP.drag!==i)cur.textContent=podFmt(c);
    if(dur)dur.textContent=d?podFmt(d):(hskDurAt(i)?podFmt(hskDurAt(i)):'--:--');
@@ -2782,8 +2815,10 @@ function hskPaint(){
      }
    }
    var cap=el.querySelector('[data-hsk-cap]');
-   if(cap)cap.textContent=(on&&HSKP.err)?HSKP.err:(el.getAttribute('data-hsk-capdef')||'교재 원어민 녹음 · HSK 标准教程');
+   if(cap){var er=(on&&HSKP.err)?HSKP.err:'';cap.textContent=er;cap.hidden=!er;}
  });
+ var vs=document.getElementById('vocStat');
+ if(vs){var vt=vshOn?(VSH.stat||''):'';vs.textContent=vt;vs.hidden=!vt;vs.classList.toggle('on',!!vt&&!VSH.paused);}
  var ab=document.querySelector('[data-act="hsk-all"]');
  if(ab)audPaint();
  document.querySelectorAll('[data-act="hsk-gap"]').forEach(function(b){b.textContent=audGapLabel();b.setAttribute('aria-pressed',SHAD.gap>0?'true':'false')});
@@ -2806,6 +2841,7 @@ function hskClick(a,el,d){
    var gs=[0,1,1.5,2],ix=gs.indexOf(SHAD.gap);if(ix<0)ix=0;
    SHAD.gap=gs[(ix+1)%gs.length];audSave();
    if(SHAD.on)shadStop();
+   if(window.VSH&&VSH.on)vshStop();
    if(HSKP.aud&&HSKP.key===hskCurKey()&&HSKP.aud.getAttribute('data-src')){try{HSKP.aud.pause()}catch(e){}}
    hskPaint();audPaint();return;
  }
@@ -2817,7 +2853,7 @@ function hskSeekPreview(el){
  var box=el.closest('[data-hsk-i]');
  if(box){var cur=box.querySelector('[data-hsk-cur]');if(cur)cur.textContent=podFmt(v)}
  var a=HSKP.aud,ck=hskCurKey();
- if(a&&HSKP.key===ck&&HSKP.idx===hi&&a.getAttribute('data-src')){try{a.currentTime=v}catch(e){}}
+ if(!(window.VSH&&VSH.on)&&a&&HSKP.key===ck&&HSKP.idx===hi&&a.getAttribute('data-src')){try{a.currentTime=v}catch(e){}}
  return v;
 }
 function hskSeekCommit(el){
@@ -2826,6 +2862,16 @@ function hskSeekCommit(el){
  var v=(+el.value)/10;
  HSKP.drag=-2;
  var a=HSKP.aud,ck=hskCurKey();
+ if(hi===-1&&(window.VSH&&VSH.on&&VSH.key===ck)){
+   var list=VSH.list||[],k=0;
+   for(var j=0;j<list.length;j++){if(v>=list[j].start-0.05)k=j;else break}
+   vshJumpTo(k);hskPaint();return;
+ }
+ if(hi===-1&&SHAD.gap>0&&hskVocList().length){
+   var vl=hskVocList(),vk=0;
+   for(var j2=0;j2<vl.length;j2++){if(v>=vl[j2].start-0.05)vk=j2;else break}
+   vshStart(vk);hskPaint();return;
+ }
  var active=!!(a&&HSKP.key===ck&&HSKP.idx===hi&&a.getAttribute('data-src'));
  if(active){
    try{a.currentTime=v}catch(e){}
@@ -2838,20 +2884,19 @@ function hskSeekCommit(el){
    hskSeekPlay(hi,v,false);
  }
 }
-function hskStripHtml(i,cap){
+function hskStripHtml(i){
  var url=hskPathAt(i);
  if(!url)return '<div class="hskna">이 본문은 교재 원음이 없어 문장 ▶ 가 기기 음성(TTS)으로 읽어요.</div>';
- cap=cap||'교재 원어민 녹음 · HSK 标准教程';
  var d0=hskDurAt(i)||0,mx0=Math.max(1,Math.round(d0*10));
- return '<div class="hskau hsk-strip" data-hsk-i="'+i+'" data-hsk-capdef="'+esc(cap)+'">'
+ return '<div class="hskau hsk-strip" data-hsk-i="'+i+'">'
   +'<div class="hskrow">'
   +'<button class="btn sm hsk-bigplay" data-act="hsk-play" data-i="'+i+'" aria-label="원음 전체 듣기">▶ 전체 듣기</button>'
   +'<span class="pp-time" data-hsk-cur>0:00</span>'
   +'<input class="pp-seek hsk-seek" data-hsk-seek="'+i+'" type="range" min="0" max="'+mx0+'" value="0" step="1" aria-label="원음 재생 위치">'
   +'<span class="pp-time" data-hsk-dur>'+podFmt(d0)+'</span>'
   +'</div>'
-  +'<div class="hskfoot"><span class="small muted" data-hsk-cap>'+cap+'</span>'
-  +'<span class="hskctl2">'+(i>=0?'<button class="btn sm" data-act="hsk-gap" aria-pressed="'+(SHAD.gap>0?'true':'false')+'" aria-label="문장 간 텀 바꾸기">'+audGapLabel()+'</button>':'')+'<button class="btn sm" data-act="hsk-rate" aria-label="재생 속도 바꾸기">'+SHAD.rate+'x</button>'
+  +'<div class="hskfoot"><span class="hskerr small" data-hsk-cap hidden></span>'
+  +'<span class="hskctl2"><button class="btn sm" data-act="hsk-gap" aria-pressed="'+(SHAD.gap>0?'true':'false')+'" aria-label="'+(i>=0?'문장 간 텀 바꾸기':'단어 간 텀 바꾸기')+'">'+audGapLabel()+'</button><button class="btn sm" data-act="hsk-rate" aria-label="재생 속도 바꾸기">'+SHAD.rate+'x</button>'
   +'<button class="btn sm" data-act="hsk-loop" aria-pressed="false" aria-label="구간 반복">↻ 반복</button></span></div>'
   +'</div>';
 }
@@ -2921,14 +2966,13 @@ function hskTopHtml(){
  var max=tm?Math.max(1,Math.round(tot*10)):Math.max(0,n-1);
  var h='';
  h+='<div class="card hsktop" id="hskTop">';
- h+='<div class="row" style="justify-content:space-between"><h2 style="margin:0">교재 원음 듣기</h2><span class="small muted">'+meta+'</span></div>';
+ h+='<div class="row hsktitle"><h2>교재 원음 듣기</h2><span class="small muted hsktmeta" id="audMeta">'+meta+'</span><span class="shadstat" id="audStat" hidden></span></div>';
  h+='<div class="hsktcard" id="hskTopCard">';
  h+='<div class="hskrow">'
   +'<button class="btn sm primary hsk-bigplay" data-act="hsk-all">▶ 이 과 전체 듣기</button>'
   +'<span class="pp-time" id="audTime">'+(tm?(podFmt(0)+' / '+podFmt(tot)):('0 / '+n))+'</span>'
   +'<input class="pp-seek aud-seek" id="audSeek" type="range" min="0" max="'+max+'" value="0" step="1" aria-label="이 과 전체 듣기 재생 위치">'
   +'</div>';
- h+='<div class="shadstat" id="audStat">'+n+'문장</div>';
  h+='<div class="hskctl">'
   +'<button class="btn sm" data-act="aud-gap" aria-label="텀 바꾸기">'+audGapLabel()+'</button>'
   +'<button class="btn sm" data-act="aud-rate" aria-label="재생 속도 바꾸기">'+audRateLabel()+'</button>'
@@ -3033,6 +3077,7 @@ function segPaint(){
 }
 function segPlay(url,start,end,rate,onEnd,onFail,kind,key){
   if(!url)return;
+  if(kind!=='vshadow'&&window.VSH&&VSH.on)try{vshStop()}catch(e){}
   if(kind!=='loop'&&window.SLOOP&&SLOOP.on)try{sloopStop()}catch(e){}
   var a=segAud(),tok=++SEG.tok;
   segClear();
@@ -3119,6 +3164,7 @@ function segWatch(tok){
 }
 function hskSentSay(el,d){
   var sid=d('ss')||'',txt=d('t')||'';
+  if(window.VSH&&VSH.on)vshStop();
   if(SHAD.on)shadStop();
   if(window.SLOOP&&SLOOP.on)sloopStop();
   if(SEG.on&&SEG.kind==='sent'&&SEG.key===sid){segStop();return}
@@ -3135,6 +3181,7 @@ function hskSentSay(el,d){
 }
 function hskVocSay(el,d){
   var w=d('t')||'';
+  if(window.VSH&&VSH.on)vshStop();
   if(SHAD.on)shadStop();
   if(window.SLOOP&&SLOOP.on)sloopStop();
   if(SEG.on&&SEG.kind==='vocab'&&SEG.key===w){segStop();return}
@@ -3146,6 +3193,148 @@ function hskVocSay(el,d){
   };
   if(TSMEM.vocab||TSST.vocab===3)go();
   else loadTS('vocab',function(d){if(el.isConnected&&ch){if(d)go();else speak(w)}});
+}
+
+/* ===== 새 단어 원음 따라 말하기(단어 구간 + 텀) ===== */
+var VSH={on:false,tok:0,key:'',list:null,cur:-1,phase:'',stat:'',paused:false,pausePhase:'',pauseRemain:0,pauseCt:0,until:0,cd:0};
+function hskVocList(){
+  if(!ch)return [];
+  var bk=bookKeyOf(ch),no=chapNo(ch),m=TSMEM.vocab&&TSMEM.vocab[bk]&&TSMEM.vocab[bk][no];
+  if(!m||!m[0]||!m[1])return [];
+  var out=[],V0=(typeof V!=='undefined'&&V)?V:[],i,w,t;
+  for(i=0;i<V0.length;i++){
+    w=V0[i]&&V0[i][0];t=w?m[1][w]:null;
+    if(t&&t.length>=2&&+t[1]>+t[0])out.push({w:w,url:m[0],start:+t[0],end:+t[1]});
+  }
+  if(!out.length){
+    var ks=Object.keys(m[1]).sort(function(a,b){return m[1][a][0]-m[1][b][0]});
+    for(i=0;i<ks.length;i++){t=m[1][ks[i]];if(t&&t.length>=2&&+t[1]>+t[0])out.push({w:ks[i],url:m[0],start:+t[0],end:+t[1]})}
+  }
+  return out;
+}
+function vshCurTime(){
+  var it=VSH.list&&VSH.list[VSH.cur];
+  if(!it)return 0;
+  if(VSH.phase==='play'){
+    if(VSH.paused)return VSH.pauseCt||it.start;
+    var a=SEG.aud;
+    if(SEG.on&&SEG.kind==='vshadow'&&a&&SEG.playing)return a.currentTime||it.start;
+    return it.start;
+  }
+  return it.end;
+}
+function vshStart(startIdx){
+  if(!ch)return false;
+  var list=hskVocList();if(!list.length)return false;
+  if(window.SHAD&&SHAD.on)shadStop();
+  if(window.SLOOP&&SLOOP.on)sloopStop();
+  if(SEG.on)segStop();
+  if(HSKP.aud){try{HSKP.aud.pause()}catch(e){}}
+  HSKP.queue=false;HSKP.seekTok++;
+  var st=Math.max(0,Math.min(list.length-1,+startIdx||0));
+  VSH.list=list;VSH.on=true;VSH.key=hskCurKey();VSH.tok++;VSH.cur=st;VSH.phase='play';VSH.paused=false;VSH.pausePhase='';VSH.pauseRemain=0;VSH.stat=(st+1)+' / '+list.length+' · 재생 중';
+  try{hskPaint()}catch(e){}
+  var tok=VSH.tok;
+  var go=function(){if(tok===VSH.tok&&VSH.on)vshStep(tok,st)};
+  if(TSMEM.vocab||TSST.vocab===3)go();else loadTS('vocab',function(d){go()});
+  return true;
+}
+function vshStop(){
+  VSH.on=false;VSH.tok++;if(VSH.cd){clearTimeout(VSH.cd);VSH.cd=0}
+  if(SEG.on&&SEG.kind==='vshadow')segStop();
+  VSH.list=null;VSH.cur=-1;VSH.phase='';VSH.stat='';VSH.paused=false;VSH.pausePhase='';VSH.pauseRemain=0;VSH.until=0;VSH.key='';
+  try{hskPaint()}catch(e){}
+}
+function vshStep(tok,i){
+  if(tok!==VSH.tok||!VSH.on)return;
+  var list=VSH.list;
+  if(!list||i>=list.length){vshEnd(tok);return}
+  VSH.paused=false;VSH.cur=i;VSH.phase='play';
+  VSH.stat=(i+1)+' / '+list.length+' · 재생 중';
+  try{hskPaint()}catch(e){}
+  var it=list[i],full=Math.max(0.3,it.end-it.start);
+  segPlay(it.url,it.start,it.end,SHAD.rate,function(){
+    if(tok!==VSH.tok||!VSH.on||VSH.paused)return;
+    vshGap(tok,i,full);
+  },function(){
+    if(tok!==VSH.tok||!VSH.on||VSH.paused)return;
+    vshStep(tok,i+1);
+  },'vshadow','voc');
+}
+function vshGap(tok,i,dur){
+  if(tok!==VSH.tok||!VSH.on)return;
+  var ms=Math.max(700,Math.round(dur*1000*SHAD.gap));
+  vshGapRun(tok,i,ms);
+}
+function vshGapRun(tok,i,ms){
+  if(tok!==VSH.tok||!VSH.on)return;
+  VSH.phase='gap';
+  var total=VSH.list.length,until=Date.now()+Math.max(0,ms);VSH.until=until;
+  var tick=function(){
+    if(tok!==VSH.tok||!VSH.on||VSH.paused)return;
+    var left=Math.max(0,Math.ceil((until-Date.now())/1000));
+    VSH.stat='따라 말하기… '+(i+1)+' / '+total+' · '+left+'초';
+    try{hskPaint()}catch(e){}
+    if(Date.now()<until){VSH.cd=setTimeout(tick,200);return}
+    VSH.cd=0;
+    vshStep(tok,i+1);
+  };
+  tick();
+}
+function vshEnd(tok){
+  if(tok!==VSH.tok||!VSH.on)return;
+  if(HSKP.loop){vshStep(tok,0);return}
+  vshStop();
+}
+function vshPause(){
+  if(!VSH.on||VSH.paused)return;
+  VSH.paused=true;
+  if(VSH.cd){clearTimeout(VSH.cd);VSH.cd=0}
+  if(VSH.phase==='gap'){
+    VSH.pausePhase='gap';
+    VSH.pauseRemain=Math.max(0,(VSH.until||0)-Date.now());
+  } else {
+    VSH.pausePhase='play';
+    var a=SEG.aud,it=VSH.list&&VSH.list[VSH.cur];
+    VSH.pauseCt=(SEG.on&&SEG.kind==='vshadow'&&a)?(a.currentTime||0):(it?it.start:0);
+    if(SEG.on&&SEG.kind==='vshadow')segStop();
+  }
+  VSH.stat='일시정지 · '+((VSH.cur>=0?VSH.cur+1:1)+' / '+(VSH.list?VSH.list.length:0));
+  try{hskPaint()}catch(e){}
+}
+function vshResume(){
+  if(!VSH.on||!VSH.paused)return;
+  var tok=VSH.tok,i=VSH.cur,ph=VSH.pausePhase;
+  VSH.paused=false;VSH.pausePhase='';
+  VSH.stat=(i+1)+' / '+(VSH.list?VSH.list.length:0)+' · 재생 중';
+  if(ph==='gap'){vshGapRun(tok,i,Math.max(0,VSH.pauseRemain||0));}
+  else vshResumeAt(tok,i,VSH.pauseCt||0);
+}
+function vshResumeAt(tok,i,ct){
+  if(tok!==VSH.tok||!VSH.on)return;
+  var list=VSH.list||[];if(!list[i])return;
+  VSH.cur=i;VSH.phase='play';
+  VSH.stat=(i+1)+' / '+list.length+' · 재생 중';
+  try{hskPaint()}catch(e){}
+  var it=list[i],full=Math.max(0.3,it.end-it.start);
+  if(ct>=it.end-0.05){vshGap(tok,i,full);return}
+  var from=Math.max(it.start,ct);
+  segPlay(it.url,from,it.end,SHAD.rate,function(){
+    if(tok!==VSH.tok||!VSH.on||VSH.paused)return;
+    vshGap(tok,i,full);
+  },function(){
+    if(tok!==VSH.tok||!VSH.on||VSH.paused)return;
+    vshStep(tok,i+1);
+  },'vshadow','voc');
+}
+function vshJumpTo(k){
+  if(!VSH.on||!VSH.list)return;
+  var list=VSH.list;k=Math.max(0,Math.min(list.length-1,k));
+  if(VSH.cd){clearTimeout(VSH.cd);VSH.cd=0}
+  if(SEG.on&&SEG.kind==='vshadow')segStop();
+  VSH.paused=false;VSH.pausePhase='';
+  var tok=++VSH.tok;
+  vshStep(tok,k);
 }
 
 /* ===== 전체 듣기 · 따라 말하기(텀) · 문장 반복 통합 엔진 ===== */
@@ -3190,22 +3379,23 @@ function audPaint(){
   document.querySelectorAll('[data-act="hsk-gap"]').forEach(function(b){b.textContent=audGapLabel();b.setAttribute('aria-pressed',SHAD.gap>0?'true':'false')});
   document.querySelectorAll('[data-act="aud-rate"]').forEach(function(b){b.textContent=audRateLabel();b.setAttribute('aria-pressed',SHAD.rate!==1?'true':'false')});
   document.querySelectorAll('[data-act="aud-loop"]').forEach(function(b){b.setAttribute('aria-pressed',SHAD.rep?'true':'false')});
-  var st=document.getElementById('audStat');
+  var st=document.getElementById('audStat'),mt=document.getElementById('audMeta');
   if(st){
-    var txt=n+'문장',hi=false,list=hskAudible();
+    var txt='',hi=false,list=hskAudible();
     if(SHAD.on){txt=SHAD.stat||('1 / '+n+' · 재생 중');hi=!SHAD.paused}
     else if(window.SLOOP&&SLOOP.on){txt=SLOOP.stat||('↻ 문장 반복 중 · '+((SLOOP.idx||0)+1)+' / '+n);hi=true}
     else if(qon){
       if(qplay){var li=list.indexOf(HSKP.idx);txt='재생 중'+(li>-1&&list.length>1?' · '+(li+1)+' / '+list.length:'');hi=true}
       else txt=HSKP.err||'일시정지';
     }
-    st.textContent=txt;st.classList.toggle('on',hi);
+    st.textContent=txt;st.hidden=!txt;st.classList.toggle('on',hi);
+    if(mt)mt.hidden=!!txt;
   }
   audTimePaint();
 }
 function applyAudRate(){
   if(HSKP.aud){try{HSKP.aud.playbackRate=SHAD.rate}catch(e){}}
-  if(SEG.on&&SEG.aud&&(SEG.kind==='shadow'||SEG.kind==='loop'||SEG.kind==='sent')){try{SEG.aud.playbackRate=SHAD.rate;SEG.rate=SHAD.rate}catch(e){}}
+  if(SEG.on&&SEG.aud&&(SEG.kind==='shadow'||SEG.kind==='loop'||SEG.kind==='sent'||SEG.kind==='vshadow')){try{SEG.aud.playbackRate=SHAD.rate;SEG.rate=SHAD.rate}catch(e){}}
 }
 function audToggle(){
   if(!ch)return;
@@ -3226,6 +3416,7 @@ function audClick(a,el,d){
     var gs=[0,1,1.5,2],ix=gs.indexOf(SHAD.gap);if(ix<0)ix=0;
     SHAD.gap=gs[(ix+1)%gs.length];audSave();
     if(SHAD.on)shadStop();
+    if(window.VSH&&VSH.on)vshStop();
     if(HSKP.aud&&HSKP.queue)hskStop();
     audPaint();hskPaint();return;
   }
@@ -3253,6 +3444,7 @@ function shadStart(cont,startIdx,ti){
   if(!ch||typeof TEXTS==='undefined'||!TEXTS)return;
   var single=(ti!==undefined&&ti!==null&&+ti>=0);
   var list=single?hskSentListTi(+ti):hskSentList();if(!list.length)return;
+  if(window.VSH&&VSH.on)vshStop();
   if(SHAD.on)shadStop();
   if(window.SLOOP&&SLOOP.on)sloopStop();
   if(window.SEG&&SEG.on)segStop();
@@ -3475,6 +3667,7 @@ function sloopToggle(sid){
 function sloopStart(sid){
   if(!ch)return;
   var p=String(sid).split('-'),ti=+p[0],si=+p[1];
+  if(window.VSH&&VSH.on)vshStop();
   if(SHAD.on)shadStop();
   if(SEG.on)segStop();
   if(HSKP.aud){try{HSKP.aud.pause()}catch(e){}}

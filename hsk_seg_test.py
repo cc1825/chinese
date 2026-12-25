@@ -69,7 +69,13 @@ STATE = """(()=>{var a=SEG.aud,h=HSKP.aud,sk=document.getElementById('audSeek');
   sndSel:[].slice.call(document.querySelectorAll('#sec-text .snd')).map(function(e){return e.getAttribute('data-sel')}).join(','),
   shcur:document.querySelectorAll('.shcur').length, shgap:document.querySelectorAll('.shgap').length,
   shadOn:SHAD.on, shadPaused:SHAD.paused, phase:SHAD.phase, cur:SHAD.cur, cont:SHAD.cont, gap:SHAD.gap, shRate:SHAD.rate,
-  stat:(document.getElementById('audStat')||{}).textContent||'',
+  stat:(function(){var e=document.getElementById('audStat');return e&&!e.hidden?e.textContent:''})(),
+  statHidden:(document.getElementById('audStat')||{}).hidden,
+  vsh:{on:VSH.on,cur:VSH.cur,phase:VSH.phase,paused:VSH.paused,stat:VSH.stat,len:VSH.list?VSH.list.length:0},
+  vbtn:(document.querySelector('#sec-vocab .hskau [data-act="hsk-play"]')||{}).textContent||'',
+  vstat:(function(){var e=document.getElementById('vocStat');return e&&!e.hidden?e.textContent:''})(),
+  vstatHidden:(document.getElementById('vocStat')||{}).hidden,
+  vgap:(document.querySelector('#sec-vocab .hskau [data-act="hsk-gap"]')||{}).textContent||'',
   btn:(document.querySelector('[data-act="hsk-all"]')||{}).textContent||'',
   sloop:{on:SLOOP.on, key:SLOOP.key, idx:SLOOP.idx, phase:SLOOP.phase, stat:SLOOP.stat},
   lp:[].slice.call(document.querySelectorAll('#sec-text [data-act="sloop"][aria-pressed="true"]')).map(function(b){return b.getAttribute('data-ss')}).join(','),
@@ -175,11 +181,12 @@ def run_label(b, label, vp, shots):
       var loop=document.querySelectorAll('#hskTop [data-act="aud-loop"]');
       var say=document.querySelectorAll('#sec-text [data-act="say"][data-ss]').length;
       var lp=document.querySelectorAll('#sec-text [data-act="sloop"]').length;
-      var st=(document.getElementById('audStat')||{}).textContent;
+      var stE=document.getElementById('audStat');
+      var st=stE&&!stE.hidden?stE.textContent:'';
       var tm=(document.getElementById('audTime')||{}).textContent||'';
       var sk=document.getElementById('audSeek');
       return {lines:document.querySelectorAll('#sec-text .line').length, sbtns:say, lbtns:lp, card:!!top, shadbar:!!document.getElementById('shadbar'),
-              btn:b?b.textContent:'', stat:st, gapN:gap.length, gapT:gap[0]?gap[0].textContent:'', rateN:rate.length, rateT:rate[0]?rate[0].textContent:'',
+              btn:b?b.textContent:'', stat:st, statHid:stE?stE.hidden:null, meta:(document.getElementById('audMeta')||{}).textContent||'', metaHid:(document.getElementById('audMeta')||{}).hidden, gapN:gap.length, gapT:gap[0]?gap[0].textContent:'', rateN:rate.length, rateT:rate[0]?rate[0].textContent:'',
               loopN:loop.length, loopT:loop[0]?loop[0].textContent:'', loopP:loop[0]?loop[0].getAttribute('aria-pressed'):'',
               chipRows:document.querySelectorAll('#hskTop .shadrow').length, ctlBtns:document.querySelectorAll('#hskTop .hskctl .btn').length,
               tm:tm, skMax:sk?sk.max:'', skDisabled:sk?sk.disabled:null,
@@ -187,13 +194,32 @@ def run_label(b, label, vp, shots):
     }""")
     check("4상1과: 상단 교재 원음 듣기 카드 1개 + 기존 #shadbar 제거 (%s)" % label, info["card"] and not info["shadbar"] and info["title"] == "교재 원음 듣기", info)
     check("4상1과: 문장 ▶ 36개 + 문장 ↻ 36개 (%s)" % label, info["sbtns"] == 36 and info["lbtns"] == 36, info)
-    check("통합 카드: '▶ 이 과 전체 듣기' + 상태 '36문장' + 시간 '0:00 / 6:12' + 슬라이더 max 3724 (%s)" % label,
-          info["btn"] == "▶ 이 과 전체 듣기" and info["stat"] == "36문장" and info["tm"] == "0:00 / 6:12" and info["skMax"] == "3724" and info["skDisabled"] is False, info)
+    check("통합 카드: '▶ 이 과 전체 듣기' + 문장 수 캡션 숨김(메타 '5개 · 약 6분') + 시간 '0:00 / 6:12' + 슬라이더 max 3724 (%s)" % label,
+          info["btn"] == "▶ 이 과 전체 듣기" and info["stat"] == "" and info["statHid"] is True and info["meta"] == "5개 · 약 6분" and info["metaHid"] is False
+          and info["tm"] == "0:00 / 6:12" and info["skMax"] == "3724" and info["skDisabled"] is False, info)
     check("컴팩트 카드: 기존 칩줄 제거 + 토글 3개(텀 없음 / 속도 1x / ↻ 전체 반복 off) (%s)" % label,
           info["chipRows"] == 0 and info["ctlBtns"] == 3 and info["gapN"] == 1 and info["rateN"] == 1 and info["loopN"] == 1
           and info["gapT"] == "텀 없음" and info["rateT"] == "속도 1x" and info["loopT"] == "↻ 전체 반복" and info["loopP"] == "false", info)
     ov = overflow(pg)
     check("4상1과 가로 넘침 0 (%s)" % label, ov[0] <= ov[1], ov)
+
+    # ---- 본문 단어 밑줄 색: 뜻 있는 단어 = 파란 점선, 뜻 없는 단어 = 회색 점선 ----
+    wcol = pg.evaluate("""()=>{
+      var ws=[].slice.call(document.querySelectorAll('#sec-text .line .w'));
+      var k=ws.filter(function(e){return !e.classList.contains('unk')});
+      var u=ws.filter(function(e){return e.classList.contains('unk')});
+      var kc=k[0]?getComputedStyle(k[0]).borderBottomColor:'';
+      var ks=k[0]?getComputedStyle(k[0]).borderBottomStyle:'';
+      var tmp=document.createElement('span');tmp.className='w unk';tmp.textContent='龘';
+      var host=document.querySelector('#sec-text .line .z');if(host)host.appendChild(tmp);
+      var uc=getComputedStyle(tmp).borderBottomColor, us=getComputedStyle(tmp).borderBottomStyle;
+      if(tmp.parentNode)tmp.parentNode.removeChild(tmp);
+      var gray=ws.filter(function(e){return getComputedStyle(e).borderBottomColor===uc});
+      return {n:ws.length,known:k.length,unk:u.length,kc:kc,ks:ks,uc:uc,us:us,grayNow:gray.length};
+    }""")
+    check("본문 단어 밑줄: 뜻 있는 단어 파란 점선(rgb(37, 99, 235)) · 뜻 없는 단어 회색 점선 (%s)" % label,
+          wcol["n"] == 423 and wcol["known"] == wcol["n"] and wcol["unk"] == 0 and wcol["kc"] == "rgb(37, 99, 235)" and wcol["ks"] == "dotted"
+          and wcol["uc"] == "rgb(154, 163, 181)" and wcol["us"] == "dashed" and wcol["grayNow"] == 0, wcol)
 
     # ---- B안 문장 레이아웃: 중국어·병음 전폭 + 문장 아래 좌우 분리 버튼 줄([뜻] 왼쪽 · [▶][↻] 오른쪽) ----
     align = pg.evaluate("""()=>{
@@ -509,7 +535,7 @@ def run_label(b, label, vp, shots):
     pg.wait_for_timeout(250)
     st = pg.evaluate(STATE)
     check("문장 ↻ 재클릭 즉시 정지 + 활성 해제 (%s)" % label,
-          st["sloop"]["on"] is False and st["on"] is False and st["paused"] is True and st["snd"] == 0 and st["lp"] == "" and st["btn"] == "▶ 이 과 전체 듣기" and st["stat"] == "36문장" and lp_btn.get_attribute("aria-pressed") == "false", st)
+          st["sloop"]["on"] is False and st["on"] is False and st["paused"] is True and st["snd"] == 0 and st["lp"] == "" and st["btn"] == "▶ 이 과 전체 듣기" and st["stat"] == "" and st["statHidden"] is True and lp_btn.get_attribute("aria-pressed") == "false", st)
     # 텀 1× 문장 ↻
     pg.locator('#hskTop [data-act="aud-gap"]').click(); pg.wait_for_timeout(120)
     lp_btn.click()
@@ -520,7 +546,7 @@ def run_label(b, label, vp, shots):
     lp_btn.click()
     pg.wait_for_timeout(200)
     st = pg.evaluate(STATE)
-    check("텀 중 ↻ 재클릭 정지 (%s)" % label, st["sloop"]["on"] is False and st["snd"] == 0 and st["lp"] == "" and st["stat"] == "36문장", st)
+    check("텀 중 ↻ 재클릭 정지 (%s)" % label, st["sloop"]["on"] is False and st["snd"] == 0 and st["lp"] == "" and st["stat"] == "", st)
     ensure_gap(pg, 0); ensure_rate(pg, 1); ensure_loop(pg, False); reset_audio(pg)
 
     # ---- 문장 ▶: 실제 본문 원음 구간 재생 (회귀) ----
@@ -597,10 +623,10 @@ def run_label(b, label, vp, shots):
     pg.wait_for_timeout(500)
     pg.evaluate("gotoChapter('1')")
     pg.wait_for_timeout(900)
-    saved = pg.evaluate("()=>({gap:SHAD.gap, rate:SHAD.rate, rep:SHAD.rep, gapT:document.querySelector('#hskTop [data-act=\"aud-gap\"]').textContent, rateT:document.querySelector('#hskTop [data-act=\"aud-rate\"]').textContent, loopP:document.querySelector('#hskTop [data-act=\"aud-loop\"]').getAttribute('aria-pressed'), strip:document.querySelector('#sec-text .hskau [data-act=\"hsk-rate\"]').textContent, stat:(document.getElementById('audStat')||{}).textContent, tm:(document.getElementById('audTime')||{}).textContent, skMax:(document.getElementById('audSeek')||{}).max})")
+    saved = pg.evaluate("()=>({gap:SHAD.gap, rate:SHAD.rate, rep:SHAD.rep, gapT:document.querySelector('#hskTop [data-act=\"aud-gap\"]').textContent, rateT:document.querySelector('#hskTop [data-act=\"aud-rate\"]').textContent, loopP:document.querySelector('#hskTop [data-act=\"aud-loop\"]').getAttribute('aria-pressed'), strip:document.querySelector('#sec-text .hskau [data-act=\"hsk-rate\"]').textContent, stat:(function(){var e=document.getElementById('audStat');return e&&!e.hidden?e.textContent:''})(), statHid:(document.getElementById('audStat')||{}).hidden, tm:(document.getElementById('audTime')||{}).textContent, skMax:(document.getElementById('audSeek')||{}).max})")
     check("텀·속도·전체 반복 설정 새로고침 후 유지 (%s)" % label,
           saved["gap"] == 1 and saved["rate"] == 0.85 and saved["rep"] is True and saved["gapT"] == "텀 1×" and saved["rateT"] == "속도 0.85x"
-          and saved["loopP"] == "true" and saved["strip"] == "0.85x" and saved["stat"] == "36문장" and saved["tm"] == "0 / 36" and saved["skMax"] == "35", saved)
+          and saved["loopP"] == "true" and saved["strip"] == "0.85x" and saved["stat"] == "" and saved["statHid"] is True and saved["tm"] == "0 / 36" and saved["skMax"] == "35", saved)
     pg.locator('#hskTop [data-act="aud-loop"]').click(); pg.wait_for_timeout(100)  # rep off
     ensure_gap(pg, 0); ensure_rate(pg, 1)
     wait(pg, "()=>!!(TSMEM.sent&&TSMEM.vocab)", 5000)
@@ -611,9 +637,9 @@ def run_label(b, label, vp, shots):
     # ---- 단어별 원음 + 새 단어 원음 일시정지/재개 + 슬라이더 시크 ----
     pg.evaluate("document.getElementById('sec-vocab').scrollIntoView()")
     pg.wait_for_timeout(250)
-    vinfo = pg.evaluate("()=>({btn:document.querySelector('#sec-vocab [data-act=\"hsk-play\"]').textContent, dur:document.querySelector('#sec-vocab [data-hsk-dur]').textContent, skMax:document.querySelector('#sec-vocab .hsk-seek').max, skDis:document.querySelector('#sec-vocab .hsk-seek').disabled, cap:document.querySelector('#sec-vocab [data-hsk-cap]').textContent})")
-    check("단어 탭 '새 단어 원음' 초기 상태: ▶ 전체 듣기, 1:39, 슬라이더 활성(max 985) (%s)" % label,
-          vinfo["btn"] == "▶ 전체 듣기" and vinfo["dur"] == "1:39" and vinfo["skMax"] == "985" and vinfo["skDis"] is False, vinfo)
+    vinfo = pg.evaluate("()=>({btn:document.querySelector('#sec-vocab [data-act=\"hsk-play\"]').textContent, dur:document.querySelector('#sec-vocab [data-hsk-dur]').textContent, skMax:document.querySelector('#sec-vocab .hsk-seek').max, skDis:document.querySelector('#sec-vocab .hsk-seek').disabled, cap:(document.querySelector('#sec-vocab [data-hsk-cap]')||{}).textContent||'', capHid:(document.querySelector('#sec-vocab [data-hsk-cap]')||{}).hidden})")
+    check("단어 탭 '새 단어 원음' 초기 상태: ▶ 전체 듣기, 1:39, 슬라이더 활성(max 985) + 캡션 숨김 (%s)" % label,
+          vinfo["btn"] == "▶ 전체 듣기" and vinfo["dur"] == "1:39" and vinfo["skMax"] == "985" and vinfo["skDis"] is False and vinfo["cap"] == "" and vinfo["capHid"] is True, vinfo)
     w0 = pg.locator("#sec-vocab .row [data-voc]").first
     word0 = w0.get_attribute("data-t")
     vseg = pg.evaluate("(w)=>hskVocSeg(w)", word0)
@@ -694,6 +720,153 @@ def run_label(b, label, vp, shots):
     pg.evaluate("()=>{try{hskStop();hskPaint();segStop()}catch(e){}}")
     pg.wait_for_timeout(200)
 
+    # ---- 안내 캡션 줄 제거 (본문 课文 카드) ----
+    capinfo = pg.evaluate("""()=>{
+      var sec=document.getElementById('sec-text');
+      var caps=[].slice.call(sec.querySelectorAll('[data-hsk-cap]'));
+      var vis=caps.filter(function(e){return !e.hidden&&e.textContent.trim()});
+      return {n:caps.length, vis:vis.length, old:sec.textContent.indexOf('교재 원어민 녹음'), dam:sec.textContent.indexOf('HSK 标准教程')};
+    }""")
+    check("본문 课文 카드 캡션 줄('교재 원어민 녹음 · HSK 标准教程') 제거 (%s)" % label,
+          capinfo["n"] == 5 and capinfo["vis"] == 0 and capinfo["old"] == -1 and capinfo["dam"] == -1, capinfo)
+
+    # ---- 단어 탭 새 단어 원음 카드: 캡션·서브 안내 줄 제거 + 텀·속도·반복 3버튼 오른쪽 정렬 ----
+    vcard = pg.evaluate("""()=>{
+      var c=document.querySelector('#sec-vocab .hskau[data-hsk-i="-1"]');
+      var btns=[].slice.call(c.querySelectorAll('.hskfoot .hskctl2 .btn'));
+      var ctl=c.querySelector('.hskfoot .hskctl2'), cr=ctl.getBoundingClientRect();
+      var cap=c.querySelector('[data-hsk-cap]');
+      var sec=document.getElementById('sec-vocab');
+      return {n:btns.length, labels:btns.map(function(b){return b.textContent}),
+              ts:btns.map(function(b){return Math.round(b.getBoundingClientRect().top)}),
+              lastR:Math.round(btns[btns.length-1].getBoundingClientRect().right), ctlR:Math.round(cr.right),
+              cap:cap?cap.textContent:'', capHid:cap?cap.hidden:null,
+              oldSub:sec.textContent.indexOf('교재 生词 낭독'), oldCap:sec.textContent.indexOf('새 단어 원어민 녹음'),
+              sw:document.documentElement.scrollWidth, iw:innerWidth};
+    }""")
+    check("단어 탭 새 단어 원음: 캡션·서브 안내 줄 제거 + 텀·속도·반복 3버튼 오른쪽 정렬 한 줄 (%s)" % label,
+          vcard["n"] == 3 and vcard["labels"] == ["텀 없음", "1x", "↻ 반복"] and len(set(vcard["ts"])) == 1
+          and abs(vcard["lastR"] - vcard["ctlR"]) <= 1 and vcard["cap"] == "" and vcard["capHid"] is True
+          and vcard["oldSub"] == -1 and vcard["oldCap"] == -1 and vcard["sw"] <= vcard["iw"], vcard)
+
+    # ---- 새 단어 원음 텀 토글 순환 (+ 상단 버튼 동기화) ----
+    vseq = []
+    for _ in range(4):
+        pg.locator('#sec-vocab .hskau [data-act="hsk-gap"]').click(); pg.wait_for_timeout(120)
+        vseq.append(pg.evaluate("()=>({g:SHAD.gap, s:document.querySelector('#sec-vocab .hskau [data-act=\\\"hsk-gap\\\"]').textContent, t:document.querySelector('#hskTop [data-act=\\\"aud-gap\\\"]').textContent, p:document.querySelector('#sec-vocab .hskau [data-act=\\\"hsk-gap\\\"]').getAttribute('aria-pressed')})"))
+    check("새 단어 원음 텀 토글 순환: 없음→1×→1.5×→2×→없음 + 상단 텀 버튼 동기화 (%s)" % label,
+          [x["g"] for x in vseq] == [1, 1.5, 2, 0] and [x["s"] for x in vseq] == ["텀 1×", "텀 1.5×", "텀 2×", "텀 없음"]
+          and [x["t"] for x in vseq] == ["텀 1×", "텀 1.5×", "텀 2×", "텀 없음"]
+          and [x["p"] for x in vseq] == ["true", "true", "true", "false"], vseq)
+
+    # ---- 텀 1× + 새 단어 원음 ▶: 단어 타임스탬프 순으로 따라 말하기 ----
+    pg.locator('#sec-vocab .hskau [data-act="hsk-gap"]').click(); pg.wait_for_timeout(120)  # 0 -> 1
+    vlist0 = pg.evaluate("()=>({len:hskVocList().length,first:hskVocList()[0],second:hskVocList()[1],last:hskVocList()[hskVocList().length-1]})")
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(VSH.on&&VSH.cur===0&&SEG.on&&SEG.kind==='vshadow'&&SEG.playing&&SEG.aud.currentTime>=SEG.start+0.08)?%s:null" % STATE, 6000)
+    check("새 단어 원음 텀 1× 재생: 첫 단어(法律) 구간부터 따라 말하기 시작 (%s)" % label,
+          bool(st) and st["vsh"]["on"] and st["vsh"]["len"] == 32 == vlist0["len"] and st["vsh"]["cur"] == 0
+          and st["kind"] == "vshadow" and "hsk4a/01-voc.mp3" in (st["src"] or "")
+          and abs(st["start"] - vlist0["first"]["start"]) < 0.01 and abs(st["end"] - vlist0["first"]["end"]) < 0.01
+          and st["vsh"]["stat"] == "1 / 32 · 재생 중" and st["vstat"] == "1 / 32 · 재생 중" and st["vstatHidden"] is False
+          and st["vbtn"] == "⏸ 일시정지" and st["vgap"] == "텀 1×", (st, vlist0))
+    # 일시정지 → 위치 고정 → 이어 재생
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(VSH.on&&VSH.paused)?%s:null" % STATE, 3000)
+    check("새 단어 원음 따라 말하기 일시정지: 버튼 '▶ 전체 듣기' + 상태 '일시정지 · 1 / 32' (%s)" % label,
+          bool(st) and st["on"] is False and st["vbtn"] == "▶ 전체 듣기" and st["vsh"]["stat"] == "일시정지 · 1 / 32"
+          and st["vstat"] == "일시정지 · 1 / 32" and st["vstatHidden"] is False, st)
+    pct = pg.evaluate("()=>({t:vshCurTime()})")
+    pg.wait_for_timeout(450)
+    pct2 = pg.evaluate("()=>({t:vshCurTime(),paused:VSH.paused,cur:VSH.cur,seg:SEG.on})")
+    check("새 단어 원음 일시정지 중 위치 고정 (%s)" % label,
+          pct2["paused"] is True and pct2["cur"] == 0 and pct2["seg"] is False and abs(pct2["t"] - pct["t"]) < 0.01, (pct, pct2))
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(VSH.on&&!VSH.paused&&SEG.on&&SEG.kind==='vshadow'&&SEG.playing&&SEG.aud.currentTime>=%.3f)?%s:null" % (pct["t"] + 0.05, STATE), 4000)
+    check("새 단어 원음 다시 누르면 일시정지 지점부터 이어 재생 (%s)" % label,
+          bool(st) and abs(st["start"] - pct["t"]) < 0.35 and st["ct"] > pct["t"] + 0.03 and st["vsh"]["cur"] == 0
+          and st["vsh"]["stat"] == "1 / 32 · 재생 중" and st["vbtn"] == "⏸ 일시정지", (pct, st))
+    # 단어 끝 → 무음 텀 + 카운트다운 → 다음 단어
+    pg.evaluate("()=>{SEG.aud.currentTime=SEG.end-0.15}")
+    st = wait(pg, "()=>(VSH.phase==='gap')?%s:null" % STATE, 4000)
+    check("새 단어 원음 따라 말하기: 단어 뒤 무음 텀 + '따라 말하기… 1 / 32 · k초' (%s)" % label,
+          bool(st) and st["vsh"]["phase"] == "gap" and st["vsh"]["stat"].startswith("따라 말하기… 1 / 32 ·") and "초" in st["vsh"]["stat"]
+          and st["vstat"] == st["vsh"]["stat"] and st["vbtn"] == "⏸ 일시정지" and st["on"] is False, st)
+    nxt = wait(pg, "()=>(VSH.on&&VSH.cur===1&&VSH.phase==='play'&&SEG.on&&SEG.kind==='vshadow'&&SEG.playing&&SEG.aud.currentTime>=%.3f)?%s:null" % (vlist0["second"]["start"] - 0.02, STATE), 6000)
+    check("텀 뒤 다음 단어(2 / 32)로 자동 진행 (%s)" % label,
+          bool(nxt) and nxt["vsh"]["cur"] == 1 and nxt["vsh"]["stat"] == "2 / 32 · 재생 중" and nxt["vstat"] == "2 / 32 · 재생 중"
+          and abs(nxt["start"] - vlist0["second"]["start"]) < 0.01, nxt)
+    # 텀 중 일시정지 → 이어 재생
+    pg.evaluate("()=>{SEG.aud.currentTime=SEG.end-0.12}")
+    wait(pg, "()=>VSH.phase==='gap'?1:null", 4000)
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(VSH.paused&&VSH.phase==='gap')?%s:null" % STATE, 2500)
+    check("새 단어 원음 텀 중 일시정지 (%s)" % label,
+          bool(st) and st["vsh"]["stat"] == "일시정지 · 2 / 32" and st["vbtn"] == "▶ 전체 듣기" and st["vstat"] == "일시정지 · 2 / 32", st)
+    pg.wait_for_timeout(1200)
+    stg = pg.evaluate(STATE)
+    check("새 단어 원음 텀 카운트다운 일시정지 중 진행 멈춤 (%s)" % label,
+          stg["vsh"]["paused"] is True and stg["vsh"]["cur"] == 1 and stg["vsh"]["stat"] == "일시정지 · 2 / 32", stg)
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(VSH.on&&!VSH.paused&&VSH.phase==='gap'&&VSH.cur===1)?%s:null" % STATE, 2500)
+    check("새 단어 원음 텀 이어 재생: 남은 텀 카운트다운 재개 (%s)" % label,
+          bool(st) and st["vsh"]["stat"].startswith("따라 말하기… 2 / 32 ·") and st["vbtn"] == "⏸ 일시정지", st)
+    w3 = wait(pg, "()=>(VSH.on&&VSH.phase==='play'&&VSH.cur===2&&SEG.on&&SEG.kind==='vshadow'&&SEG.playing)?%s:null" % STATE, 5000)
+    check("새 단어 원음 텀 뒤 다음 단어(3 / 32)로 진행 (%s)" % label,
+          bool(w3) and w3["vsh"]["cur"] == 2 and w3["vsh"]["stat"] == "3 / 32 · 재생 중", w3)
+    # 속도 토글 (vshadow 에도 즉시 반영)
+    pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').click(); pg.wait_for_timeout(200)
+    st = pg.evaluate(STATE)
+    check("새 단어 원음 따라 말하기 중 속도 1x→1.2x 반영 (%s)" % label,
+          abs(st["rate"] - 1.2) < 0.01 and abs(st["shRate"] - 1.2) < 0.01 and pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').text_content() == "1.2x", st)
+    pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').click(); pg.wait_for_timeout(100)  # 1.2 -> 0.85
+    pg.locator('#sec-vocab .hskau [data-act="hsk-rate"]').click(); pg.wait_for_timeout(150)  # 0.85 -> 1
+    st = pg.evaluate(STATE)
+    check("새 단어 원음 속도 0.85x→1x 순환 복귀 (%s)" % label, abs(st["rate"] - 1) < 0.01 and abs(st["shRate"] - 1) < 0.01, st)
+    # 슬라이더 시크 → 11번째 단어부터 이어 진행
+    w10 = pg.evaluate("()=>hskVocList()[10]")
+    pg.evaluate("()=>{var sk=document.querySelector('#sec-vocab .hsk-seek');sk.value='%d';sk.dispatchEvent(new Event('input',{bubbles:true}));sk.dispatchEvent(new Event('change',{bubbles:true}))}" % int(w10["start"] * 10 + 5))
+    st = wait(pg, "()=>(VSH.on&&VSH.cur===10&&VSH.phase==='play'&&SEG.on&&SEG.kind==='vshadow'&&SEG.playing)?%s:null" % STATE, 5000)
+    check("새 단어 원음 슬라이더 시크: 11번째 단어 구간부터 이어 진행 (%s)" % label,
+          bool(st) and st["vsh"]["cur"] == 10 and st["vsh"]["stat"] == "11 / 32 · 재생 중" and st["vstat"] == "11 / 32 · 재생 중"
+          and abs(st["start"] - w10["start"]) < 0.01, (w10, st))
+    # ↻ 반복: 마지막 단어 뒤 첫 단어로
+    pg.locator('#sec-vocab .hskau [data-act="hsk-loop"]').click(); pg.wait_for_timeout(120)
+    lpchk = pg.evaluate("()=>({loop:HSKP.loop,p:document.querySelector('#sec-vocab .hskau [data-act=\\\"hsk-loop\\\"]').getAttribute('aria-pressed'),t:document.querySelector('#sec-vocab .hskau [data-act=\\\"hsk-loop\\\"]').textContent})")
+    check("새 단어 원음 ↻ 반복 켜짐 (%s)" % label, lpchk["loop"] is True and lpchk["p"] == "true" and "켜짐" in lpchk["t"], lpchk)
+    pg.evaluate("()=>{var sk=document.querySelector('#sec-vocab .hsk-seek');sk.value='%d';sk.dispatchEvent(new Event('input',{bubbles:true}));sk.dispatchEvent(new Event('change',{bubbles:true}))}" % int(vlist0["last"]["start"] * 10 + 3))
+    st = wait(pg, "()=>(VSH.on&&VSH.cur===31&&VSH.phase==='play'&&SEG.on&&SEG.kind==='vshadow'&&SEG.playing)?%s:null" % STATE, 5000)
+    check("슬라이더 시크: 마지막 단어(32 / 32)로 점프 (%s)" % label, bool(st) and st["vsh"]["stat"] == "32 / 32 · 재생 중", st)
+    pg.evaluate("()=>{SEG.aud.currentTime=SEG.end-0.12}")
+    wrapped = wait(pg, "()=>(VSH.on&&VSH.cur===0&&VSH.phase==='play'&&SEG.on&&SEG.kind==='vshadow'&&SEG.playing)?%s:null" % STATE, 8000)
+    check("새 단어 원음 ↻ 반복: 마지막 단어 뒤 첫 단어(1 / 32)부터 다시 (%s)" % label,
+          bool(wrapped) and wrapped["vsh"]["cur"] == 0 and wrapped["vsh"]["stat"] == "1 / 32 · 재생 중", wrapped)
+    pg.locator('#sec-vocab .hskau [data-act="hsk-loop"]').click(); pg.wait_for_timeout(120)
+    # mutex: VSH ↔ 课文 따라 말하기 ↔ 단어 ▶
+    pg.locator('#sec-text .hskau[data-hsk-i="0"] [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(SHAD.on&&SEG.on&&SEG.kind==='shadow'&&SEG.playing&&!VSH.on)?%s:null" % STATE, 6000)
+    check("새 단어 원음 따라 말하기 중 课文 ▶ → 새 단어 정지 + 课文 따라 말하기 (%s)" % label,
+          bool(st) and st["vsh"]["on"] is False and st["shadOn"] is True and st["vbtn"] == "▶ 전체 듣기" and st["vstatHidden"] is True, st)
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(VSH.on&&SEG.on&&SEG.kind==='vshadow'&&!SHAD.on&&SEG.playing)?%s:null" % STATE, 6000)
+    check("课文 따라 말하기 중 새 단어 원음 ▶ → 课文 정지 + 새 단어 따라 말하기 (%s)" % label,
+          bool(st) and st["vsh"]["on"] is True and st["shadOn"] is False and st["btn"] == "▶ 이 과 전체 듣기" and st["vsh"]["cur"] == 0, st)
+    w0.click()
+    st = wait(pg, "()=>(!VSH.on&&SEG.on&&SEG.playing&&SEG.kind==='vocab'&&SEG.key==='" + word0 + "')?%s:null" % STATE, 4000)
+    check("새 단어 원음 따라 말하기 중 단어 ▶ → 새 단어 정지 + 단어 원음 재생 (%s)" % label,
+          bool(st) and st["vsh"]["on"] is False and st["vbtn"] == "▶ 전체 듣기" and st["vstatHidden"] is True, (word0, st))
+    pg.evaluate("()=>segStop()"); pg.wait_for_timeout(150)
+    # 텀 없음 순환 → 새 단어 원음 ▶ 는 기존 연속 MP3 재생
+    for _ in range(3):
+        pg.locator('#sec-vocab .hskau [data-act="hsk-gap"]').click(); pg.wait_for_timeout(100)  # 1 -> 1.5 -> 2 -> 0
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(!VSH.on&&HSKP.aud&&!HSKP.aud.paused&&HSKP.idx===-1&&HSKP.aud.currentTime>0.2)?%s:null" % STATE, 5000)
+    check("텀 없음 + 새 단어 원음 ▶: 기존 연속 MP3 재생 (vshadow 아님) (%s)" % label,
+          bool(st) and st["vsh"]["on"] is False and "hsk4a/01-voc.mp3" in (st["hskSrc"] or "") and st["vsh"]["stat"] == "", st)
+    reset_audio(pg); ensure_gap(pg, 0); ensure_rate(pg, 1); ensure_loop(pg, False)
+    if pg.evaluate("()=>!!HSKP.loop"):
+        pg.locator('#sec-vocab .hskau [data-act="hsk-loop"]').click(); pg.wait_for_timeout(100)
+
     # ---- 5상 1과 ----
     pg.evaluate("selectBook('5a')")
     wait(pg, "()=>BOOKLOAD['5a']===1", 8000)
@@ -715,6 +888,17 @@ def run_label(b, label, vp, shots):
     st = wait(pg, "()=>(SEG.on&&SEG.playing&&SEG.kind==='vocab')?%s:null" % STATE, 6000)
     check("5상 1과 단어 ▶ 듣기: hsk5a/01-2.mp3 구간 재생 (%s)" % label, bool(st) and "hsk5a/01-2.mp3" in (st["src"] or "") and abs(st["start"] - v51["start"]) < 0.01 and st["key"] == w51, (w51, v51, st))
     pg.evaluate("()=>segStop()")
+
+    # ---- 단어 타임스탬프가 없는 경우(로드 실패 폴백): 텀 1× 에서도 새 단어 원음 ▶ 는 연속 재생 ----
+    pg.evaluate("()=>{window.__tvsave={v:TSMEM.vocab,s:TSST.vocab};TSMEM.vocab=null;TSST.vocab=3}")
+    pg.locator('#sec-vocab .hskau [data-act="hsk-gap"]').click(); pg.wait_for_timeout(120)  # 0 -> 1
+    pg.locator('#sec-vocab .hskau [data-act="hsk-play"]').click()
+    st = wait(pg, "()=>(!VSH.on&&HSKP.aud&&!HSKP.aud.paused&&HSKP.idx===-1&&HSKP.aud.currentTime>0.2)?%s:null" % STATE, 6000)
+    check("단어 타임스탬프 없음(폴백) + 텀 1× 새 단어 원음 ▶ → 기존 연속 재생 (%s)" % label,
+          bool(st) and "hsk5a/01-2.mp3" in (st["hskSrc"] or "") and st["vsh"]["on"] is False and st["vsh"]["len"] == 0, st)
+    reset_audio(pg); ensure_gap(pg, 0)
+    pg.evaluate("()=>{TSMEM.vocab=window.__tvsave.v;TSST.vocab=window.__tvsave.s}")
+    pg.wait_for_timeout(150)
 
     # ---- 6하 1과(21과) ----
     pg.evaluate("selectBook('6b')")
@@ -745,9 +929,9 @@ def run_label(b, label, vp, shots):
     pg.wait_for_timeout(900)
     wait(pg, "()=>!!TSMEM.sent&&!!TSMEM.vocab&&ch&&ch.id==='5-30'", 5000)
     ensure_gap(pg, 0); ensure_rate(pg, 1); ensure_loop(pg, False)
-    t30 = pg.evaluate("""()=>({card:!!document.getElementById('hskTop'), meta:(document.querySelector('#hskTop .small.muted')||{}).textContent||'', stat:(document.getElementById('audStat')||{}).textContent||'', na:document.querySelectorAll('#sec-text .hskna').length, lp:document.querySelectorAll('#sec-text [data-act="sloop"]').length, n:hskSentList().length, tm:(document.getElementById('audTime')||{}).textContent||'', skMax:(document.getElementById('audSeek')||{}).max})""")
+    t30 = pg.evaluate("""()=>({card:!!document.getElementById('hskTop'), meta:(document.querySelector('#hskTop .small.muted')||{}).textContent||'', stat:(function(){var e=document.getElementById('audStat');return e&&!e.hidden?e.textContent:''})(), na:document.querySelectorAll('#sec-text .hskna').length, lp:document.querySelectorAll('#sec-text [data-act="sloop"]').length, n:hskSentList().length, tm:(document.getElementById('audTime')||{}).textContent||'', skMax:(document.getElementById('audSeek')||{}).max})""")
     check("5하 30과(본문 원음 없음): 통합 카드 유지 + TTS 안내 + 문장 ↻ + 진행률 0 / n (%s)" % label,
-          t30["card"] and "TTS" in t30["meta"] and t30["lp"] == t30["n"] and t30["na"] > 0 and t30["stat"] == str(t30["n"]) + "문장"
+          t30["card"] and "TTS" in t30["meta"] and t30["lp"] == t30["n"] and t30["na"] > 0 and t30["stat"] == ""
           and t30["tm"] == "0 / " + str(t30["n"]) and t30["skMax"] == str(t30["n"] - 1), t30)
     pg.evaluate("()=>{window.__tts=[]}")
     pg.locator("#sec-text [data-act='say'][data-ss]").first.click()

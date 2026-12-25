@@ -56,6 +56,8 @@ def vocab_info(page):
       return {ch:ch&&ch.id, au:au.length,
               title:e?e.parentNode.querySelector('h2').textContent:'',
               cap:e?(e.querySelector('[data-hsk-cap]')||{}).textContent:'',
+              capHid:e&&e.querySelector('[data-hsk-cap]')?e.querySelector('[data-hsk-cap]').hidden:null,
+              gapBtn:e&&e.querySelector('[data-act="hsk-gap"]')?e.querySelector('[data-act="hsk-gap"]').textContent:'',
               dur:e?(e.querySelector('[data-hsk-dur]')||{}).textContent:'',
               i:e?e.getAttribute('data-hsk-i'):null,
               src:e?e.querySelector('[data-act="hsk-play"]')?e.querySelector('[data-act="hsk-play"]').getAttribute('data-i'):null:null,
@@ -107,8 +109,8 @@ def run():
             page.wait_for_timeout(500)
             v1 = vocab_info(page)
             print("4a1", v1)
-            check("4상1과 단어 탭 '새 단어 원음' 카드 (%s)" % label,
-                  v1["au"] == 1 and v1["title"] == "새 단어 원음" and v1["cap"] == "새 단어 원어민 녹음 · HSK 标准教程" and v1["i"] == "-1" and v1["src"] == "-1", v1)
+            check("4상1과 단어 탭 '새 단어 원음' 카드: 캡션 숨김 + 텀 토글 (%s)" % label,
+                  v1["au"] == 1 and v1["title"] == "새 단어 원음" and v1["cap"] == "" and v1["capHid"] is True and v1["gapBtn"] == "텀 없음" and v1["i"] == "-1" and v1["src"] == "-1", v1)
             check("4상1과 길이 표시 1:39 (%s)" % label, v1["dur"] == "1:39", v1["dur"])
             check("4상1과 '생단어' 표기 없음 (%s)" % label, v1["old"] == -1)
             check("4상1과 새 단어 원음 초기: '▶ 전체 듣기' + 슬라이더 활성(max 985) (%s)" % label,
@@ -170,7 +172,7 @@ def run():
             v11 = vocab_info(page)
             print("4b11", v11)
             check("4하11과 단어 탭 '새 단어 원음' 카드 (%s)" % label,
-                  v11["ch"] == "11" and v11["au"] == 1 and v11["title"] == "새 단어 원음" and v11["cap"] == "새 단어 원어민 녹음 · HSK 标准教程" and v11["dur"] == "1:08", v11)
+                  v11["ch"] == "11" and v11["au"] == 1 and v11["title"] == "새 단어 원음" and v11["cap"] == "" and v11["capHid"] is True and v11["gapBtn"] == "텀 없음" and v11["dur"] == "1:08", v11)
             check("가로 넘침 없음 4하11과 (%s)" % label, v11["sw"] <= v11["iw"], (v11["sw"], v11["iw"]))
             s11 = play_vocab(page)
             print("play", s11)
@@ -206,7 +208,7 @@ def run():
             page.wait_for_timeout(700)
             v5 = vocab_info(page)
             check("5상1과 새 단어 원음 카드 회귀 (%s)" % label,
-                  v5["au"] == 1 and v5["title"] == "새 단어 원음" and v5["cap"] == "새 단어 원어민 녹음 · HSK 标准教程" and v5["dur"] == "1:17", v5)
+                  v5["au"] == 1 and v5["title"] == "새 단어 원음" and v5["cap"] == "" and v5["capHid"] is True and v5["gapBtn"] == "텀 없음" and v5["dur"] == "1:17", v5)
             s5 = play_vocab(page)
             check("5상1과 새 단어 원음 재생 회귀 (01-2.mp3) (%s)" % label,
                   "hsk5a/01-2.mp3" in (s5["src"] or "") and s5["paused"] is False and (s5["ct"] or 0) > 0.5 and s5["err"] is None, s5)
