@@ -123,6 +123,12 @@ def run_view(b, label, vw, vh, save_shots):
     check(f"[{label}] 제보 문장 해석 = '이 가게는 지하철역에서 ____ 200미터 떨어져 있어서, 매우 가깝다.'",
           rep and "지하철역" in rep["tr"] and "200미터" in rep["tr"] and "가깝" in rep["tr"], rep and rep["tr"])
     check(f"[{label}] 보기 단어 뜻은 유지(.ogl)", tro["ogl"] > 10, tro["ogl"])
+    if save_shots:
+        pg.locator('#sec-ex').scroll_into_view_if_needed(); pg.wait_for_timeout(250)
+        pg.locator('#sec-ex .q').first.locator('.qt .w').nth(1).click(); pg.wait_for_timeout(350)
+        pg.evaluate("()=>{var p=document.querySelector('#sec-ex .q .pop');if(p)window.scrollBy(0,p.getBoundingClientRect().top-430)}"); pg.wait_for_timeout(250)
+        pg.screenshot(path=os.path.join(DL, "chinese_ex_pinyin_popup_1226.png"))
+        pg.locator('#sec-ex .q .pop [data-act="pop-close"]').first.click(); pg.wait_for_timeout(200)
     # 채점 + 복습 적재
     firstq = pg.locator('#sec-ex .q').first
     qid = firstq.get_attribute('data-qid')
@@ -166,21 +172,7 @@ def run_view(b, label, vw, vh, save_shots):
     check(f"[{label}] 5상(해석 미반영 책): 직역 나열 없음, 병음·단어 탭은 정상", f5["qtr"] == 0 and f5["qgloss"] == 0 and f5["qpy"] >= 10 and f5["w"] >= 50 and f5["exw"] >= 50, f5)
     ov = overflow_check(pg)
     check(f"[{label}] 가로 넘침 0", ov["sw"] <= ov["iw"] and not ov["bad"], ov)
-    # 연습 탭 캡처용(모바일): 4상 2과 pinyin ON + popup 열린 화면
-    if save_shots:
-        pg.locator('#hdr [data-act="tab"][data-t="hsk4"]').click(); pg.wait_for_timeout(700)
-        pg.locator('.bookchip[data-b="4a"]').click(); pg.wait_for_timeout(500)
-        pg.locator('.chcard[data-id="2"]').click(); pg.wait_for_timeout(1800)
-        pg.locator('#sec-ex').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
-        pg.locator('#sec-ex .qtog [data-act="qpy"]').click(); pg.wait_for_timeout(1300)
-        pg.locator('#sec-ex .qtog [data-act="qko"]').click(); pg.wait_for_timeout(500)
-        w2 = pg.locator('#sec-ex .q').first.locator('.qt .w').nth(1)
-        w2.scroll_into_view_if_needed(); pg.wait_for_timeout(200)
-        w2.click(); pg.wait_for_timeout(350)
-        pg.evaluate("()=>{var p=document.querySelector('#sec-ex .q .pop');if(p)window.scrollBy(0,p.getBoundingClientRect().top-430)}"); pg.wait_for_timeout(250)
-        pg.screenshot(path=os.path.join(DL, "chinese_ex_pinyin_popup_1226.png"))
-        if MODE == "local":
-            pg.screenshot(path=os.path.join(OUT, "ex_pinyin_popup_local_390.png"))
+    # 연습 탭 캡처용(모바일)은 위 뜻 보기 ON 직후(채점 전)에 저장
     check(f"[{label}] 콘솔 에러 0건", len(cons) == 0, cons[:3])
     check(f"[{label}] 페이지 에러 0건", len(errs) == 0, errs[:3])
     ctx.close()
