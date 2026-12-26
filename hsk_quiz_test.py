@@ -160,7 +160,7 @@ def run_view(b, label, vw, vh, save_shots):
           out[bk]=out[bk]||{tot:0,has:0};out[bk].tot+=tot;out[bk].has+=has;});});return out}""")
     check(f"[{label}] 4상 문항 해석 100%", cov.get("4上") and cov["4上"]["tot"] == cov["4上"]["has"] and cov["4上"]["tot"] > 250, cov.get("4上"))
     check(f"[{label}] 4하 문항 해석 100%", cov.get("4下") and cov["4下"]["tot"] == cov["4下"]["has"] and cov["4下"]["tot"] > 250, cov.get("4下"))
-    # 5상 (아직 해석 없는 책): 직역 나열이 뜨지 않고 병음·단어 탭은 정상
+    # 5상 1과: 연습·문법 문장 해석(.qtr) + 병음·뜻 보기
     pg.locator('#hdr [data-act="tab"][data-t="hsk4"]').click(); pg.wait_for_timeout(700)
     pg.locator('.bookchip[data-b="5a"]').click(); pg.wait_for_timeout(1600)
     pg.locator('.chcard[data-id="5-1"]').click(); pg.wait_for_timeout(1800)
@@ -168,8 +168,45 @@ def run_view(b, label, vw, vh, save_shots):
     pg.locator('#sec-ex .qtog [data-act="qpy"]').click(); pg.wait_for_timeout(1200)
     pg.locator('#sec-ex .qtog [data-act="qko"]').click(); pg.wait_for_timeout(500)
     f5 = pg.evaluate("""()=>{var q=function(s){return document.querySelectorAll(s).length};
-      return {qtr:q('#sec-ex .qtr')+q('#sec-gram .qtr'),qgloss:q('.qgloss'),qpy:q('#sec-ex .qpy'),w:q('#sec-ex .q .qt .w'),exw:q('#sec-gram .ex .z .w')}}""")
-    check(f"[{label}] 5상(해석 미반영 책): 직역 나열 없음, 병음·단어 탭은 정상", f5["qtr"] == 0 and f5["qgloss"] == 0 and f5["qpy"] >= 10 and f5["w"] >= 50 and f5["exw"] >= 50, f5)
+      var ex=document.querySelectorAll('#sec-ex .q .qtr');
+      return {qtr:q('#sec-ex .qtr'),ex_q:q('#sec-ex .q'),gram_qtr:q('#sec-gram .q .qtr'),qgloss:q('.qgloss'),qpy:q('#sec-ex .qpy'),
+              w:q('#sec-ex .q .qt .w'),exw:q('#sec-gram .ex .z .w'),t0:ex[0]?ex[0].textContent:'',
+              gt:(function(){var ge=document.querySelector('#sec-gram .q .qtr');return ge?ge.textContent:''})(),
+              cjk:/(?=[\\s\\S]*[\\u4e00-\\u9fff])/.test(Array.from(ex).map(function(e){return e.textContent}).join(''))}}""")
+    check(f"[{label}] 5상 1과: 연습·문법 모든 문장 해석(.qtr) 표시", f5["ex_q"] >= 12 and f5["qtr"] == f5["ex_q"] and f5["gram_qtr"] >= 6, {k: f5[k] for k in ("qtr", "ex_q", "gram_qtr")})
+    check(f"[{label}] 5상 1과: 직역 나열 0, 병음·단어 탭 정상, 해석은 한국어", f5["qgloss"] == 0 and f5["qpy"] >= 10 and f5["w"] >= 30 and f5["exw"] >= 50 and not f5["cjk"] and any("\uac00" <= ch <= "\ud7a3" for ch in f5["t0"]), f5["t0"][:60])
+    check(f"[{label}] 5상 1과 해석 예시(연습 w1·문법 g1a)", "작은 동물" in f5["t0"] and "____" in f5["t0"] and "회의" in f5["gt"], (f5["t0"][:60], f5["gt"][:60]))
+    if save_shots:
+        pg.evaluate("()=>{window.scrollBy(0,-70)}"); pg.wait_for_timeout(250)
+        pg.screenshot(path=os.path.join(DL, "chinese_5a_qtr_live_1226.png"))
+    # 6상 1과
+    pg.locator('#hdr [data-act="tab"][data-t="hsk4"]').click(); pg.wait_for_timeout(700)
+    pg.locator('.bookchip[data-b="6a"]').click(); pg.wait_for_timeout(1800)
+    pg.locator('.chcard[data-id="6a-1"]').click(); pg.wait_for_timeout(1800)
+    pg.locator('#sec-ex').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
+    pg.locator('#sec-ex .qtog [data-act="qpy"]').click(); pg.wait_for_timeout(1200)
+    pg.locator('#sec-ex .qtog [data-act="qko"]').click(); pg.wait_for_timeout(500)
+    f6 = pg.evaluate("""()=>{var q=function(s){return document.querySelectorAll(s).length};
+      var ex=document.querySelectorAll('#sec-ex .q .qtr');
+      return {qtr:q('#sec-ex .qtr'),ex_q:q('#sec-ex .q'),gram_qtr:q('#sec-gram .q .qtr'),qgloss:q('.qgloss'),qpy:q('#sec-ex .qpy'),
+              w:q('#sec-ex .q .qt .w'),t0:ex[0]?ex[0].textContent:''}}""")
+    check(f"[{label}] 6상 1과: 연습·문법 모든 문장 해석(.qtr) 표시", f6["ex_q"] >= 10 and f6["qtr"] == f6["ex_q"] and f6["gram_qtr"] >= 6, {k: f6[k] for k in ("qtr", "ex_q", "gram_qtr")})
+    check(f"[{label}] 6상 1과: 직역 나열 0, 병음·단어 탭 정상", f6["qgloss"] == 0 and f6["qpy"] >= 10 and f6["w"] >= 30 and any("\uac00" <= ch <= "\ud7a3" for ch in f6["t0"]), f6["t0"][:60])
+    if save_shots:
+        pg.evaluate("()=>{window.scrollBy(0,-70)}"); pg.wait_for_timeout(250)
+        pg.screenshot(path=os.path.join(DL, "chinese_6a_qtr_live_1226.png"))
+    # 5하·6하도 로드한 뒤 6개 책(96과) 전체 문항 해석 커버리지
+    pg.locator('#hdr [data-act="tab"][data-t="hsk4"]').click(); pg.wait_for_timeout(700)
+    pg.locator('.bookchip[data-b="5b"]').click(); pg.wait_for_timeout(1800)
+    pg.locator('.bookchip[data-b="6b"]').click(); pg.wait_for_timeout(1800)
+    cov6 = pg.evaluate("""()=>{var out={};['4上','4下','5上','5下','6上','6下'].forEach(function(bk){
+        CHAPTERS.filter(function(c){return c.book===bk}).forEach(function(c){
+          var tot=0,has=0;Object.keys(c.Q).forEach(function(k){var q=c.Q[k];
+            if(/[一-鿿]/.test(q.q)&&!/[가-힣]/.test(q.q)){tot++;if(q.tr)has++;}});
+          out[bk]=out[bk]||{tot:0,has:0,ch:0};out[bk].tot+=tot;out[bk].has+=has;out[bk].ch++;});});return out}""")
+    check(f"[{label}] 6개 책 96과 중국어 문항 해석 100% (5상 387·5하 352·6상 377·6하 372)",
+          all(cov6.get(b) and cov6[b]["tot"] == cov6[b]["has"] and cov6[b]["tot"] > 250 for b in ("4上", "4下", "5上", "5下", "6上", "6下"))
+          and sum(cov6[b]["tot"] for b in cov6) == 2044 and sum(cov6[b]["ch"] for b in cov6) == 96, cov6)
     ov = overflow_check(pg)
     check(f"[{label}] 가로 넘침 0", ov["sw"] <= ov["iw"] and not ov["bad"], ov)
     # 연습 탭 캡처용(모바일)은 위 뜻 보기 ON 직후(채점 전)에 저장
